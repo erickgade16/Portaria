@@ -1,0 +1,6 @@
+@Portaria.API_HostAddress = http://localhost:5113
+
+GET {{Portaria.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

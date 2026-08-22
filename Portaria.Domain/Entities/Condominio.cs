@@ -1,0 +1,30 @@
+﻿namespace Portaria.Domain.Entities;
+
+public class Condominio
+{
+    public int Id { get; set; }
+
+    public string Nome { get; set; } = string.Empty;
+
+    public string? Cnpj { get; set; }
+
+    public string? Endereco { get; set; }
+
+    public string? Numero { get; set; }
+
+    public string? Cidade { get; set; }
+
+    public string? Estado { get; set; }
+
+    public bool Ativo { get; set; } = true;
+
+    public DateTime DataCadastro { get; set; } = DateTime.UtcNow;
+
+    public ICollection<Usuario> Usuarios { get; set; } = new List<Usuario>();
+
+    public ICollection<Apartamento> Apartamentos { get; set; } =
+        new List<Apartamento>();
+
+    public ICollection<Encomenda> Encomendas { get; set; } =
+        new List<Encomenda>();
+}

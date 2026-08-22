@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Portaria.API/Portaria.API.csproj" />
+  <Project Path="Portaria.Application/Portaria.Application.csproj" />
+  <Project Path="Portaria.Domain/Portaria.Domain.csproj" />
+  <Project Path="Portaria.Infrastructure/Portaria.Infrastructure.csproj" />
+</Solution>
