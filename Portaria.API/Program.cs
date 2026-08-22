@@ -46,6 +46,10 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
+builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddScoped<IUsuarioLogado, UsuarioLogado>();
+
 builder.Services.AddScoped<ITokenService, TokenService>();
 
 var app = builder.Build();
