@@ -17,6 +17,16 @@ public class TestController : ControllerBase
         });
     }
 
+    [HttpGet("superadmin")]
+    [Authorize(Roles = "SuperAdmin")]
+    public IActionResult SuperAdmin()
+    {
+        return Ok(new
+        {
+            message = "Acesso permitido para SuperAdmin."
+        });
+    }
+
     [HttpGet("administrador")]
     [Authorize(Roles = "Administrador")]
     public IActionResult Administrador()

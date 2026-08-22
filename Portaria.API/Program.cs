@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Portaria.Application.Interfaces;
+using Portaria.Application.Services;
 using Portaria.Infrastructure.Data;
+using Portaria.Infrastructure.Repositories;
 using Portaria.Infrastructure.Services;
 using System.Text;
 
@@ -52,7 +54,19 @@ builder.Services.AddScoped<IUsuarioLogado, UsuarioLogado>();
 
 builder.Services.AddScoped<ITokenService, TokenService>();
 
+builder.Services.AddScoped<ICondominioRepository, CondominioRepository>();
+
+builder.Services.AddScoped<ICondominioService, CondominioService>();
+
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider
+        .GetRequiredService<PortariaDbContext>();
+
+    await DbSeeder.SeedAsync(context);
+}
 
 if (app.Environment.IsDevelopment())
 {

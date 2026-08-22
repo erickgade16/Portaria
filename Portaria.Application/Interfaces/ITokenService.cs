@@ -4,7 +4,7 @@ public interface ITokenService
 {
     string GenerateToken(
         int userId,
-        int condominioId,
+        int? condominioId,
         string nome,
         string perfil);
 }

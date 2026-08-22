@@ -27,7 +27,7 @@ public class UsuarioLogado : IUsuarioLogado
         }
     }
 
-    public int CondominioId
+    public int? CondominioId
     {
         get
         {

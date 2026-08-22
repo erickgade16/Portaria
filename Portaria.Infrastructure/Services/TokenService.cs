@@ -17,10 +17,10 @@ public class TokenService : ITokenService
     }
 
     public string GenerateToken(
-        int userId,
-        int condominioId,
-        string nome,
-        string perfil)
+    int userId,
+    int? condominioId,
+    string nome,
+    string perfil)
     {
         var key = _configuration["Jwt:Key"]
             ?? throw new InvalidOperationException(
@@ -36,13 +36,20 @@ public class TokenService : ITokenService
                 : 60;
 
         var claims = new List<Claim>
+    {
+        new(JwtRegisteredClaimNames.Sub, userId.ToString()),
+        new("userId", userId.ToString()),
+        new(ClaimTypes.Name, nome),
+        new(ClaimTypes.Role, perfil)
+    };
+
+        if (condominioId.HasValue)
         {
-            new(JwtRegisteredClaimNames.Sub, userId.ToString()),
-            new("userId", userId.ToString()),
-            new("condominioId", condominioId.ToString()),
-            new(ClaimTypes.Name, nome),
-            new(ClaimTypes.Role, perfil)
-        };
+            claims.Add(
+                new Claim(
+                    "condominioId",
+                    condominioId.Value.ToString()));
+        }
 
         var securityKey = new SymmetricSecurityKey(
             Encoding.UTF8.GetBytes(key));
@@ -58,6 +65,7 @@ public class TokenService : ITokenService
             expires: DateTime.UtcNow.AddMinutes(expiration),
             signingCredentials: credentials);
 
-        return new JwtSecurityTokenHandler().WriteToken(token);
+        return new JwtSecurityTokenHandler()
+            .WriteToken(token);
     }
 }

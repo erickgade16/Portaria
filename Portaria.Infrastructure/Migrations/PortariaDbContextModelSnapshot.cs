@@ -204,7 +204,7 @@ namespace Portaria.Infrastructure.Migrations
                     b.Property<bool>("Ativo")
                         .HasColumnType("bit");
 
-                    b.Property<int>("CondominioId")
+                    b.Property<int?>("CondominioId")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("DataCadastro")
@@ -319,8 +319,7 @@ namespace Portaria.Infrastructure.Migrations
                     b.HasOne("Portaria.Domain.Entities.Condominio", "Condominio")
                         .WithMany("Usuarios")
                         .HasForeignKey("CondominioId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Apartamento");
 

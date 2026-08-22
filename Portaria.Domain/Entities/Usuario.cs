@@ -4,7 +4,7 @@ public class Usuario
 {
     public int Id { get; set; }
 
-    public int CondominioId { get; set; }
+    public int? CondominioId { get; set; }
 
     public int? ApartamentoId { get; set; }
 

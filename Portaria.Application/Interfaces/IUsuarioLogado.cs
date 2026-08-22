@@ -4,7 +4,7 @@ public interface IUsuarioLogado
 {
     int UsuarioId { get; }
 
-    int CondominioId { get; }
+    int? CondominioId { get; }
 
     string Perfil { get; }
 }

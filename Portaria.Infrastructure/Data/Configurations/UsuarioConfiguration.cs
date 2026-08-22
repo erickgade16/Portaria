@@ -37,9 +37,9 @@ public class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
             .IsRequired();
 
         builder.HasOne(x => x.Condominio)
-            .WithMany(x => x.Usuarios)
-            .HasForeignKey(x => x.CondominioId)
-            .OnDelete(DeleteBehavior.Restrict);
+    .WithMany(x => x.Usuarios)
+    .HasForeignKey(x => x.CondominioId)
+    .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(x => x.Apartamento)
             .WithMany(x => x.Moradores)
