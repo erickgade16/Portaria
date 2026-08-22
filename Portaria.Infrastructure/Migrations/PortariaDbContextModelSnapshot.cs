@@ -223,6 +223,7 @@ namespace Portaria.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("SenhaHash")
+                        .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 

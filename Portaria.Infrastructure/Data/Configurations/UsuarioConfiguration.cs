@@ -24,7 +24,8 @@ public class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
             .HasMaxLength(20);
 
         builder.Property(x => x.SenhaHash)
-            .HasMaxLength(500);
+    .IsRequired()
+    .HasMaxLength(500);
 
         builder.Property(x => x.Perfil)
             .IsRequired();
