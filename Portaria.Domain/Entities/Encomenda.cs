@@ -10,7 +10,11 @@ public class Encomenda
 
     public int MoradorId { get; set; }
 
+    // Usuário que recebeu a encomenda na portaria
     public int RecebidaPorId { get; set; }
+
+    // Usuário que registrou a retirada
+    public int? RetiradaPorId { get; set; }
 
     public string? Transportadora { get; set; }
 
@@ -33,6 +37,8 @@ public class Encomenda
     public Usuario Morador { get; set; } = null!;
 
     public Usuario RecebidaPor { get; set; } = null!;
+
+    public Usuario? RetiradaPor { get; set; }
 
     public ICollection<Notificacao> Notificacoes { get; set; } =
         new List<Notificacao>();

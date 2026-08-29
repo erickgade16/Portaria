@@ -1,4 +1,6 @@
-﻿namespace Portaria.Application.DTO.Encomendas;
+﻿using Portaria.Domain.Entities;
+
+namespace Portaria.Application.DTO.Encomendas;
 
 public class EncomendaResponse
 {
@@ -19,6 +21,10 @@ public class EncomendaResponse
     public int RecebidaPorId { get; set; }
 
     public string NomeRecebidaPor { get; set; } = string.Empty;
+
+    public int? RetiradaPorId { get; set; }
+
+    public string? NomeRetiradaPor { get; set; }
 
     public string? Transportadora { get; set; }
 

@@ -3,8 +3,9 @@ using Microsoft.AspNetCore.Mvc;
 using Portaria.Application.DTO.Encomendas;
 using Portaria.Domain.Entities;
 using Portaria.Infrastructure.Services;
+using System.Security.Claims;
 
-namespace Portaria.API.Controller;
+namespace Portaria.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
@@ -13,8 +14,7 @@ public class EncomendasController : ControllerBase
 {
     private readonly EncomendaService _service;
 
-    public EncomendasController(
-        EncomendaService service)
+    public EncomendasController(EncomendaService service)
     {
         _service = service;
     }
@@ -36,8 +36,7 @@ public class EncomendasController : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<IActionResult> ObterPorId(int id)
     {
-        var encomenda =
-            await _service.ObterPorIdAsync(id);
+        var encomenda = await _service.ObterPorIdAsync(id);
 
         if (encomenda == null)
         {
@@ -56,8 +55,7 @@ public class EncomendasController : ControllerBase
     {
         try
         {
-            var encomenda =
-                await _service.CriarAsync(request);
+            var encomenda = await _service.CriarAsync(request);
 
             return CreatedAtAction(
                 nameof(ObterPorId),
@@ -75,14 +73,21 @@ public class EncomendasController : ControllerBase
 
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Atualizar(
-    int id,
-    [FromBody] AtualizarEncomendaRequest request)
+        int id,
+        [FromBody] AtualizarEncomendaRequest request)
     {
         try
         {
             await _service.AtualizarAsync(id, request);
 
             return NoContent();
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new
+            {
+                message = ex.Message
+            });
         }
         catch (ArgumentException ex)
         {
@@ -91,9 +96,50 @@ public class EncomendasController : ControllerBase
                 message = ex.Message
             });
         }
+    }
+
+    [HttpPatch("{id:int}/retirada")]
+    public async Task<IActionResult> RegistrarRetirada(int id)
+    {
+        var usuarioIdClaim =
+            User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (!int.TryParse(usuarioIdClaim, out var usuarioId))
+        {
+            return Unauthorized(new
+            {
+                message = "Usuário não identificado."
+            });
+        }
+
+        try
+        {
+            await _service.RegistrarRetiradaAsync(
+                id,
+                usuarioId);
+
+            return Ok(new
+            {
+                message = "Retirada registrada com sucesso."
+            });
+        }
         catch (KeyNotFoundException ex)
         {
             return NotFound(new
+            {
+                message = ex.Message
+            });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new
+            {
+                message = ex.Message
+            });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new
             {
                 message = ex.Message
             });

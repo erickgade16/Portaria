@@ -50,6 +50,11 @@ public class EncomendaConfiguration : IEntityTypeConfiguration<Encomenda>
             .HasForeignKey(x => x.RecebidaPorId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        builder.HasOne(x => x.RetiradaPor)
+            .WithMany()
+            .HasForeignKey(x => x.RetiradaPorId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.HasIndex(x => new
         {
             x.CondominioId,

@@ -135,6 +135,9 @@ namespace Portaria.Infrastructure.Migrations
                     b.Property<int>("RecebidaPorId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("RetiradaPorId")
+                        .HasColumnType("int");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
@@ -149,6 +152,8 @@ namespace Portaria.Infrastructure.Migrations
                     b.HasIndex("MoradorId");
 
                     b.HasIndex("RecebidaPorId");
+
+                    b.HasIndex("RetiradaPorId");
 
                     b.HasIndex("CondominioId", "CodigoRastreio");
 
@@ -281,6 +286,11 @@ namespace Portaria.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Usuario", "RetiradaPor")
+                        .WithMany()
+                        .HasForeignKey("RetiradaPorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Apartamento");
 
                     b.Navigation("Condominio");
@@ -288,6 +298,8 @@ namespace Portaria.Infrastructure.Migrations
                     b.Navigation("Morador");
 
                     b.Navigation("RecebidaPor");
+
+                    b.Navigation("RetiradaPor");
                 });
 
             modelBuilder.Entity("Portaria.Domain.Entities.Notificacao", b =>

@@ -14,16 +14,6 @@ public class EncomendaRepository : IEncomendaRepository
         _context = context;
     }
 
-    public async Task<Encomenda?> ObterPorIdAsync(int id)
-    {
-        return await _context.Encomendas
-            .AsNoTracking()
-            .Include(x => x.Apartamento)
-            .Include(x => x.Morador)
-            .Include(x => x.RecebidaPor)
-            .FirstOrDefaultAsync(x => x.Id == id);
-    }
-
     public async Task<List<Encomenda>> ListarAsync(
         int? apartamentoId = null,
         int? moradorId = null,
@@ -34,6 +24,7 @@ public class EncomendaRepository : IEncomendaRepository
             .Include(x => x.Apartamento)
             .Include(x => x.Morador)
             .Include(x => x.RecebidaPor)
+            .Include(x => x.RetiradaPor)
             .AsQueryable();
 
         if (apartamentoId.HasValue)
@@ -59,17 +50,26 @@ public class EncomendaRepository : IEncomendaRepository
             .ToListAsync();
     }
 
+    public async Task<Encomenda?> ObterPorIdAsync(int id)
+    {
+        return await _context.Encomendas
+            .AsNoTracking()
+            .Include(x => x.Apartamento)
+            .Include(x => x.Morador)
+            .Include(x => x.RecebidaPor)
+            .Include(x => x.RetiradaPor)
+            .FirstOrDefaultAsync(x => x.Id == id);
+    }
+
     public async Task AdicionarAsync(Encomenda encomenda)
     {
         await _context.Encomendas.AddAsync(encomenda);
-
         await _context.SaveChangesAsync();
     }
 
     public async Task AtualizarAsync(Encomenda encomenda)
     {
         _context.Encomendas.Update(encomenda);
-
         await _context.SaveChangesAsync();
     }
 }

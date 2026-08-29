@@ -8,10 +8,36 @@ public class EncomendaService
 {
     private readonly IEncomendaRepository _repository;
 
-    public EncomendaService(
-        IEncomendaRepository repository)
+    public EncomendaService(IEncomendaRepository repository)
     {
         _repository = repository;
+    }
+
+    public async Task<List<EncomendaResponse>> ListarAsync(
+        int? apartamentoId,
+        int? moradorId,
+        StatusEncomenda? status)
+    {
+        var encomendas = await _repository.ListarAsync(
+            apartamentoId,
+            moradorId,
+            status);
+
+        return encomendas
+            .Select(Mapear)
+            .ToList();
+    }
+
+    public async Task<EncomendaResponse?> ObterPorIdAsync(int id)
+    {
+        var encomenda = await _repository.ObterPorIdAsync(id);
+
+        if (encomenda == null)
+        {
+            return null;
+        }
+
+        return Mapear(encomenda);
     }
 
     public async Task<EncomendaResponse> CriarAsync(
@@ -56,13 +82,14 @@ public class EncomendaService
 
             DataRecebimento = DateTime.UtcNow,
             DataRetirada = null,
+            RetiradaPorId = null,
+
             CriadoEm = DateTime.UtcNow
         };
 
         await _repository.AdicionarAsync(encomenda);
 
-        var criada = await _repository.ObterPorIdAsync(
-            encomenda.Id);
+        var criada = await _repository.ObterPorIdAsync(encomenda.Id);
 
         if (criada == null)
         {
@@ -73,33 +100,9 @@ public class EncomendaService
         return Mapear(criada);
     }
 
-    public async Task<List<EncomendaResponse>> ListarAsync(
-        int? apartamentoId,
-        int? moradorId,
-        StatusEncomenda? status)
-    {
-        var encomendas = await _repository.ListarAsync(
-            apartamentoId,
-            moradorId,
-            status);
-
-        return encomendas
-            .Select(Mapear)
-            .ToList();
-    }
-
-    public async Task<EncomendaResponse?> ObterPorIdAsync(int id)
-    {
-        var encomenda = await _repository.ObterPorIdAsync(id);
-
-        return encomenda == null
-            ? null
-            : Mapear(encomenda);
-    }
-
     public async Task AtualizarAsync(
-    int id,
-    AtualizarEncomendaRequest request)
+        int id,
+        AtualizarEncomendaRequest request)
     {
         var encomenda = await _repository.ObterPorIdAsync(id);
 
@@ -143,6 +146,37 @@ public class EncomendaService
         await _repository.AtualizarAsync(encomenda);
     }
 
+    public async Task RegistrarRetiradaAsync(
+        int id,
+        int retiradaPorId)
+    {
+        var encomenda = await _repository.ObterPorIdAsync(id);
+
+        if (encomenda == null)
+        {
+            throw new KeyNotFoundException(
+                "Encomenda não encontrada.");
+        }
+
+        if (encomenda.Status == StatusEncomenda.Retirada)
+        {
+            throw new InvalidOperationException(
+                "Esta encomenda já foi retirada.");
+        }
+
+        if (retiradaPorId <= 0)
+        {
+            throw new ArgumentException(
+                "Usuário responsável pela retirada inválido.");
+        }
+
+        encomenda.Status = StatusEncomenda.Retirada;
+        encomenda.DataRetirada = DateTime.UtcNow;
+        encomenda.RetiradaPorId = retiradaPorId;
+
+        await _repository.AtualizarAsync(encomenda);
+    }
+
     private static EncomendaResponse Mapear(
         Encomenda encomenda)
     {
@@ -162,6 +196,9 @@ public class EncomendaService
             RecebidaPorId = encomenda.RecebidaPorId,
             NomeRecebidaPor = encomenda.RecebidaPor.Nome,
 
+            RetiradaPorId = encomenda.RetiradaPorId,
+            NomeRetiradaPor = encomenda.RetiradaPor?.Nome,
+
             Transportadora = encomenda.Transportadora,
             CodigoRastreio = encomenda.CodigoRastreio,
             Observacao = encomenda.Observacao,
@@ -170,6 +207,7 @@ public class EncomendaService
 
             DataRecebimento = encomenda.DataRecebimento,
             DataRetirada = encomenda.DataRetirada,
+
             CriadoEm = encomenda.CriadoEm
         };
     }
