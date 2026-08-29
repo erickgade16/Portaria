@@ -1,0 +1,75 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Portaria.Application.Interfaces;
+using Portaria.Domain.Entities;
+using Portaria.Infrastructure.Data;
+
+namespace Portaria.Infrastructure.Repositories;
+
+public class EncomendaRepository : IEncomendaRepository
+{
+    private readonly PortariaDbContext _context;
+
+    public EncomendaRepository(PortariaDbContext context)
+    {
+        _context = context;
+    }
+
+    public async Task<Encomenda?> ObterPorIdAsync(int id)
+    {
+        return await _context.Encomendas
+            .AsNoTracking()
+            .Include(x => x.Apartamento)
+            .Include(x => x.Morador)
+            .Include(x => x.RecebidaPor)
+            .FirstOrDefaultAsync(x => x.Id == id);
+    }
+
+    public async Task<List<Encomenda>> ListarAsync(
+        int? apartamentoId = null,
+        int? moradorId = null,
+        StatusEncomenda? status = null)
+    {
+        var query = _context.Encomendas
+            .AsNoTracking()
+            .Include(x => x.Apartamento)
+            .Include(x => x.Morador)
+            .Include(x => x.RecebidaPor)
+            .AsQueryable();
+
+        if (apartamentoId.HasValue)
+        {
+            query = query.Where(x =>
+                x.ApartamentoId == apartamentoId.Value);
+        }
+
+        if (moradorId.HasValue)
+        {
+            query = query.Where(x =>
+                x.MoradorId == moradorId.Value);
+        }
+
+        if (status.HasValue)
+        {
+            query = query.Where(x =>
+                x.Status == status.Value);
+        }
+
+        return await query
+            .OrderByDescending(x => x.DataRecebimento)
+            .ToListAsync();
+    }
+
+    public async Task AdicionarAsync(Encomenda encomenda)
+    {
+        await _context.Encomendas.AddAsync(encomenda);
+
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task AtualizarAsync(Encomenda encomenda)
+    {
+        _context.Encomendas.Update(encomenda);
+
+        await _context.SaveChangesAsync();
+    }
+}

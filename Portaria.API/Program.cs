@@ -58,6 +58,8 @@ builder.Services.AddScoped<ICondominioRepository, CondominioRepository>();
 builder.Services.AddScoped<ICondominioService, CondominioService>();
 builder.Services.AddScoped<IApartamentoRepository, ApartamentoRepository>();
 builder.Services.AddScoped<ApartamentoService>();
+builder.Services.AddScoped<IEncomendaRepository,EncomendaRepository>();
+builder.Services.AddScoped<EncomendaService>();
 
 var app = builder.Build();
 
