@@ -55,8 +55,9 @@ builder.Services.AddScoped<IUsuarioLogado, UsuarioLogado>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 
 builder.Services.AddScoped<ICondominioRepository, CondominioRepository>();
-
 builder.Services.AddScoped<ICondominioService, CondominioService>();
+builder.Services.AddScoped<IApartamentoRepository, ApartamentoRepository>();
+builder.Services.AddScoped<ApartamentoService>();
 
 var app = builder.Build();
 
