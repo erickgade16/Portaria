@@ -37,7 +37,7 @@ async function tratarErroResponse(response, mensagemPadrao) {
     const erro = JSON.parse(texto);
 
     if (erro?.errors) {
-      const mensagens = Object.values(erro.errors).flat();
+     const mensagens = Object.values(erro.errors).flat();
 
       if (mensagens.length > 0) {
         throw new Error(mensagens[0]);
