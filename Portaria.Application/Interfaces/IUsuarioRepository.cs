@@ -15,5 +15,7 @@ public interface IUsuarioRepository
 
     Task AdicionarAsync(Usuario usuario);
 
-    Task AtualizarAsync(Usuario usuario);
+    Task<bool> AtualizarAsync(Usuario usuario);
+
+    Task<bool> AlterarStatusAsync(int id);
 }

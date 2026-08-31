@@ -10,7 +10,7 @@ public class AtualizarUsuarioRequest
 
     public string? Email { get; set; }
 
-    public string WhatsApp { get; set; } = string.Empty;
+    public string? WhatsApp { get; set; }
 
     public PerfilUsuario Perfil { get; set; }
 }

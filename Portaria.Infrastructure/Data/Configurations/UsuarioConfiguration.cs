@@ -19,8 +19,9 @@ public class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
         builder.Property(x => x.Email)
             .HasMaxLength(150);
 
+
         builder.Property(x => x.WhatsApp)
-            .IsRequired()
+            .IsRequired(false)
             .HasMaxLength(20);
 
         builder.Property(x => x.SenhaHash)

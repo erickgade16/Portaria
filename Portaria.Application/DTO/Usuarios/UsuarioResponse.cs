@@ -18,7 +18,7 @@ public class UsuarioResponse
 
     public string? Email { get; set; }
 
-    public string WhatsApp { get; set; } = string.Empty;
+    public string? WhatsApp { get; set; }
 
     public bool Ativo { get; set; }
 

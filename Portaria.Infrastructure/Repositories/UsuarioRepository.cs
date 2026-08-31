@@ -68,9 +68,38 @@ public class UsuarioRepository : IUsuarioRepository
         await _context.SaveChangesAsync();
     }
 
-    public async Task AtualizarAsync(Usuario usuario)
+    public async Task<bool> AtualizarAsync(Usuario usuario)
     {
-        _context.Usuarios.Update(usuario);
+        var existente = await _context.Usuarios
+            .FirstOrDefaultAsync(x => x.Id == usuario.Id);
+
+        if (existente is null)
+            return false;
+
+        existente.Nome = usuario.Nome;
+        existente.Email = usuario.Email;
+        existente.WhatsApp = usuario.WhatsApp;
+        existente.CondominioId = usuario.CondominioId;
+        existente.ApartamentoId = usuario.ApartamentoId;
+        existente.Perfil = usuario.Perfil;
+
         await _context.SaveChangesAsync();
+
+        return true;
+    }
+
+    public async Task<bool> AlterarStatusAsync(int id)
+    {
+        var usuario = await _context.Usuarios
+            .FirstOrDefaultAsync(x => x.Id == id);
+
+        if (usuario is null)
+            return false;
+
+        usuario.Ativo = !usuario.Ativo;
+
+        await _context.SaveChangesAsync();
+
+        return true;
     }
 }

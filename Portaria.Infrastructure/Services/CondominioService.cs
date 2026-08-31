@@ -80,7 +80,7 @@ public class CondominioService : ICondominioService
     {
         var condominio = await _repository.ObterPorIdAsync(id);
 
-        if (condominio is null)
+        if (condominio == null)
             return false;
 
         condominio.Ativo = !condominio.Ativo;

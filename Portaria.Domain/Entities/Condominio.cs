@@ -16,7 +16,7 @@ public class Condominio
 
     public string? Estado { get; set; }
 
-    public bool Ativo { get; set; } = true;
+    public bool Ativo { get; set; }
 
     public DateTime DataCadastro { get; set; } = DateTime.UtcNow;
 

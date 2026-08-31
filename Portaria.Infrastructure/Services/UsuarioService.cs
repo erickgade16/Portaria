@@ -1,7 +1,8 @@
-﻿using Portaria.Application.DTO.Usuarios;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Portaria.Application.DTO.Usuarios;
 using Portaria.Application.Interfaces;
 using Portaria.Domain.Entities;
-using Microsoft.AspNetCore.Identity;
 
 namespace Portaria.Infrastructure.Services;
 
@@ -49,18 +50,6 @@ public class UsuarioService
                 "O nome é obrigatório.");
         }
 
-        if (string.IsNullOrWhiteSpace(request.Senha))
-        {
-            throw new ArgumentException(
-                "A senha é obrigatória.");
-        }
-
-        if (string.IsNullOrWhiteSpace(request.WhatsApp))
-        {
-            throw new ArgumentException(
-                "O WhatsApp é obrigatório.");
-        }
-
         if (!string.IsNullOrWhiteSpace(request.Email))
         {
             var emailExistente =
@@ -98,7 +87,7 @@ public class UsuarioService
 
             Nome = request.Nome.Trim(),
             Email = request.Email?.Trim(),
-            WhatsApp = request.WhatsApp.Trim(),
+            WhatsApp = request.WhatsApp?.Trim(),
 
             Perfil = request.Perfil,
             Ativo = true,
@@ -124,27 +113,13 @@ public class UsuarioService
     }
 
     public async Task AtualizarAsync(
-        int id,
-        AtualizarUsuarioRequest request)
+       int id,
+       AtualizarUsuarioRequest request)
     {
-        var usuario = await _repository.ObterPorIdAsync(id);
-
-        if (usuario == null)
-        {
-            throw new KeyNotFoundException(
-                "Usuário não encontrado.");
-        }
-
         if (string.IsNullOrWhiteSpace(request.Nome))
         {
             throw new ArgumentException(
                 "O nome é obrigatório.");
-        }
-
-        if (string.IsNullOrWhiteSpace(request.WhatsApp))
-        {
-            throw new ArgumentException(
-                "O WhatsApp é obrigatório.");
         }
 
         ValidarPerfil(request.Perfil);
@@ -178,20 +153,6 @@ public class UsuarioService
             }
         }
 
-        usuario.CondominioId = request.CondominioId;
-        usuario.ApartamentoId = request.ApartamentoId;
-
-        usuario.Nome = request.Nome.Trim();
-        usuario.Email = request.Email?.Trim();
-        usuario.WhatsApp = request.WhatsApp.Trim();
-
-        usuario.Perfil = request.Perfil;
-
-        await _repository.AtualizarAsync(usuario);
-    }
-
-    public async Task AlterarStatusAsync(int id)
-    {
         var usuario = await _repository.ObterPorIdAsync(id);
 
         if (usuario == null)
@@ -200,9 +161,33 @@ public class UsuarioService
                 "Usuário não encontrado.");
         }
 
-        usuario.Ativo = !usuario.Ativo;
+        usuario.Nome = request.Nome.Trim();
+        usuario.Email = request.Email?.Trim();
+        usuario.WhatsApp = request.WhatsApp?.Trim();
+        usuario.CondominioId = request.CondominioId;
+        usuario.ApartamentoId = request.ApartamentoId;
+        usuario.Perfil = request.Perfil;
 
-        await _repository.AtualizarAsync(usuario);
+        var atualizado =
+            await _repository.AtualizarAsync(usuario);
+
+        if (!atualizado)
+        {
+            throw new KeyNotFoundException(
+                "Usuário não encontrado.");
+        }
+    }
+
+    public async Task AlterarStatusAsync(int id)
+    {
+        var atualizado =
+            await _repository.AlterarStatusAsync(id);
+
+        if (!atualizado)
+        {
+            throw new KeyNotFoundException(
+                "Usuário não encontrado.");
+        }
     }
 
     private static void ValidarPerfil(

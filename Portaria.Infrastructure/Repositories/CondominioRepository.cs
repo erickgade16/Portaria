@@ -37,8 +37,7 @@ public class CondominioRepository : ICondominioRepository
             .ToListAsync();
     }
 
-    public async Task<bool> AtualizarAsync(
-        Condominio condominio)
+    public async Task<bool> AtualizarAsync(Condominio condominio)
     {
         var existente = await _context.Condominios
             .FirstOrDefaultAsync(x => x.Id == condominio.Id);
@@ -52,6 +51,7 @@ public class CondominioRepository : ICondominioRepository
         existente.Numero = condominio.Numero;
         existente.Cidade = condominio.Cidade;
         existente.Estado = condominio.Estado;
+        existente.Ativo = condominio.Ativo;
 
         return true;
     }
