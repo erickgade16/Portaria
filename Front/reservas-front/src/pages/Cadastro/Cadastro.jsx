@@ -27,9 +27,11 @@ export default function Cadastro({ onVoltar }) {
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
-  const [confirmarSenha, setConfirmarSenha] = useState("");
+  const [confirmarSenha, setConfirmarSenha] =
+    useState("");
 
-  const [mostrarSenha, setMostrarSenha] = useState(false);
+  const [mostrarSenha, setMostrarSenha] =
+    useState(false);
   const [mostrarConfirmarSenha, setMostrarConfirmarSenha] =
     useState(false);
 
@@ -121,7 +123,8 @@ export default function Cadastro({ onVoltar }) {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: "#f5f8f6",
+        backgroundColor: "#F8FAFC",
+        px: 2,
       }}
     >
       <Paper
@@ -130,29 +133,59 @@ export default function Cadastro({ onVoltar }) {
           width: "100%",
           maxWidth: 400,
           p: 4,
-          border: "1px solid #e2e8e4",
+          border: "1px solid #E2E8F0",
           borderRadius: 3,
+          boxShadow:
+            "0 10px 30px rgba(15, 23, 42, 0.06)",
         }}
       >
-        <Typography
-          variant="h5"
-          sx={{
-            fontWeight: 700,
-            color: "#183b2a",
-            mb: 1,
-          }}
-        >
-          Criar conta
-        </Typography>
+        {/* CABEÇALHO */}
 
-        <Typography
-          sx={{
-            color: "#718096",
-            mb: 3,
-          }}
-        >
-          Preencha seus dados para criar sua conta.
-        </Typography>
+        <Box sx={{ mb: 3 }}>
+          <Box
+            sx={{
+              width: 44,
+              height: 44,
+              mb: 2,
+              borderRadius: 2,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              backgroundColor: "#2563EB",
+              color: "#FFFFFF",
+            }}
+          >
+            <Typography
+              sx={{
+                fontSize: 18,
+                fontWeight: 700,
+              }}
+            >
+              P
+            </Typography>
+          </Box>
+
+          <Typography
+            variant="h5"
+            sx={{
+              fontWeight: 700,
+              color: "#0F172A",
+              mb: 1,
+            }}
+          >
+            Criar conta
+          </Typography>
+
+          <Typography
+            sx={{
+              color: "#64748B",
+            }}
+          >
+            Preencha seus dados para criar sua conta.
+          </Typography>
+        </Box>
+
+        {/* FORMULÁRIO */}
 
         <Box
           component="form"
@@ -187,7 +220,9 @@ export default function Cadastro({ onVoltar }) {
 
           <TextField
             label="Senha"
-            type={mostrarSenha ? "text" : "password"}
+            type={
+              mostrarSenha ? "text" : "password"
+            }
             value={senha}
             onChange={(event) =>
               setSenha(event.target.value)
@@ -267,10 +302,12 @@ export default function Cadastro({ onVoltar }) {
             }}
           />
 
+          {/* MENSAGEM DE ERRO */}
+
           {erro && (
             <Typography
               sx={{
-                color: "#dc3545",
+                color: "#DC2626",
                 fontSize: 14,
               }}
             >
@@ -278,10 +315,12 @@ export default function Cadastro({ onVoltar }) {
             </Typography>
           )}
 
+          {/* MENSAGEM DE SUCESSO */}
+
           {sucesso && (
             <Typography
               sx={{
-                color: "#198754",
+                color: "#16A34A",
                 fontSize: 14,
                 fontWeight: 500,
               }}
@@ -290,19 +329,28 @@ export default function Cadastro({ onVoltar }) {
             </Typography>
           )}
 
+          {/* CADASTRAR */}
+
           <Button
             type="submit"
             variant="contained"
             disabled={carregando}
             sx={{
-              backgroundColor: "#198754",
+              backgroundColor: "#2563EB",
               textTransform: "none",
               fontWeight: 600,
               borderRadius: 2,
               py: 1.2,
+              boxShadow: "none",
 
               "&:hover": {
-                backgroundColor: "#157347",
+                backgroundColor: "#1D4ED8",
+                boxShadow: "none",
+              },
+
+              "&.Mui-disabled": {
+                backgroundColor: "#93C5FD",
+                color: "#FFFFFF",
               },
             }}
           >
@@ -311,6 +359,8 @@ export default function Cadastro({ onVoltar }) {
               : "Criar conta"}
           </Button>
 
+          {/* VOLTAR */}
+
           <Button
             type="button"
             variant="text"
@@ -318,8 +368,12 @@ export default function Cadastro({ onVoltar }) {
             disabled={carregando}
             sx={{
               textTransform: "none",
-              color: "#198754",
+              color: "#2563EB",
               fontWeight: 600,
+
+              "&:hover": {
+                backgroundColor: "#EFF6FF",
+              },
             }}
           >
             Voltar para o login

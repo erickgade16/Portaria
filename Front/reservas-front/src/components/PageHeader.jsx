@@ -24,7 +24,7 @@ export default function PageHeader({
           variant="h4"
           sx={{
             fontWeight: 700,
-            color: "#183b2a",
+            color: "#0F172A",
           }}
         >
           {titulo}
@@ -32,7 +32,7 @@ export default function PageHeader({
 
         <Typography
           sx={{
-            color: "#718096",
+            color: "#64748B",
             mt: 0.5,
           }}
         >
@@ -46,15 +46,17 @@ export default function PageHeader({
           startIcon={<AddRoundedIcon />}
           onClick={onClick}
           sx={{
-            backgroundColor: "#198754",
+            backgroundColor: "#2563EB",
             textTransform: "none",
             fontWeight: 600,
             borderRadius: 2,
             px: 2.5,
             py: 1.2,
+            boxShadow: "none",
 
             "&:hover": {
-              backgroundColor: "#157347",
+              backgroundColor: "#1D4ED8",
+              boxShadow: "none",
             },
           }}
         >

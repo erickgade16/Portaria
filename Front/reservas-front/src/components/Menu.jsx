@@ -26,7 +26,6 @@ export default function Menu({
 }) {
   const { usuario, logout } = useAuth();
 
-
   const isSuperAdmin =
     usuario?.perfil === "SuperAdmin";
 
@@ -64,12 +63,13 @@ export default function Menu({
         "& .MuiDrawer-paper": {
           width: drawerWidth,
           boxSizing: "border-box",
-          backgroundColor: "#123524",
-          color: "#fff",
-          borderRight: "1px solid #1b4d34",
+          backgroundColor: "#0F172A",
+          color: "#FFFFFF",
+          borderRight: "1px solid #1E293B",
         },
       }}
     >
+      {/* LOGO */}
 
       <Box
         sx={{
@@ -85,7 +85,7 @@ export default function Menu({
             width: 40,
             height: 40,
             borderRadius: 2,
-            backgroundColor: "#198754",
+            backgroundColor: "#2563EB",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -108,7 +108,7 @@ export default function Menu({
           <Typography
             sx={{
               fontSize: 12,
-              color: "#a7c4b2",
+              color: "#94A3B8",
             }}
           >
             Gestão condominial
@@ -118,9 +118,11 @@ export default function Menu({
 
       <Divider
         sx={{
-          borderColor: "#1b4d34",
+          borderColor: "#1E293B",
         }}
       />
+
+      {/* NAVEGAÇÃO */}
 
       <Box
         sx={{
@@ -134,7 +136,7 @@ export default function Menu({
             mb: 1,
             fontSize: 11,
             fontWeight: 600,
-            color: "#7fa58e",
+            color: "#64748B",
             textTransform: "uppercase",
             letterSpacing: 1,
           }}
@@ -160,36 +162,36 @@ export default function Menu({
                   minHeight: 46,
 
                   color: selecionado
-                    ? "#fff"
-                    : "#b4c8bb",
+                    ? "#FFFFFF"
+                    : "#CBD5E1",
 
                   "& .MuiListItemIcon-root": {
                     minWidth: 40,
                     color: selecionado
-                      ? "#fff"
-                      : "#88aa96",
+                      ? "#FFFFFF"
+                      : "#94A3B8",
                   },
 
                   "&:hover": {
-                    backgroundColor: "#1b4d34",
-                    color: "#fff",
+                    backgroundColor: "#1E293B",
+                    color: "#FFFFFF",
 
                     "& .MuiListItemIcon-root": {
-                      color: "#7ee2a8",
+                      color: "#60A5FA",
                     },
                   },
 
                   "&.Mui-selected": {
-                    backgroundColor: "#198754",
-                    color: "#fff",
+                    backgroundColor: "#2563EB",
+                    color: "#FFFFFF",
 
                     "& .MuiListItemIcon-root": {
-                      color: "#fff",
+                      color: "#FFFFFF",
                     },
                   },
 
                   "&.Mui-selected:hover": {
-                    backgroundColor: "#157347",
+                    backgroundColor: "#1D4ED8",
                   },
                 }}
               >
@@ -216,10 +218,12 @@ export default function Menu({
         </List>
       </Box>
 
+      {/* USUÁRIO LOGADO */}
+
       <Box sx={{ mt: "auto" }}>
         <Divider
           sx={{
-            borderColor: "#1b4d34",
+            borderColor: "#1E293B",
           }}
         />
 
@@ -235,7 +239,7 @@ export default function Menu({
             sx={{
               width: 38,
               height: 38,
-              backgroundColor: "#198754",
+              backgroundColor: "#2563EB",
               fontSize: 14,
               fontWeight: 600,
             }}
@@ -258,7 +262,7 @@ export default function Menu({
               sx={{
                 fontSize: 14,
                 fontWeight: 600,
-                color: "#fff",
+                color: "#FFFFFF",
                 mb: 0.5,
               }}
             >
@@ -269,7 +273,7 @@ export default function Menu({
               noWrap
               sx={{
                 fontSize: 12,
-                color: "#7fa58e",
+                color: "#94A3B8",
               }}
             >
               {usuario?.perfil || "Usuário"}
@@ -281,15 +285,15 @@ export default function Menu({
               onClick={logout}
               sx={{
                 mt: 2,
-                color: "#fff",
-                borderColor: "#4d735e",
+                color: "#CBD5E1",
+                borderColor: "#334155",
                 textTransform: "none",
                 fontWeight: 600,
                 borderRadius: 2,
 
                 "&:hover": {
-                  borderColor: "#7ee2a8",
-                  backgroundColor: "#1b4d34",
+                  borderColor: "#60A5FA",
+                  backgroundColor: "#1E293B",
                 },
               }}
             >

@@ -32,10 +32,10 @@ export default function StatusSwitch({
 
             "&.Mui-checked": {
               transform: "translateX(18px)",
-              color: "#fff",
+              color: "#FFFFFF",
 
               "& + .MuiSwitch-track": {
-                backgroundColor: "#16a34a",
+                backgroundColor: "#2563EB",
                 opacity: 1,
               },
             },
@@ -49,7 +49,7 @@ export default function StatusSwitch({
 
           "& .MuiSwitch-track": {
             borderRadius: 12,
-            backgroundColor: "#cbd5e1",
+            backgroundColor: "#CBD5E1",
             opacity: 1,
             transition: "background-color 200ms ease",
           },
@@ -61,7 +61,7 @@ export default function StatusSwitch({
         sx={{
           fontSize: 13,
           fontWeight: 500,
-          color: checked ? "#16a34a" : "#64748b",
+          color: checked ? "#2563EB" : "#64748B",
           transition: "color 200ms ease",
         }}
       >

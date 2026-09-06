@@ -37,7 +37,8 @@ export default function Usuarios() {
   const [statusLoading, setStatusLoading] = useState(false);
 
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [visualizarOpen, setVisualizarOpen] = useState(false);
+  const [visualizarOpen, setVisualizarOpen] =
+    useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const [modoEdicao, setModoEdicao] = useState(false);
@@ -73,7 +74,6 @@ export default function Usuarios() {
         : {}),
     };
   }
-
 
   async function tratarErroResponse(
     response,
@@ -120,7 +120,6 @@ export default function Usuarios() {
     throw new Error(mensagemPadrao);
   }
 
-
   async function obterJson(response) {
     const texto = await response.text();
 
@@ -142,7 +141,6 @@ export default function Usuarios() {
     });
   }
 
-
   async function carregarUsuarios() {
     try {
       setLoading(true);
@@ -163,7 +161,9 @@ export default function Usuarios() {
 
       const data = await obterJson(response);
 
-      setUsuarios(Array.isArray(data) ? data : []);
+      setUsuarios(
+        Array.isArray(data) ? data : []
+      );
     } catch (error) {
       console.error(error);
 
@@ -180,7 +180,6 @@ export default function Usuarios() {
   useEffect(() => {
     carregarUsuarios();
   }, []);
-
 
   function obterNomePerfil(perfil) {
     switch (Number(perfil)) {
@@ -201,7 +200,6 @@ export default function Usuarios() {
     }
   }
 
-
   function abrirNovo() {
     setModoEdicao(false);
     setUsuarioSelecionado(null);
@@ -216,7 +214,6 @@ export default function Usuarios() {
 
     setDialogOpen(true);
   }
-
 
   function abrirEdicao(usuario) {
     setModoEdicao(true);
@@ -237,12 +234,10 @@ export default function Usuarios() {
     setDialogOpen(true);
   }
 
-
   function abrirVisualizacao(usuario) {
     setUsuarioSelecionado(usuario);
     setVisualizarOpen(true);
   }
-
 
   function fecharDialog() {
     if (saving) {
@@ -272,7 +267,6 @@ export default function Usuarios() {
     return null;
   }
 
-
   async function criarUsuario() {
     const body = {
       nome: form.nome.trim(),
@@ -301,7 +295,6 @@ export default function Usuarios() {
     return obterJson(response);
   }
 
-
   async function editarUsuario(id) {
     const body = {
       nome: form.nome.trim(),
@@ -328,7 +321,6 @@ export default function Usuarios() {
 
     return true;
   }
-
 
   async function salvar() {
     setErro("");
@@ -402,7 +394,6 @@ export default function Usuarios() {
     }
   }
 
-
   function solicitarAlteracaoStatus(usuario) {
     setUsuarioSelecionado(usuario);
     setConfirmOpen(true);
@@ -454,7 +445,6 @@ export default function Usuarios() {
       setStatusLoading(false);
     }
   }
-
 
   const columns = [
     {
@@ -516,11 +506,11 @@ export default function Usuarios() {
                 abrirVisualizacao(row)
               }
               sx={{
-                color: "#527565",
+                color: "#64748B",
 
                 "&:hover": {
-                  backgroundColor: "#eef6f1",
-                  color: "#198754",
+                  backgroundColor: "#EFF6FF",
+                  color: "#2563EB",
                 },
               }}
             >
@@ -535,10 +525,11 @@ export default function Usuarios() {
                 abrirEdicao(row)
               }
               sx={{
-                color: "#198754",
+                color: "#2563EB",
 
                 "&:hover": {
-                  backgroundColor: "#eef6f1",
+                  backgroundColor: "#EFF6FF",
+                  color: "#1D4ED8",
                 },
               }}
             >
@@ -549,7 +540,6 @@ export default function Usuarios() {
       ),
     },
   ];
-
 
   return (
     <Box>
@@ -596,6 +586,10 @@ export default function Usuarios() {
             label: "Perfil",
             options: [
               {
+                value: "todos",
+                label: "Todos",
+              },
+              {
                 value: 0,
                 label: "Sem perfil",
               },
@@ -626,8 +620,6 @@ export default function Usuarios() {
         ]}
       />
 
- 
-
       <FormDialog
         open={dialogOpen}
         title={
@@ -652,24 +644,21 @@ export default function Usuarios() {
             mt: 1,
           }}
         >
-
           <TextField
             label="Nome"
             fullWidth
             required
             value={form.nome}
-            onChange={(e) =>
+            onChange={(event) =>
               alterarCampo(
                 "nome",
-                e.target.value
+                event.target.value
               )
             }
             error={Boolean(
-              erro &&
-                !form.nome.trim()
+              erro && !form.nome.trim()
             )}
           />
-
 
           <TextField
             label="E-mail"
@@ -677,32 +666,29 @@ export default function Usuarios() {
             fullWidth
             required
             value={form.email}
-            onChange={(e) =>
+            onChange={(event) =>
               alterarCampo(
                 "email",
-                e.target.value
+                event.target.value
               )
             }
             error={Boolean(
-              erro &&
-                !form.email.trim()
+              erro && !form.email.trim()
             )}
           />
-
 
           <TextField
             label="WhatsApp"
             fullWidth
             value={form.whatsapp}
-            onChange={(e) =>
+            onChange={(event) =>
               alterarCampo(
                 "whatsapp",
-                e.target.value
+                event.target.value
               )
             }
             helperText="Opcional"
           />
-
 
           <FormControl fullWidth required>
             <InputLabel>
@@ -712,10 +698,10 @@ export default function Usuarios() {
             <Select
               value={Number(form.perfil)}
               label="Perfil"
-              onChange={(e) =>
+              onChange={(event) =>
                 alterarCampo(
                   "perfil",
-                  Number(e.target.value)
+                  Number(event.target.value)
                 )
               }
             >
@@ -737,11 +723,10 @@ export default function Usuarios() {
             </Select>
           </FormControl>
 
-
           {erro && (
             <Typography
               sx={{
-                color: "#dc3545",
+                color: "#DC2626",
                 fontSize: 14,
               }}
             >
@@ -770,7 +755,6 @@ export default function Usuarios() {
         loading={statusLoading}
       />
 
-
       <Dialog
         open={visualizarOpen}
         onClose={() =>
@@ -778,19 +762,30 @@ export default function Usuarios() {
         }
         fullWidth
         maxWidth="sm"
+        PaperProps={{
+          sx: {
+            borderRadius: 3,
+          },
+        }}
       >
-        <DialogTitle>
+        <DialogTitle
+          sx={{
+            fontWeight: 700,
+            color: "#0F172A",
+          }}
+        >
           Detalhes do usuário
         </DialogTitle>
 
-        <DialogContent>
+        <Divider />
+
+        <DialogContent sx={{ py: 3 }}>
           {usuarioSelecionado && (
             <Box
               sx={{
                 display: "flex",
                 flexDirection: "column",
                 gap: 2,
-                pt: 1,
               }}
             >
               <Box>
@@ -864,8 +859,8 @@ export default function Usuarios() {
                   sx={{
                     color:
                       usuarioSelecionado.ativo
-                        ? "#198754"
-                        : "#dc3545",
+                        ? "#16A34A"
+                        : "#DC2626",
                   }}
                 >
                   {usuarioSelecionado.ativo
@@ -896,13 +891,28 @@ export default function Usuarios() {
           )}
         </DialogContent>
 
-        <DialogActions>
+        <DialogActions
+          sx={{
+            px: 3,
+            py: 2,
+            borderTop: "1px solid #E2E8F0",
+          }}
+        >
           <Button
             onClick={() =>
               setVisualizarOpen(false)
             }
+            variant="outlined"
             sx={{
               textTransform: "none",
+              borderRadius: 2,
+              color: "#2563EB",
+              borderColor: "#2563EB",
+
+              "&:hover": {
+                borderColor: "#1D4ED8",
+                backgroundColor: "#EFF6FF",
+              },
             }}
           >
             Fechar

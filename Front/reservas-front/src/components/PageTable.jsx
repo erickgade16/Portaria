@@ -14,6 +14,12 @@ import InputAdornment from "@mui/material/InputAdornment";
 import PageHeader from "./PageHeader";
 import DataTable from "./DataTable";
 
+function obterValor(objeto, caminho) {
+  return caminho
+    .split(".")
+    .reduce((valor, chave) => valor?.[chave], objeto);
+}
+
 export default function PageTable({
   titulo,
   descricao,
@@ -32,12 +38,6 @@ export default function PageTable({
   const [ordenacao, setOrdenacao] = useState("");
   const [direcao, setDirecao] = useState("asc");
 
-  function obterValor(objeto, caminho) {
-    return caminho
-      .split(".")
-      .reduce((valor, chave) => valor?.[chave], objeto);
-  }
-
   function alterarFiltro(field, value) {
     setFiltros((filtrosAtuais) => ({
       ...filtrosAtuais,
@@ -52,6 +52,7 @@ export default function PageTable({
       setDirecao((direcaoAtual) =>
         direcaoAtual === "asc" ? "desc" : "asc"
       );
+
       return;
     }
 
@@ -62,6 +63,7 @@ export default function PageTable({
   const rowsProcessadas = useMemo(() => {
     let resultado = [...rows];
 
+    // BUSCA
     if (search?.enabled && busca.trim()) {
       const termo = busca.toLowerCase().trim();
 
@@ -76,6 +78,7 @@ export default function PageTable({
       );
     }
 
+    // FILTROS
     filters.forEach((filtro) => {
       const valorFiltro = filtros[filtro.field];
 
@@ -94,6 +97,7 @@ export default function PageTable({
       });
     });
 
+    // ORDENAÇÃO
     if (ordenacao) {
       resultado.sort((a, b) => {
         const valorA = obterValor(a, ordenacao);
@@ -139,7 +143,7 @@ export default function PageTable({
     <Paper
       elevation={0}
       sx={{
-        border: "1px solid #e2e8e4",
+        border: "1px solid #E2E8F0",
         borderRadius: 3,
         overflow: "hidden",
       }}
@@ -161,7 +165,7 @@ export default function PageTable({
             gap: 1,
             flexWrap: "wrap",
             p: 1.5,
-            borderBottom: "1px solid #e2e8e4",
+            borderBottom: "1px solid #E2E8F0",
           }}
         >
           {search?.enabled && (
@@ -177,12 +181,15 @@ export default function PageTable({
               sx={{
                 minWidth: 50,
                 flex: 1,
-                
               }}
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
-                    <SearchRoundedIcon />
+                    <SearchRoundedIcon
+                      sx={{
+                        color: "#64748B",
+                      }}
+                    />
                   </InputAdornment>
                 ),
               }}
@@ -200,7 +207,9 @@ export default function PageTable({
               <InputLabel>{filtro.label}</InputLabel>
 
               <Select
-                value={filtros[filtro.field] ?? "todos"}
+                value={
+                  filtros[filtro.field] ?? "todos"
+                }
                 label={filtro.label}
                 onChange={(event) =>
                   alterarFiltro(
