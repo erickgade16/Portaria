@@ -29,29 +29,29 @@ export default function Menu({
   const isSuperAdmin =
     usuario?.perfil === "SuperAdmin";
 
-  const opcoes = [
-    {
-      nome: "Home",
-      icone: <HomeRoundedIcon />,
-    },
+const opcoes = [
+  // {
+  //   nome: "Home",
+  //   icone: <HomeRoundedIcon />,
+  // },
 
-    ...(isSuperAdmin
-      ? [
-          {
-            nome: "Condomínios",
-            icone: <BusinessRoundedIcon />,
-          },
-          {
-            nome: "Administradores",
-            icone: <ApartmentRoundedIcon />,
-          },
-          {
-            nome: "Usuários",
-            icone: <PeopleRoundedIcon />,
-          },
-        ]
-      : []),
-  ];
+  ...(isSuperAdmin
+    ? [
+        {
+          nome: "Condomínios",
+          icone: <BusinessRoundedIcon />,
+        },
+        {
+          nome: "Administradores",
+          icone: <ApartmentRoundedIcon />,
+        },
+        {
+          nome: "Usuários",
+          icone: <PeopleRoundedIcon />,
+        },
+      ]
+    : []),
+];
 
   return (
     <Drawer

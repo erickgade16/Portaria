@@ -32,7 +32,7 @@ const theme = createTheme({
 
   palette: {
     primary: {
-      main: "#198754",
+      main: "#2563EB",
     },
   },
 
