@@ -287,6 +287,51 @@ public class EncomendaService
         });
     }
 
+    // Registra que o porteiro avisou o morador da chegada (botão "Avisar no
+    // WhatsApp"). Marca como enviado o aviso pendente criado com a encomenda;
+    // se ele já foi enviado, guarda um novo envio no histórico.
+    public async Task RegistrarAvisoChegadaAsync(int id)
+    {
+        var encomenda = await _repository.ObterPorIdAsync(id);
+
+        if (encomenda == null ||
+            !TemAcesso(encomenda.CondominioId))
+        {
+            throw new KeyNotFoundException(
+                "Encomenda não encontrada.");
+        }
+
+        if (encomenda.Status != StatusEncomenda.AguardandoRetirada)
+        {
+            throw new InvalidOperationException(
+                "Só é possível avisar encomendas aguardando retirada.");
+        }
+
+        var pendente = await _repository.ObterUltimaNotificacaoAsync(
+            encomenda.Id,
+            TipoNotificacao.EncomendaRecebida);
+
+        if (pendente != null &&
+            pendente.Status == StatusNotificacao.Pendente)
+        {
+            pendente.Status = StatusNotificacao.Enviada;
+            pendente.DataEnvio = DateTime.UtcNow;
+
+            await _repository.AtualizarNotificacaoAsync(pendente);
+
+            return;
+        }
+
+        await _repository.AdicionarNotificacaoAsync(new Notificacao
+        {
+            EncomendaId = encomenda.Id,
+            MoradorId = encomenda.MoradorId,
+            Tipo = TipoNotificacao.EncomendaRecebida,
+            Status = StatusNotificacao.Enviada,
+            DataEnvio = DateTime.UtcNow
+        });
+    }
+
     private static EncomendaResponse Mapear(
         Encomenda encomenda)
     {

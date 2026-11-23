@@ -407,6 +407,17 @@ export async function buscarRelatorioEncomendas(filtros) {
 }
 
 // ---------------------------------------------------------------
+// Histórico de avisos
+// ---------------------------------------------------------------
+
+export async function buscarHistoricoAvisos(dias = 90, condominioId) {
+  return requisicao(
+    `/HistoricoAvisos${montarQuery({ dias, condominioId })}`,
+    { mensagemErro: "Não foi possível buscar o histórico de avisos." }
+  );
+}
+
+// ---------------------------------------------------------------
 // Encomendas
 // ---------------------------------------------------------------
 
@@ -473,6 +484,13 @@ export async function buscarNotificacoesEncomenda(id) {
 
 export async function registrarAvisoEncomenda(id) {
   return requisicao(`/Encomendas/${id}/avisos`, {
+    method: "POST",
+    mensagemErro: "Não foi possível registrar o aviso.",
+  });
+}
+
+export async function registrarAvisoChegadaEncomenda(id) {
+  return requisicao(`/Encomendas/${id}/aviso-chegada`, {
     method: "POST",
     mensagemErro: "Não foi possível registrar o aviso.",
   });

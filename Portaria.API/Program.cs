@@ -78,6 +78,7 @@ builder.Services.AddScoped<AvisoService>();
 builder.Services.AddScoped<IConfiguracaoCondominioRepository, ConfiguracaoCondominioRepository>();
 builder.Services.AddScoped<ConfiguracaoCondominioService>();
 builder.Services.AddScoped<RelatorioService>();
+builder.Services.AddScoped<HistoricoAvisosService>();
 
 var app = builder.Build();
 

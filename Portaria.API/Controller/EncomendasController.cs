@@ -189,4 +189,33 @@ public class EncomendasController : ControllerBase
             });
         }
     }
+
+    // POST: api/Encomendas/5/aviso-chegada
+    [HttpPost("{id:int}/aviso-chegada")]
+    public async Task<IActionResult> RegistrarAvisoChegada(int id)
+    {
+        try
+        {
+            await _service.RegistrarAvisoChegadaAsync(id);
+
+            return Ok(new
+            {
+                message = "Aviso registrado com sucesso."
+            });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new
+            {
+                message = ex.Message
+            });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new
+            {
+                message = ex.Message
+            });
+        }
+    }
 }

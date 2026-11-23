@@ -8,6 +8,7 @@ import ScheduleRoundedIcon from "@mui/icons-material/ScheduleRounded";
 import NotificationsActiveRoundedIcon from "@mui/icons-material/NotificationsActiveRounded";
 import SettingsRoundedIcon from "@mui/icons-material/SettingsRounded";
 import AssessmentRoundedIcon from "@mui/icons-material/AssessmentRounded";
+import HistoryRoundedIcon from "@mui/icons-material/HistoryRounded";
 
 import { PERFIL_TEXTO } from "../utils/perfis";
 
@@ -41,6 +42,12 @@ export const PAGINAS = [
     chave: "avisos",
     nome: "Avisar morador",
     icone: <NotificationsActiveRoundedIcon />,
+    perfis: [ADMINISTRADOR, PORTEIRO, SUPER_ADMIN],
+  },
+  {
+    chave: "historico",
+    nome: "Histórico de avisos",
+    icone: <HistoryRoundedIcon />,
     perfis: [ADMINISTRADOR, PORTEIRO, SUPER_ADMIN],
   },
   {

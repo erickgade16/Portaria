@@ -8,6 +8,11 @@ export const MENSAGEM_LEMBRETE_PADRAO =
   "está aguardando retirada na portaria do {condominio}. " +
   "Atendimento: {horario}.";
 
+// Aviso de que a encomenda chegou (enviado logo depois de registrar).
+export const MENSAGEM_CHEGADA_PADRAO =
+  "Olá, {nome}! Chegou uma encomenda{origem} para o seu apartamento " +
+  "na portaria do {condominio}. Pode retirar no horário: {horario}.";
+
 export const CONFIG_PADRAO = {
   nomeCondominio: "",
   diasParada: 3,
@@ -37,6 +42,21 @@ export function adicionarRodape(mensagem, rodape) {
   const texto = String(rodape ?? "").trim();
 
   return texto ? `${mensagem}\n\n${texto}` : mensagem;
+}
+
+// Texto do aviso de chegada, já com o nome do morador, o condomínio etc.
+export function montarMensagemChegada(encomenda, config) {
+  const nome = (encomenda.nomeMorador ?? "").split(" ")[0];
+
+  const texto = preencherMensagem(MENSAGEM_CHEGADA_PADRAO, {
+    nome: nome || "morador",
+    origem: encomenda.transportadora ? ` (${encomenda.transportadora})` : "",
+    condominio:
+      encomenda.nomeCondominio || config.nomeCondominio || "condomínio",
+    horario: textoHorario(config),
+  });
+
+  return adicionarRodape(texto, config.mensagemRodape);
 }
 
 export function textoHorario(config) {

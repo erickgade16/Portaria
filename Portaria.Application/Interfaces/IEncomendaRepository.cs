@@ -19,4 +19,11 @@ public interface IEncomendaRepository
     Task AdicionarNotificacaoAsync(Notificacao notificacao);
 
     Task<List<Notificacao>> ListarNotificacoesAsync(int encomendaId);
+
+    // Última notificação do tipo (com rastreamento, para poder atualizar).
+    Task<Notificacao?> ObterUltimaNotificacaoAsync(
+        int encomendaId,
+        TipoNotificacao tipo);
+
+    Task AtualizarNotificacaoAsync(Notificacao notificacao);
 }

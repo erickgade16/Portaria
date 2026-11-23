@@ -22,6 +22,7 @@ import {
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import EditIcon from "@mui/icons-material/Edit";
 import TaskAltRoundedIcon from "@mui/icons-material/TaskAltRounded";
+import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 
 import PageTable from "../../components/PageTable";
 import FormDialog from "../../components/FormDialog";
@@ -37,6 +38,7 @@ import {
   buscarMoradoresDoApartamento,
   criarEncomenda,
   editarEncomenda,
+  registrarAvisoChegadaEncomenda,
   registrarRetiradaEncomenda,
 } from "../../services/api";
 import {
@@ -44,8 +46,14 @@ import {
   formatarApartamento,
   formatarDataHora,
   formatarTelefone,
+  somenteDigitos,
 } from "../../utils/perfis";
 import { OPCOES_PERIODO } from "../../utils/periodo";
+import { montarLinkWhatsApp } from "../../utils/whatsapp";
+import {
+  montarMensagemChegada,
+  useConfiguracao,
+} from "../../utils/configuracao";
 
 const formularioInicial = {
   apartamentoId: "",
@@ -92,6 +100,7 @@ function Indicador({ titulo, valor, cor }) {
 
 export default function Encomendas() {
   const { isSuperAdmin } = useAuth();
+  const config = useConfiguracao();
 
   const [encomendas, setEncomendas] = useState([]);
   const [apartamentos, setApartamentos] = useState([]);
@@ -112,6 +121,10 @@ export default function Encomendas() {
 
   const [form, setForm] = useState(formularioInicial);
   const [erro, setErro] = useState("");
+
+  // Aviso ao morador no WhatsApp: { encomenda, nova, mensagem } ou null.
+  const [aviso, setAviso] = useState(null);
+  const [avisando, setAvisando] = useState(false);
 
   const [snackbar, setSnackbar] = useState({
     open: false,
@@ -259,21 +272,73 @@ export default function Encomendas() {
     try {
       setSaving(true);
 
+      let criadaAgora = null;
+
       if (modoEdicao) {
         await editarEncomenda(selecionada.id, form);
         mostrarMensagem("Encomenda atualizada com sucesso.");
       } else {
-        await criarEncomenda(form);
+        criadaAgora = await criarEncomenda(form);
         mostrarMensagem("Encomenda registrada com sucesso.");
       }
 
       setDialogOpen(false);
       await carregar();
+
+      // Encomenda nova: já oferece o aviso ao morador.
+      if (criadaAgora) abrirAviso(criadaAgora, true);
     } catch (error) {
       console.error(error);
       setErro(error?.message || "Não foi possível salvar.");
     } finally {
       setSaving(false);
+    }
+  }
+
+  function abrirAviso(encomenda, nova = false) {
+    setAviso({
+      encomenda: {
+        ...encomenda,
+        apartamento: formatarApartamento(
+          encomenda.bloco,
+          encomenda.numeroApartamento
+        ),
+      },
+      nova,
+      mensagem: montarMensagemChegada(encomenda, config),
+    });
+  }
+
+  // Abre o WhatsApp com a mensagem pronta (o porteiro só toca em enviar) e
+  // registra o aviso no histórico da encomenda.
+  async function enviarAviso() {
+    const telefone = somenteDigitos(aviso?.encomenda?.whatsAppMorador);
+
+    if (!telefone) return;
+
+    // Antes de qualquer await, para o navegador não bloquear a janela.
+    window.open(
+      montarLinkWhatsApp(telefone, aviso.mensagem),
+      "_blank",
+      "noopener,noreferrer"
+    );
+
+    try {
+      setAvisando(true);
+
+      await registrarAvisoChegadaEncomenda(aviso.encomenda.id);
+
+      setAviso(null);
+      mostrarMensagem("Aviso registrado.");
+    } catch (error) {
+      console.error(error);
+      mostrarMensagem(
+        error?.message ||
+          "O WhatsApp abriu, mas não foi possível registrar o aviso.",
+        "error"
+      );
+    } finally {
+      setAvisando(false);
     }
   }
 
@@ -373,6 +438,31 @@ export default function Encomendas() {
                   >
                     <EditIcon fontSize="small" />
                   </IconButton>
+                </Tooltip>
+
+                <Tooltip
+                  title={
+                    somenteDigitos(row.whatsAppMorador)
+                      ? "Avisar no WhatsApp"
+                      : "Morador sem WhatsApp cadastrado"
+                  }
+                >
+                  <span>
+                    <IconButton
+                      size="small"
+                      disabled={!somenteDigitos(row.whatsAppMorador)}
+                      onClick={() => abrirAviso(row)}
+                      sx={{
+                        color: "#25D366",
+                        "&:hover": {
+                          backgroundColor: "#DCFCE7",
+                          color: "#128C7E",
+                        },
+                      }}
+                    >
+                      <WhatsAppIcon fontSize="small" />
+                    </IconButton>
+                  </span>
                 </Tooltip>
 
                 <Tooltip title="Registrar retirada">
@@ -627,6 +717,89 @@ export default function Encomendas() {
             sx={{ textTransform: "none", borderRadius: 2 }}
           >
             Fechar
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog
+        open={Boolean(aviso)}
+        onClose={() => !avisando && setAviso(null)}
+        fullWidth
+        maxWidth="sm"
+        PaperProps={{ sx: { borderRadius: 3 } }}
+      >
+        <DialogTitle sx={{ fontWeight: 700, color: "#0F172A" }}>
+          {aviso?.nova ? "Encomenda registrada" : "Avisar morador"}
+        </DialogTitle>
+
+        <Divider />
+
+        <DialogContent sx={{ py: 3 }}>
+          {aviso && (
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+              <Typography>
+                {aviso.nova
+                  ? "Avise agora "
+                  : "Avisar "}
+                <b>{aviso.encomenda.nomeMorador}</b> ({aviso.encomenda.apartamento})
+                {" "}pelo WhatsApp
+                {somenteDigitos(aviso.encomenda.whatsAppMorador)
+                  ? ` — ${formatarTelefone(aviso.encomenda.whatsAppMorador)}`
+                  : ""}
+                .
+              </Typography>
+
+              {!somenteDigitos(aviso.encomenda.whatsAppMorador) && (
+                <Typography sx={{ color: "#DC2626", fontSize: 14 }}>
+                  Este morador não tem WhatsApp cadastrado. Atualize o
+                  cadastro para poder avisar.
+                </Typography>
+              )}
+
+              <TextField
+                label="Mensagem"
+                fullWidth
+                multiline
+                minRows={4}
+                value={aviso.mensagem}
+                onChange={(e) =>
+                  setAviso((atual) => ({ ...atual, mensagem: e.target.value }))
+                }
+              />
+
+              <Typography variant="caption" color="text.secondary">
+                O WhatsApp abre com a mensagem pronta, no WhatsApp que estiver
+                conectado neste computador. É só tocar em enviar.
+              </Typography>
+            </Box>
+          )}
+        </DialogContent>
+
+        <DialogActions sx={{ px: 3, py: 2, borderTop: "1px solid #E2E8F0" }}>
+          <Button
+            onClick={() => setAviso(null)}
+            disabled={avisando}
+            variant="outlined"
+            sx={{ textTransform: "none", borderRadius: 2 }}
+          >
+            {aviso?.nova ? "Agora não" : "Cancelar"}
+          </Button>
+
+          <Button
+            onClick={enviarAviso}
+            disabled={
+              avisando || !somenteDigitos(aviso?.encomenda?.whatsAppMorador)
+            }
+            variant="contained"
+            startIcon={<WhatsAppIcon />}
+            sx={{
+              textTransform: "none",
+              borderRadius: 2,
+              backgroundColor: "#25D366",
+              "&:hover": { backgroundColor: "#128C7E" },
+            }}
+          >
+            Avisar no WhatsApp
           </Button>
         </DialogActions>
       </Dialog>

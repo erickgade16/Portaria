@@ -93,6 +93,24 @@ public class EncomendaRepository : IEncomendaRepository
             .ToListAsync();
     }
 
+    public async Task<Notificacao?> ObterUltimaNotificacaoAsync(
+        int encomendaId,
+        TipoNotificacao tipo)
+    {
+        return await _context.Notificacoes
+            .Where(x =>
+                x.EncomendaId == encomendaId &&
+                x.Tipo == tipo)
+            .OrderByDescending(x => x.Id)
+            .FirstOrDefaultAsync();
+    }
+
+    public async Task AtualizarNotificacaoAsync(Notificacao notificacao)
+    {
+        _context.Notificacoes.Update(notificacao);
+        await _context.SaveChangesAsync();
+    }
+
     public async Task AdicionarNotificacaoAsync(Notificacao notificacao)
     {
         await _context.Notificacoes.AddAsync(notificacao);
