@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+
 import {
   Box,
   Divider,
@@ -125,13 +127,35 @@ export default function Menu({
         }}
       >
         <List sx={{ p: 0 }}>
-          {paginas.map((opcao) => {
+          {paginas.map((opcao, indice) => {
             const selecionado =
               paginaAtual === opcao.chave;
 
+            const tituloGrupo =
+              opcao.grupo && opcao.grupo !== paginas[indice - 1]?.grupo
+                ? opcao.grupo
+                : null;
+
             return (
+              <Fragment key={opcao.chave}>
+              {tituloGrupo && (
+                <Typography
+                  sx={{
+                    px: 1.5,
+                    pt: 2,
+                    pb: 0.75,
+                    fontSize: 11,
+                    fontWeight: 700,
+                    letterSpacing: 0.8,
+                    textTransform: "uppercase",
+                    color: "#64748B",
+                  }}
+                >
+                  {tituloGrupo}
+                </Typography>
+              )}
+
               <ListItemButton
-                key={opcao.chave}
                 selected={selecionado}
                 onClick={() =>
                   setPaginaAtual(opcao.chave)
@@ -193,6 +217,7 @@ export default function Menu({
                   }}
                 />
               </ListItemButton>
+              </Fragment>
             );
           })}
         </List>

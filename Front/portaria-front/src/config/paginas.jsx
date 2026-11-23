@@ -18,6 +18,7 @@ const { SUPER_ADMIN, ADMINISTRADOR, PORTEIRO } = PERFIL_TEXTO;
 /**
  * Abas do menu e quem pode ver cada uma.
  * A primeira aba permitida é a página inicial do perfil.
+ * "grupo" agrupa as abas no menu (título da seção); a ordem desta lista é a do menu.
  * A API também valida o perfil: esconder a aba é só para a interface.
  */
 export const PAGINAS = [
@@ -30,68 +31,79 @@ export const PAGINAS = [
   {
     chave: "encomendas",
     nome: "Encomendas",
+    grupo: "Operação",
     icone: <Inventory2RoundedIcon />,
     perfis: [ADMINISTRADOR, PORTEIRO, SUPER_ADMIN],
   },
   {
     chave: "paradas",
     nome: "Paradas",
+    grupo: "Operação",
     icone: <ScheduleRoundedIcon />,
     perfis: [ADMINISTRADOR, PORTEIRO, SUPER_ADMIN],
   },
   {
     chave: "avisos",
     nome: "Avisar morador",
+    grupo: "Comunicação",
     icone: <NotificationsActiveRoundedIcon />,
     perfis: [ADMINISTRADOR, PORTEIRO, SUPER_ADMIN],
   },
   {
     chave: "comunicados",
     nome: "Comunicados",
+    grupo: "Comunicação",
     icone: <CampaignRoundedIcon />,
     perfis: [ADMINISTRADOR, PORTEIRO, SUPER_ADMIN],
   },
   {
     chave: "historico",
     nome: "Histórico de avisos",
+    grupo: "Comunicação",
     icone: <HistoryRoundedIcon />,
     perfis: [ADMINISTRADOR, PORTEIRO, SUPER_ADMIN],
   },
   {
-    chave: "relatorios",
-    nome: "Relatórios",
-    icone: <AssessmentRoundedIcon />,
-    perfis: [ADMINISTRADOR, SUPER_ADMIN],
-  },
-  {
-    chave: "condominios",
-    nome: "Condomínios",
-    icone: <BusinessRoundedIcon />,
-    perfis: [SUPER_ADMIN],
-  },
-  {
-    chave: "configuracoes",
-    nome: "Configurações",
-    icone: <SettingsRoundedIcon />,
-    perfis: [SUPER_ADMIN],
-  },
-  {
     chave: "moradores",
     nome: "Moradores",
+    grupo: "Cadastros",
     icone: <HomeWorkRoundedIcon />,
     perfis: [SUPER_ADMIN, ADMINISTRADOR, PORTEIRO],
   },
   {
     chave: "apartamentos",
     nome: "Apartamentos",
+    grupo: "Cadastros",
     icone: <ApartmentRoundedIcon />,
     perfis: [SUPER_ADMIN, ADMINISTRADOR, PORTEIRO],
   },
   {
     chave: "usuarios",
     nome: "Equipe",
+    grupo: "Cadastros",
     icone: <PeopleRoundedIcon />,
     perfis: [SUPER_ADMIN, ADMINISTRADOR],
+  },
+  {
+    chave: "relatorios",
+    nome: "Relatórios",
+    grupo: "Administração",
+    icone: <AssessmentRoundedIcon />,
+    perfis: [ADMINISTRADOR, SUPER_ADMIN],
+  },
+  {
+    chave: "condominios",
+    nome: "Condomínios",
+    grupo: "Administração",
+    icone: <BusinessRoundedIcon />,
+    perfis: [SUPER_ADMIN],
+  },
+  {
+    chave: "configuracoes",
+    nome: "Configurações",
+    grupo: "Administração",
+    icone: <SettingsRoundedIcon />,
+    perfis: [SUPER_ADMIN],
   },
 ];
 
