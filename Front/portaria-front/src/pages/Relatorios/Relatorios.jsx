@@ -26,6 +26,7 @@ import FileDownloadRoundedIcon from "@mui/icons-material/FileDownloadRounded";
 import PrintRoundedIcon from "@mui/icons-material/PrintRounded";
 
 import DataTable from "../../components/DataTable";
+import { baixarXlsx } from "../../utils/xlsx";
 
 import { useAuth } from "../../context/AuthContext";
 import {
@@ -34,6 +35,7 @@ import {
 } from "../../services/api";
 
 const PERIODOS = [
+  { valor: "hoje", rotulo: "Hoje" },
   { valor: "7", rotulo: "7 dias" },
   { valor: "30", rotulo: "30 dias" },
   { valor: "90", rotulo: "90 dias" },
@@ -42,6 +44,7 @@ const PERIODOS = [
 ];
 
 const MAXIMO_DIAS = 366;
+const SEM_BLOCO = "Sem bloco";
 
 function doisDigitos(n) {
   return String(n).padStart(2, "0");
@@ -75,6 +78,10 @@ function calcularIntervalo(periodo, inicioCustom, fimCustom) {
     if (!inicioCustom || !fimCustom) return null;
 
     return { inicio: deInput(inicioCustom), fim: deInput(fimCustom) };
+  }
+
+  if (periodo === "hoje") {
+    return { inicio: hoje, fim: hoje };
   }
 
   if (periodo === "mes") {
@@ -158,30 +165,24 @@ function formatarWhatsApp(valor) {
   return valor || "—";
 }
 
-function celulaCsv(valor) {
-  const texto = String(valor ?? "");
-
-  return /[;"\n]/.test(texto) ? `"${texto.replace(/"/g, '""')}"` : texto;
-}
-
-// CSV com ";" e BOM: o Excel em português abre direto, cada informação na
-// sua coluna e a primeira linha como cabeçalho (dá para filtrar e ordenar).
-function baixarCsv({ itens, periodoTexto, mostrarCondominio }) {
-  const cabecalho = [
-    "Nº",
-    ...(mostrarCondominio ? ["Condomínio"] : []),
-    "Recebida em",
-    "Apartamento",
-    "Morador",
-    "WhatsApp",
-    "Transportadora",
-    "Código de rastreio",
-    "Status",
-    "Recebida por",
-    "Retirada em",
-    "Retirada por",
-    "Tempo até retirar (horas)",
-    "Observação",
+// Planilha .xlsx de verdade: cada informação na sua coluna, cabeçalho em
+// negrito, colunas já com largura, filtro e primeira linha congelada.
+function baixarExcel({ itens, periodoTexto, mostrarCondominio }) {
+  const colunas = [
+    { titulo: "Nº", largura: 7, tipo: "numero" },
+    ...(mostrarCondominio ? [{ titulo: "Condomínio", largura: 24 }] : []),
+    { titulo: "Recebida em", largura: 18 },
+    { titulo: "Apartamento", largura: 14 },
+    { titulo: "Morador", largura: 28 },
+    { titulo: "WhatsApp", largura: 17 },
+    { titulo: "Transportadora", largura: 18 },
+    { titulo: "Código de rastreio", largura: 20 },
+    { titulo: "Status", largura: 13 },
+    { titulo: "Recebida por", largura: 22 },
+    { titulo: "Retirada em", largura: 18 },
+    { titulo: "Retirada por", largura: 22 },
+    { titulo: "Tempo até retirar (min)", largura: 14, tipo: "numero" },
+    { titulo: "Observação", largura: 34 },
   ];
 
   const linhas = itens.map((i) => [
@@ -199,30 +200,18 @@ function baixarCsv({ itens, periodoTexto, mostrarCondominio }) {
     i.retiradaPor,
     i.tempoRetiradaHoras == null
       ? ""
-      : String(i.tempoRetiradaHoras).replace(".", ","),
+      : Math.round(i.tempoRetiradaHoras * 60),
     i.observacao,
   ]);
 
-  const csv = [cabecalho, ...linhas]
-    .map((linha) => linha.map(celulaCsv).join(";"))
-    .join("\r\n");
-
-  const blob = new Blob(["\uFEFF" + csv], {
-    type: "text/csv;charset=utf-8",
+  baixarXlsx({
+    nomeArquivo: `relatorio-encomendas-${periodoTexto
+      .replace(/\//g, "-")
+      .replace(/ a /, "_a_")}.xlsx`,
+    nomeAba: "Livro de registro",
+    colunas,
+    linhas,
   });
-
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-
-  link.href = url;
-  link.download = `relatorio-encomendas-${periodoTexto
-    .replace(/\//g, "-")
-    .replace(/ a /, "_a_")}.csv`;
-
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
 }
 
 function escaparHtml(valor) {
@@ -235,8 +224,21 @@ function escaparHtml(valor) {
 
 // Imprime só o livro de registro, numa página própria (sem menu nem filtros).
 // A coluna de assinatura sai em branco para o morador assinar no papel.
-function imprimirLivro({ itens, periodoTexto, nomeCondominio, mostrarCondominio }) {
+function imprimirLivro({
+  itens,
+  periodoTexto,
+  nomeCondominio,
+  mostrarCondominio,
+  blocoAtivo,
+  statusAtivo,
+}) {
   const retiradas = itens.filter((i) => i.status === "Retirada").length;
+  const filtros = [
+    blocoAtivo !== "todos" ? `Bloco: ${blocoAtivo}` : "",
+    statusAtivo !== "todos" ? `Status: ${infoStatus(statusAtivo).rotulo}` : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const aguardando = itens.filter((i) => i.status === "AguardandoRetirada").length;
   const agora = new Date();
 
@@ -282,7 +284,7 @@ function imprimirLivro({ itens, periodoTexto, nomeCondominio, mostrarCondominio 
 </head>
 <body>
   <h1>Livro de registro de encomendas</h1>
-  <div class="sub">${escaparHtml(nomeCondominio ? nomeCondominio + " · " : "")}Período: ${escaparHtml(periodoTexto)} · Emitido em ${formatarDataHora(agora.toISOString())}</div>
+  <div class="sub">${escaparHtml(nomeCondominio ? nomeCondominio + " · " : "")}Período: ${escaparHtml(periodoTexto)}${filtros ? " · " + escaparHtml(filtros) : ""} · Emitido em ${formatarDataHora(agora.toISOString())}</div>
   <div class="resumo"><b>${itens.length}</b> encomendas · <b>${retiradas}</b> retiradas · <b>${aguardando}</b> aguardando retirada</div>
   <table>
     <thead><tr>
@@ -438,6 +440,7 @@ export default function Relatorios() {
 
   const [busca, setBusca] = useState("");
   const [statusFiltro, setStatusFiltro] = useState("todos");
+  const [blocoFiltro, setBlocoFiltro] = useState("todos");
 
   const [dados, setDados] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -532,6 +535,17 @@ export default function Relatorios() {
 
   const mostrarCondominio = isSuperAdmin && condominioId === "todos";
 
+  // Blocos que aparecem nas encomendas do período (para o filtro).
+  const blocos = useMemo(() => {
+    const lista = new Set();
+
+    (dados?.itens ?? []).forEach((i) => lista.add(i.bloco || SEM_BLOCO));
+
+    return [...lista].sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true }));
+  }, [dados]);
+
+  const blocoAtivo = blocos.includes(blocoFiltro) ? blocoFiltro : "todos";
+
   const itens = useMemo(() => {
     const termo = busca.trim().toLowerCase();
 
@@ -541,6 +555,10 @@ export default function Relatorios() {
 
     return emOrdem.filter((i) => {
       if (statusFiltro !== "todos" && i.status !== statusFiltro) return false;
+
+      if (blocoAtivo !== "todos" && (i.bloco || SEM_BLOCO) !== blocoAtivo) {
+        return false;
+      }
 
       if (!termo) return true;
 
@@ -558,7 +576,7 @@ export default function Relatorios() {
         .filter(Boolean)
         .some((campo) => String(campo).toLowerCase().includes(termo));
     });
-  }, [dados, busca, statusFiltro]);
+  }, [dados, busca, statusFiltro, blocoAtivo]);
 
   const colunasTransportadora = [
     { field: "nome", label: "Transportadora" },
@@ -635,10 +653,10 @@ export default function Relatorios() {
             variant="outlined"
             startIcon={<FileDownloadRoundedIcon />}
             disabled={!dados || loading || itens.length === 0}
-            onClick={() => baixarCsv({ itens, periodoTexto, mostrarCondominio })}
+            onClick={() => baixarExcel({ itens, periodoTexto, mostrarCondominio })}
             sx={{ textTransform: "none" }}
           >
-            Exportar Excel (CSV)
+            Exportar para Excel
           </Button>
 
           <Button
@@ -646,7 +664,14 @@ export default function Relatorios() {
             startIcon={<PrintRoundedIcon />}
             disabled={!dados || loading || itens.length === 0}
             onClick={() =>
-              imprimirLivro({ itens, periodoTexto, nomeCondominio, mostrarCondominio })
+              imprimirLivro({
+                itens,
+                periodoTexto,
+                nomeCondominio,
+                mostrarCondominio,
+                blocoAtivo,
+                statusAtivo: statusFiltro,
+              })
             }
             sx={{ textTransform: "none" }}
           >
@@ -806,7 +831,14 @@ export default function Relatorios() {
                   startIcon={<PrintRoundedIcon />}
                   disabled={itens.length === 0}
                   onClick={() =>
-                    imprimirLivro({ itens, periodoTexto, nomeCondominio, mostrarCondominio })
+                    imprimirLivro({
+                itens,
+                periodoTexto,
+                nomeCondominio,
+                mostrarCondominio,
+                blocoAtivo,
+                statusAtivo: statusFiltro,
+              })
                   }
                   sx={{ textTransform: "none" }}
                 >
@@ -820,6 +852,22 @@ export default function Relatorios() {
                   onChange={(e) => setBusca(e.target.value)}
                   sx={{ minWidth: 260 }}
                 />
+
+                <TextField
+                  select
+                  size="small"
+                  label="Bloco"
+                  value={blocoAtivo}
+                  onChange={(e) => setBlocoFiltro(e.target.value)}
+                  sx={{ minWidth: 140 }}
+                >
+                  <MenuItem value="todos">Todos</MenuItem>
+                  {blocos.map((b) => (
+                    <MenuItem key={b} value={b}>
+                      {b}
+                    </MenuItem>
+                  ))}
+                </TextField>
 
                 <TextField
                   select
