@@ -1,4 +1,4 @@
-const API_URL = "https://localhost:7232/api";
+﻿const API_URL = "https://localhost:7232/api";
 
 function obterHeaders() {
   const token = sessionStorage.getItem("token");
@@ -91,11 +91,21 @@ async function requisicao(
   caminho,
   { method = "GET", body, mensagemErro = "Erro na requisição." } = {}
 ) {
-  const response = await fetch(`${API_URL}${caminho}`, {
-    method,
-    headers: obterHeaders(),
-    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-  });
+  let response;
+
+  try {
+    response = await fetch(`${API_URL}${caminho}`, {
+      method,
+      headers: obterHeaders(),
+      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+    });
+  } catch (error) {
+    console.error(error);
+
+    throw new Error(
+      "Não foi possível conectar ao servidor. Verifique sua internet e se a API está em execução."
+    );
+  }
 
   if (response.status === 401 && caminho !== "/Auth/login") {
     sessionStorage.removeItem("token");

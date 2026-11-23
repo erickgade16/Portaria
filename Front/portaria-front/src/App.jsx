@@ -1,8 +1,10 @@
-import { useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Box, IconButton, Tooltip } from "@mui/material";
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 
 import Menu from "./components/Menu";
+import ErrorBoundary from "./components/ErrorBoundary";
+import PaginaErro from "./components/PaginaErro";
 import Login from "./pages/Login/Login";
 import Condominios from "./pages/Condominios/Condominios";
 import Usuarios from "./pages/Usuarios/Usuarios";
@@ -34,7 +36,7 @@ const COMPONENTES = {
 };
 
 function App() {
-  const { autenticado, perfil } = useAuth();
+  const { autenticado, perfil, logout } = useAuth();
 
   const [paginaAtual, setPaginaAtual] = useState(null);
 
@@ -61,21 +63,47 @@ function App() {
     });
   }
 
+  // Ao sair, esquece a aba aberta: quem entrar depois (talvez com outro
+  // perfil) começa pela página inicial dele.
+  useEffect(() => {
+    if (!autenticado) setPaginaAtual(null);
+  }, [autenticado]);
+
   if (!autenticado) {
     return <Login />;
   }
 
   const paginas = obterPaginasDoPerfil(perfil);
 
-  // Se a aba escolhida não é do perfil (ou nenhuma foi escolhida),
-  // abre a primeira permitida.
-  const chaveAtiva =
-    paginaAtual === "perfil" ||
-    paginas.some((p) => p.chave === paginaAtual)
-    ? paginaAtual
-    : paginas[0]?.chave;
+  // Sem aba escolhida: abre a primeira permitida. Aba escolhida que não é
+  // do perfil: acesso negado (403). Aba que não existe: não encontrada (404).
+  const semEscolha = paginaAtual === null || paginaAtual === undefined;
 
-  const Pagina = COMPONENTES[chaveAtiva];
+  const permitida =
+    paginaAtual === "perfil" ||
+    paginas.some((p) => p.chave === paginaAtual);
+
+  const chaveAtiva = permitida
+    ? paginaAtual
+    : semEscolha
+      ? paginas[0]?.chave
+      : paginaAtual;
+
+  let tipoErro = null;
+
+  if (semEscolha && paginas.length === 0) {
+    tipoErro = "sem-acesso";
+  } else if (!permitida && !semEscolha) {
+    tipoErro = Object.hasOwn(COMPONENTES, paginaAtual) ? "403" : "404";
+  } else if (!COMPONENTES[chaveAtiva]) {
+    tipoErro = "404";
+  }
+
+  const Pagina = tipoErro ? null : COMPONENTES[chaveAtiva];
+
+  function irParaInicio() {
+    setPaginaAtual(paginas[0]?.chave ?? null);
+  }
 
   return (
     <Box sx={{ display: "flex" }}>
@@ -110,12 +138,16 @@ function App() {
           </Tooltip>
         )}
 
-        {Pagina ? (
-          <Pagina onNavegar={setPaginaAtual} />
+        {tipoErro ? (
+          <PaginaErro
+            tipo={tipoErro}
+            onInicio={paginas.length > 0 ? irParaInicio : undefined}
+            onSair={tipoErro === "sem-acesso" ? logout : undefined}
+          />
         ) : (
-          <Box sx={{ color: "#64748B" }}>
-            Seu perfil não tem acesso a nenhuma tela.
-          </Box>
+          <ErrorBoundary resetKey={chaveAtiva} onInicio={irParaInicio}>
+            <Pagina onNavegar={setPaginaAtual} />
+          </ErrorBoundary>
         )}
       </Box>
     </Box>
