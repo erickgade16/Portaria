@@ -7,10 +7,69 @@ namespace Portaria.Infrastructure.Services;
 public class EncomendaService
 {
     private readonly IEncomendaRepository _repository;
+    private readonly IApartamentoRepository _apartamentos;
+    private readonly IUsuarioRepository _usuarios;
+    private readonly IUsuarioLogado _usuarioLogado;
 
-    public EncomendaService(IEncomendaRepository repository)
+    public EncomendaService(
+        IEncomendaRepository repository,
+        IApartamentoRepository apartamentos,
+        IUsuarioRepository usuarios,
+        IUsuarioLogado usuarioLogado)
     {
         _repository = repository;
+        _apartamentos = apartamentos;
+        _usuarios = usuarios;
+        _usuarioLogado = usuarioLogado;
+    }
+
+    private bool EhSuperAdmin =>
+        _usuarioLogado.Perfil == nameof(PerfilUsuario.SuperAdmin);
+
+    // SuperAdmin enxerga todos os condomínios; os demais só o próprio.
+    private bool TemAcesso(int condominioId) =>
+        EhSuperAdmin || _usuarioLogado.CondominioId == condominioId;
+
+    // Garante que apartamento e morador existem, pertencem ao mesmo
+    // condomínio e que o usuário logado tem acesso a esse condomínio.
+    private async Task<Apartamento> ValidarDestinoAsync(
+        int apartamentoId,
+        int moradorId)
+    {
+        if (apartamentoId <= 0)
+        {
+            throw new ArgumentException(
+                "O apartamento é obrigatório.");
+        }
+
+        if (moradorId <= 0)
+        {
+            throw new ArgumentException(
+                "O morador é obrigatório.");
+        }
+
+        var apartamento =
+            await _apartamentos.ObterPorIdAsync(apartamentoId);
+
+        if (apartamento == null ||
+            !TemAcesso(apartamento.CondominioId))
+        {
+            throw new ArgumentException(
+                "Apartamento inválido.");
+        }
+
+        var morador = await _usuarios.ObterPorIdAsync(moradorId);
+
+        if (morador == null ||
+            morador.Perfil != PerfilUsuario.Morador ||
+            morador.CondominioId != apartamento.CondominioId ||
+            morador.ApartamentoId != apartamento.Id)
+        {
+            throw new ArgumentException(
+                "Morador inválido para este apartamento.");
+        }
+
+        return apartamento;
     }
 
     public async Task<List<EncomendaResponse>> ListarAsync(
@@ -21,7 +80,8 @@ public class EncomendaService
         var encomendas = await _repository.ListarAsync(
             apartamentoId,
             moradorId,
-            status);
+            status,
+            EhSuperAdmin ? null : _usuarioLogado.CondominioId);
 
         return encomendas
             .Select(Mapear)
@@ -32,7 +92,8 @@ public class EncomendaService
     {
         var encomenda = await _repository.ObterPorIdAsync(id);
 
-        if (encomenda == null)
+        if (encomenda == null ||
+            !TemAcesso(encomenda.CondominioId))
         {
             return null;
         }
@@ -43,42 +104,22 @@ public class EncomendaService
     public async Task<EncomendaResponse> CriarAsync(
         CriarEncomendaRequest request)
     {
-        if (request.CondominioId <= 0)
-        {
-            throw new ArgumentException(
-                "O condomínio é obrigatório.");
-        }
-
-        if (request.ApartamentoId <= 0)
-        {
-            throw new ArgumentException(
-                "O apartamento é obrigatório.");
-        }
-
-        if (request.MoradorId <= 0)
-        {
-            throw new ArgumentException(
-                "O morador é obrigatório.");
-        }
-
-        if (request.RecebidaPorId <= 0)
-        {
-            throw new ArgumentException(
-                "O responsável pelo recebimento é obrigatório.");
-        }
+        var apartamento = await ValidarDestinoAsync(
+            request.ApartamentoId,
+            request.MoradorId);
 
         var encomenda = new Encomenda
         {
-            CondominioId = request.CondominioId,
-            ApartamentoId = request.ApartamentoId,
+            CondominioId = apartamento.CondominioId,
+            ApartamentoId = apartamento.Id,
             MoradorId = request.MoradorId,
-            RecebidaPorId = request.RecebidaPorId,
+            RecebidaPorId = _usuarioLogado.UsuarioId,
 
             Transportadora = request.Transportadora?.Trim(),
             CodigoRastreio = request.CodigoRastreio?.Trim(),
             Observacao = request.Observacao?.Trim(),
 
-            Status = StatusEncomenda.Retirada,
+            Status = StatusEncomenda.AguardandoRetirada,
 
             DataRecebimento = DateTime.UtcNow,
             DataRetirada = null,
@@ -106,33 +147,26 @@ public class EncomendaService
     {
         var encomenda = await _repository.ObterPorIdAsync(id);
 
-        if (encomenda == null)
+        if (encomenda == null ||
+            !TemAcesso(encomenda.CondominioId))
         {
             throw new KeyNotFoundException(
                 "Encomenda não encontrada.");
         }
 
-        if (request.CondominioId <= 0)
-        {
-            throw new ArgumentException(
-                "O condomínio é obrigatório.");
-        }
+        var apartamento = await ValidarDestinoAsync(
+            request.ApartamentoId,
+            request.MoradorId);
 
-        if (request.ApartamentoId <= 0)
-        {
-            throw new ArgumentException(
-                "O apartamento é obrigatório.");
-        }
-
-        if (request.MoradorId <= 0)
-        {
-            throw new ArgumentException(
-                "O morador é obrigatório.");
-        }
-
-        encomenda.CondominioId = request.CondominioId;
-        encomenda.ApartamentoId = request.ApartamentoId;
+        encomenda.CondominioId = apartamento.CondominioId;
+        encomenda.ApartamentoId = apartamento.Id;
         encomenda.MoradorId = request.MoradorId;
+
+        // Evita que o EF reaplique o vínculo antigo pelas navegações.
+        encomenda.Apartamento = null!;
+        encomenda.Morador = null!;
+        encomenda.RecebidaPor = null!;
+        encomenda.RetiradaPor = null;
 
         encomenda.Transportadora =
             request.Transportadora?.Trim();
@@ -152,7 +186,8 @@ public class EncomendaService
     {
         var encomenda = await _repository.ObterPorIdAsync(id);
 
-        if (encomenda == null)
+        if (encomenda == null ||
+            !TemAcesso(encomenda.CondominioId))
         {
             throw new KeyNotFoundException(
                 "Encomenda não encontrada.");

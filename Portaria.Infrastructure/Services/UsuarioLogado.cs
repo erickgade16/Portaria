@@ -36,7 +36,9 @@ public class UsuarioLogado : IUsuarioLogado
                 .FindFirst("condominioId")
                 ?.Value;
 
-            return int.Parse(value!);
+            return int.TryParse(value, out var id)
+                ? id
+                : null;
         }
     }
 

@@ -17,7 +17,8 @@ public class EncomendaRepository : IEncomendaRepository
     public async Task<List<Encomenda>> ListarAsync(
         int? apartamentoId = null,
         int? moradorId = null,
-        StatusEncomenda? status = null)
+        StatusEncomenda? status = null,
+        int? condominioId = null)
     {
         var query = _context.Encomendas
             .AsNoTracking()
@@ -26,6 +27,12 @@ public class EncomendaRepository : IEncomendaRepository
             .Include(x => x.RecebidaPor)
             .Include(x => x.RetiradaPor)
             .AsQueryable();
+
+        if (condominioId.HasValue)
+        {
+            query = query.Where(x =>
+                x.CondominioId == condominioId.Value);
+        }
 
         if (apartamentoId.HasValue)
         {

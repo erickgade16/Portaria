@@ -7,7 +7,8 @@ public interface IEncomendaRepository
     Task<List<Encomenda>> ListarAsync(
         int? apartamentoId = null,
         int? moradorId = null,
-        StatusEncomenda? status = null);
+        StatusEncomenda? status = null,
+        int? condominioId = null);
 
     Task<Encomenda?> ObterPorIdAsync(int id);
 

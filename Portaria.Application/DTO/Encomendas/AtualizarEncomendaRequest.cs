@@ -2,8 +2,6 @@
 
 public class AtualizarEncomendaRequest
 {
-    public int CondominioId { get; set; }
-
     public int ApartamentoId { get; set; }
 
     public int MoradorId { get; set; }
