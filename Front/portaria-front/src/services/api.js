@@ -386,6 +386,17 @@ export async function alterarStatusApartamento(id) {
 }
 
 // ---------------------------------------------------------------
+// Relatórios (SuperAdmin e Administrador)
+// ---------------------------------------------------------------
+
+// inicio e fim: instantes ISO (fim exclusivo); fusoMinutos: fuso de quem pede.
+export async function buscarRelatorioEncomendas(filtros) {
+  return requisicao(`/Relatorios/encomendas${montarQuery(filtros)}`, {
+    mensagemErro: "Não foi possível gerar o relatório.",
+  });
+}
+
+// ---------------------------------------------------------------
 // Encomendas
 // ---------------------------------------------------------------
 
@@ -441,6 +452,12 @@ export async function criarAviso(aviso) {
       descricao: textoOuNull(aviso.descricao),
     },
     mensagemErro: "Não foi possível registrar o aviso.",
+  });
+}
+
+export async function buscarNotificacoesEncomenda(id) {
+  return requisicao(`/Encomendas/${id}/notificacoes`, {
+    mensagemErro: "Não foi possível buscar o histórico da encomenda.",
   });
 }
 

@@ -101,6 +101,37 @@ public class EncomendaService
         return Mapear(encomenda);
     }
 
+    // Histórico de avisos da encomenda; null se não existir ou for de
+    // outro condomínio.
+    public async Task<List<NotificacaoResponse>?> ListarNotificacoesAsync(
+        int id)
+    {
+        var encomenda = await _repository.ObterPorIdAsync(id);
+
+        if (encomenda == null ||
+            !TemAcesso(encomenda.CondominioId))
+        {
+            return null;
+        }
+
+        var notificacoes =
+            await _repository.ListarNotificacoesAsync(id);
+
+        return notificacoes
+            .Select(n => new NotificacaoResponse
+            {
+                Id = n.Id,
+                EncomendaId = n.EncomendaId,
+                MoradorId = n.MoradorId,
+                NomeMorador = n.Morador.Nome,
+                Tipo = n.Tipo,
+                Status = n.Status,
+                DataEnvio = n.DataEnvio,
+                DataResposta = n.DataResposta
+            })
+            .ToList();
+    }
+
     public async Task<EncomendaResponse> CriarAsync(
         CriarEncomendaRequest request)
     {

@@ -28,6 +28,7 @@ import FormDialog from "../../components/FormDialog";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import AppSnackbar from "../../components/AppSnackbar";
 import StatusEncomendaChip from "../../components/StatusEncomendaChip";
+import HistoricoEncomenda from "../../components/HistoricoEncomenda";
 
 import { useAuth } from "../../context/AuthContext";
 import {
@@ -614,18 +615,7 @@ export default function Encomendas() {
 
               <Divider />
 
-              <Detalhe titulo="Recebida em">
-                {formatarDataHora(selecionada.dataRecebimento)}
-              </Detalhe>
-              <Detalhe titulo="Recebida por">
-                {selecionada.nomeRecebidaPor}
-              </Detalhe>
-              <Detalhe titulo="Retirada em">
-                {formatarDataHora(selecionada.dataRetirada)}
-              </Detalhe>
-              <Detalhe titulo="Entregue por">
-                {selecionada.nomeRetiradaPor}
-              </Detalhe>
+              <HistoricoEncomenda encomenda={selecionada} />
             </Box>
           )}
         </DialogContent>

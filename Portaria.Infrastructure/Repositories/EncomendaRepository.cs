@@ -82,6 +82,17 @@ public class EncomendaRepository : IEncomendaRepository
         await _context.SaveChangesAsync();
     }
 
+    public async Task<List<Notificacao>> ListarNotificacoesAsync(
+        int encomendaId)
+    {
+        return await _context.Notificacoes
+            .AsNoTracking()
+            .Include(x => x.Morador)
+            .Where(x => x.EncomendaId == encomendaId)
+            .OrderBy(x => x.Id)
+            .ToListAsync();
+    }
+
     public async Task AdicionarNotificacaoAsync(Notificacao notificacao)
     {
         await _context.Notificacoes.AddAsync(notificacao);

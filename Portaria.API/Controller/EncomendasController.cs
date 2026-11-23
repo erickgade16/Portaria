@@ -49,6 +49,22 @@ public class EncomendasController : ControllerBase
         return Ok(encomenda);
     }
 
+    [HttpGet("{id:int}/notificacoes")]
+    public async Task<IActionResult> ListarNotificacoes(int id)
+    {
+        var notificacoes = await _service.ListarNotificacoesAsync(id);
+
+        if (notificacoes == null)
+        {
+            return NotFound(new
+            {
+                message = "Encomenda não encontrada."
+            });
+        }
+
+        return Ok(notificacoes);
+    }
+
     [HttpPost]
     public async Task<IActionResult> Criar(
         [FromBody] CriarEncomendaRequest request)
