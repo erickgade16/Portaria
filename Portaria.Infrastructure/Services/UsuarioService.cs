@@ -1,33 +1,74 @@
 ﻿using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using Portaria.Application.DTO.Usuarios;
 using Portaria.Application.Interfaces;
 using Portaria.Domain.Entities;
+using System.Text.RegularExpressions;
 
 namespace Portaria.Infrastructure.Services;
 
 public class UsuarioService
 {
     private readonly IUsuarioRepository _repository;
+    private readonly IApartamentoRepository _apartamentos;
+    private readonly IUsuarioLogado _usuarioLogado;
     private readonly PasswordHasher<Usuario> _passwordHasher;
 
-    public UsuarioService(IUsuarioRepository repository)
+    public UsuarioService(
+        IUsuarioRepository repository,
+        IApartamentoRepository apartamentos,
+        IUsuarioLogado usuarioLogado)
     {
         _repository = repository;
+        _apartamentos = apartamentos;
+        _usuarioLogado = usuarioLogado;
         _passwordHasher = new PasswordHasher<Usuario>();
     }
+
+    private bool EhSuperAdmin =>
+        _usuarioLogado.Perfil == nameof(PerfilUsuario.SuperAdmin);
+
+    // SuperAdmin cadastra qualquer perfil; Administrador cadastra
+    // porteiros e moradores; Porteiro cadastra só moradores.
+    private bool PodeGerenciar(PerfilUsuario alvo) =>
+        _usuarioLogado.Perfil switch
+        {
+            nameof(PerfilUsuario.SuperAdmin) =>
+                alvo != PerfilUsuario.UsuarioSemPerfil,
+
+            nameof(PerfilUsuario.Administrador) =>
+                alvo is PerfilUsuario.Porteiro
+                    or PerfilUsuario.Morador,
+
+            nameof(PerfilUsuario.Porteiro) =>
+                alvo == PerfilUsuario.Morador,
+
+            _ => false
+        };
+
+    // Só enxerga usuários do próprio condomínio e dos perfis
+    // que pode gerenciar. O SuperAdmin enxerga todos.
+    private bool PodeVer(Usuario usuario) =>
+        EhSuperAdmin ||
+        (usuario.CondominioId == _usuarioLogado.CondominioId &&
+         PodeGerenciar(usuario.Perfil));
 
     public async Task<List<UsuarioResponse>> ListarAsync(
         int? condominioId,
         PerfilUsuario? perfil,
         bool? ativo)
     {
+        if (!EhSuperAdmin)
+        {
+            condominioId = _usuarioLogado.CondominioId;
+        }
+
         var usuarios = await _repository.ListarAsync(
             condominioId,
             perfil,
             ativo);
 
         return usuarios
+            .Where(PodeVer)
             .Select(Mapear)
             .ToList();
     }
@@ -36,7 +77,7 @@ public class UsuarioService
     {
         var usuario = await _repository.ObterPorIdAsync(id);
 
-        return usuario == null
+        return usuario == null || !PodeVer(usuario)
             ? null
             : Mapear(usuario);
     }
@@ -49,6 +90,23 @@ public class UsuarioService
             throw new ArgumentException(
                 "O nome é obrigatório.");
         }
+
+        ValidarPerfil(request.Perfil);
+
+        if (!PodeGerenciar(request.Perfil))
+        {
+            throw new UnauthorizedAccessException(
+                "Você não tem permissão para cadastrar este perfil.");
+        }
+
+        var condominioId = EhSuperAdmin
+            ? request.CondominioId
+            : _usuarioLogado.CondominioId;
+
+        var apartamentoId = await ValidarVinculoAsync(
+            request.Perfil,
+            condominioId,
+            request.ApartamentoId);
 
         if (!string.IsNullOrWhiteSpace(request.Email))
         {
@@ -63,40 +121,45 @@ public class UsuarioService
             }
         }
 
-        ValidarPerfil(request.Perfil);
+        if (request.Perfil != PerfilUsuario.Morador &&
+            string.IsNullOrWhiteSpace(request.Senha))
+        {
+            throw new ArgumentException(
+                "A senha é obrigatória.");
+        }
+
+        var whatsApp = NormalizarWhatsApp(request.WhatsApp);
 
         if (request.Perfil == PerfilUsuario.Morador)
         {
-            if (!request.CondominioId.HasValue)
-            {
-                throw new ArgumentException(
-                    "O condomínio é obrigatório para o morador.");
-            }
-
-            if (!request.ApartamentoId.HasValue)
-            {
-                throw new ArgumentException(
-                    "O apartamento é obrigatório para o morador.");
-            }
+            ValidarWhatsAppMorador(whatsApp);
         }
+
+        await ValidarWhatsAppUnicoAsync(whatsApp, null);
 
         var usuario = new Usuario
         {
-            CondominioId = request.CondominioId,
-            ApartamentoId = request.ApartamentoId,
+            CondominioId = condominioId,
+            ApartamentoId = apartamentoId,
 
             Nome = request.Nome.Trim(),
             Email = request.Email?.Trim(),
-            WhatsApp = request.WhatsApp?.Trim(),
+            WhatsApp = whatsApp,
 
             Perfil = request.Perfil,
             Ativo = true,
             DataCadastro = DateTime.UtcNow
         };
 
+        // Morador não tem conta: só recebe aviso no WhatsApp.
+        // O hash é de um valor aleatório, então ninguém consegue logar.
+        var senha = request.Perfil == PerfilUsuario.Morador
+            ? Guid.NewGuid().ToString("N")
+            : request.Senha;
+
         usuario.SenhaHash = _passwordHasher.HashPassword(
             usuario,
-            request.Senha
+            senha
         );
 
         await _repository.AdicionarAsync(usuario);
@@ -124,6 +187,29 @@ public class UsuarioService
 
         ValidarPerfil(request.Perfil);
 
+        var usuario = await _repository.ObterPorIdAsync(id);
+
+        if (usuario == null || !PodeVer(usuario))
+        {
+            throw new KeyNotFoundException(
+                "Usuário não encontrado.");
+        }
+
+        if (!PodeGerenciar(request.Perfil))
+        {
+            throw new UnauthorizedAccessException(
+                "Você não tem permissão para atribuir este perfil.");
+        }
+
+        var condominioId = EhSuperAdmin
+            ? request.CondominioId
+            : _usuarioLogado.CondominioId;
+
+        var apartamentoId = await ValidarVinculoAsync(
+            request.Perfil,
+            condominioId,
+            request.ApartamentoId);
+
         if (!string.IsNullOrWhiteSpace(request.Email))
         {
             var emailExistente =
@@ -138,34 +224,20 @@ public class UsuarioService
             }
         }
 
+        var whatsApp = NormalizarWhatsApp(request.WhatsApp);
+
         if (request.Perfil == PerfilUsuario.Morador)
         {
-            if (!request.CondominioId.HasValue)
-            {
-                throw new ArgumentException(
-                    "O condomínio é obrigatório para o morador.");
-            }
-
-            if (!request.ApartamentoId.HasValue)
-            {
-                throw new ArgumentException(
-                    "O apartamento é obrigatório para o morador.");
-            }
+            ValidarWhatsAppMorador(whatsApp);
         }
 
-        var usuario = await _repository.ObterPorIdAsync(id);
-
-        if (usuario == null)
-        {
-            throw new KeyNotFoundException(
-                "Usuário não encontrado.");
-        }
+        await ValidarWhatsAppUnicoAsync(whatsApp, id);
 
         usuario.Nome = request.Nome.Trim();
         usuario.Email = request.Email?.Trim();
-        usuario.WhatsApp = request.WhatsApp?.Trim();
-        usuario.CondominioId = request.CondominioId;
-        usuario.ApartamentoId = request.ApartamentoId;
+        usuario.WhatsApp = whatsApp;
+        usuario.CondominioId = condominioId;
+        usuario.ApartamentoId = apartamentoId;
         usuario.Perfil = request.Perfil;
 
         var atualizado =
@@ -180,6 +252,20 @@ public class UsuarioService
 
     public async Task AlterarStatusAsync(int id)
     {
+        var usuario = await _repository.ObterPorIdAsync(id);
+
+        if (usuario == null || !PodeVer(usuario))
+        {
+            throw new KeyNotFoundException(
+                "Usuário não encontrado.");
+        }
+
+        if (usuario.Id == _usuarioLogado.UsuarioId)
+        {
+            throw new InvalidOperationException(
+                "Você não pode desativar o próprio usuário.");
+        }
+
         var atualizado =
             await _repository.AlterarStatusAsync(id);
 
@@ -187,6 +273,95 @@ public class UsuarioService
         {
             throw new KeyNotFoundException(
                 "Usuário não encontrado.");
+        }
+    }
+
+    // Confere condomínio e apartamento conforme o perfil e devolve
+    // o apartamento a gravar (só morador tem apartamento).
+    private async Task<int?> ValidarVinculoAsync(
+        PerfilUsuario perfil,
+        int? condominioId,
+        int? apartamentoId)
+    {
+        if (perfil == PerfilUsuario.SuperAdmin)
+        {
+            return null;
+        }
+
+        if (!condominioId.HasValue)
+        {
+            throw new ArgumentException(
+                "O condomínio é obrigatório.");
+        }
+
+        if (perfil != PerfilUsuario.Morador)
+        {
+            return null;
+        }
+
+        if (!apartamentoId.HasValue)
+        {
+            throw new ArgumentException(
+                "O apartamento é obrigatório para o morador.");
+        }
+
+        var apartamento =
+            await _apartamentos.ObterPorIdAsync(apartamentoId.Value);
+
+        if (apartamento == null ||
+            apartamento.CondominioId != condominioId.Value)
+        {
+            throw new ArgumentException(
+                "Apartamento inválido para este condomínio.");
+        }
+
+        return apartamento.Id;
+    }
+
+    private async Task ValidarWhatsAppUnicoAsync(
+        string? whatsApp,
+        int? idAtual)
+    {
+        if (whatsApp == null)
+        {
+            return;
+        }
+
+        var existente =
+            await _repository.ObterPorWhatsAppAsync(whatsApp);
+
+        if (existente != null && existente.Id != idAtual)
+        {
+            throw new InvalidOperationException(
+                "Já existe um usuário cadastrado com este WhatsApp.");
+        }
+    }
+
+    // Guarda só os dígitos (DDD + número), sem o 55 do país.
+    private static string? NormalizarWhatsApp(string? valor)
+    {
+        var digitos = Regex.Replace(valor ?? string.Empty, @"\D", "");
+
+        if (digitos.Length is 12 or 13 && digitos.StartsWith("55"))
+        {
+            digitos = digitos[2..];
+        }
+
+        return digitos.Length == 0 ? null : digitos;
+    }
+
+    private static void ValidarWhatsAppMorador(string? whatsApp)
+    {
+        if (string.IsNullOrEmpty(whatsApp))
+        {
+            throw new ArgumentException(
+                "O WhatsApp é obrigatório para o morador.");
+        }
+
+        if (whatsApp.Length is not (10 or 11))
+        {
+            throw new ArgumentException(
+                "WhatsApp inválido. Use DDD + número.");
         }
     }
 

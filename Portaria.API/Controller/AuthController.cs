@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Portaria.Application.DTOs.Auth;
@@ -12,16 +13,21 @@ namespace Portaria.API.Controllers;
 [Route("api/[controller]")]
 public class AuthController : ControllerBase
 {
+    private const int TamanhoMinimoSenha = 6;
+
     private readonly PortariaDbContext _context;
     private readonly ITokenService _tokenService;
+    private readonly IUsuarioLogado _usuarioLogado;
     private readonly PasswordHasher<Usuario> _passwordHasher;
 
     public AuthController(
         PortariaDbContext context,
-        ITokenService tokenService)
+        ITokenService tokenService,
+        IUsuarioLogado usuarioLogado)
     {
         _context = context;
         _tokenService = tokenService;
+        _usuarioLogado = usuarioLogado;
         _passwordHasher = new PasswordHasher<Usuario>();
     }
 
@@ -29,15 +35,22 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> Login(
         [FromBody] LoginRequest request)
     {
-        var usuario = await _context.Usuarios
-            .FirstOrDefaultAsync(x => x.Email == request.Email);
+        var email = request.Email?.Trim();
 
-        if (usuario is null)
+        if (string.IsNullOrWhiteSpace(email))
         {
-            return Unauthorized(new
-            {
-                message = "E-mail ou senha inválidos."
-            });
+            return CredenciaisInvalidas();
+        }
+
+        var usuario = await _context.Usuarios
+            .Include(x => x.Condominio)
+            .FirstOrDefaultAsync(x => x.Email == email);
+
+        // Morador não tem conta: só recebe aviso no WhatsApp.
+        if (usuario is null ||
+            usuario.Perfil == PerfilUsuario.Morador)
+        {
+            return CredenciaisInvalidas();
         }
 
         if (!usuario.Ativo)
@@ -51,14 +64,11 @@ public class AuthController : ControllerBase
         var passwordResult = _passwordHasher.VerifyHashedPassword(
             usuario,
             usuario.SenhaHash,
-            request.Senha);
+            request.Senha ?? string.Empty);
 
         if (passwordResult == PasswordVerificationResult.Failed)
         {
-            return Unauthorized(new
-            {
-                message = "E-mail ou senha inválidos."
-            });
+            return CredenciaisInvalidas();
         }
 
         var token = _tokenService.GenerateToken(
@@ -73,59 +83,147 @@ public class AuthController : ControllerBase
             UsuarioId = usuario.Id,
             Nome = usuario.Nome,
             Perfil = usuario.Perfil.ToString(),
-            CondominioId = usuario.CondominioId
+            CondominioId = usuario.CondominioId,
+            NomeCondominio = usuario.Condominio?.Nome
         });
     }
 
-    [HttpPost("register-test")]
-    public async Task<IActionResult> RegisterTest()
+    [HttpGet("me")]
+    [Authorize]
+    public async Task<IActionResult> Me()
     {
-        var usuario = new Usuario
+        var usuario = await _context.Usuarios
+            .AsNoTracking()
+            .Include(x => x.Condominio)
+            .FirstOrDefaultAsync(x => x.Id == _usuarioLogado.UsuarioId);
+
+        if (usuario is null)
         {
-            CondominioId = 3,
-            Nome = "Administrador Teste",
-            Email = "admin@teste.com",
-            WhatsApp = "5511999999999",
-            Perfil = PerfilUsuario.Administrador,
-            Ativo = true
-        };
+            return NotFound(new
+            {
+                message = "Usuário não encontrado."
+            });
+        }
+
+        return Ok(new
+        {
+            id = usuario.Id,
+            nome = usuario.Nome,
+            email = usuario.Email,
+            whatsApp = usuario.WhatsApp,
+            perfil = usuario.Perfil.ToString(),
+            condominioId = usuario.CondominioId,
+            nomeCondominio = usuario.Condominio?.Nome
+        });
+    }
+
+    [HttpPut("senha")]
+    [Authorize]
+    public async Task<IActionResult> AlterarSenha(
+        [FromBody] AlterarSenhaRequest request)
+    {
+        if ((request.NovaSenha ?? string.Empty).Length <
+            TamanhoMinimoSenha)
+        {
+            return BadRequest(new
+            {
+                message =
+                    $"A nova senha deve ter pelo menos {TamanhoMinimoSenha} caracteres."
+            });
+        }
+
+        var usuario = await _context.Usuarios
+            .FirstOrDefaultAsync(x => x.Id == _usuarioLogado.UsuarioId);
+
+        if (usuario is null)
+        {
+            return NotFound(new
+            {
+                message = "Usuário não encontrado."
+            });
+        }
+
+        var resultado = _passwordHasher.VerifyHashedPassword(
+            usuario,
+            usuario.SenhaHash,
+            request.SenhaAtual ?? string.Empty);
+
+        if (resultado == PasswordVerificationResult.Failed)
+        {
+            return BadRequest(new
+            {
+                message = "A senha atual está incorreta."
+            });
+        }
 
         usuario.SenhaHash = _passwordHasher.HashPassword(
             usuario,
-            "123456"
-        );
-
-        _context.Usuarios.Add(usuario);
+            request.NovaSenha!);
 
         await _context.SaveChangesAsync();
 
         return Ok(new
         {
-            message = "Usuário criado com sucesso."
+            message = "Senha alterada com sucesso."
         });
     }
 
-    [HttpPost("test-password")]
-    public async Task<IActionResult> TestPassword(
-    [FromQuery] string email,
-    [FromQuery] string senha)
+    // Solução provisória ("Esqueci minha senha" sem confirmação por
+    // e-mail). Não protege contra quem souber o e-mail de outro
+    // usuário: trocar por link/código enviado por e-mail antes de
+    // colocar o sistema em produção.
+    [HttpPost("redefinir-senha")]
+    public async Task<IActionResult> RedefinirSenha(
+        [FromBody] RedefinirSenhaRequest request)
     {
+        var mensagemPadrao = new
+        {
+            message = "Não foi possível redefinir a senha."
+        };
+
+        var email = request.Email?.Trim();
+
+        if (string.IsNullOrWhiteSpace(email) ||
+            (request.NovaSenha ?? string.Empty).Length <
+                TamanhoMinimoSenha)
+        {
+            return BadRequest(new
+            {
+                message =
+                    $"Informe o e-mail e uma senha com pelo menos {TamanhoMinimoSenha} caracteres."
+            });
+        }
+
         var usuario = await _context.Usuarios
             .FirstOrDefaultAsync(x => x.Email == email);
 
-        if (usuario == null)
-            return NotFound("Usuário não encontrado.");
+        // Nunca por aqui para SuperAdmin (conta mais sensível) nem
+        // para morador (que não tem conta).
+        if (usuario is null ||
+            !usuario.Ativo ||
+            usuario.Perfil is PerfilUsuario.SuperAdmin
+                or PerfilUsuario.Morador)
+        {
+            return BadRequest(mensagemPadrao);
+        }
 
-        var resultado = _passwordHasher.VerifyHashedPassword(
+        usuario.SenhaHash = _passwordHasher.HashPassword(
             usuario,
-            usuario.SenhaHash,
-            senha
-        );
+            request.NovaSenha!);
+
+        await _context.SaveChangesAsync();
 
         return Ok(new
         {
-            Email = usuario.Email,
-            Resultado = resultado.ToString()
+            message = "Senha redefinida com sucesso."
+        });
+    }
+
+    private IActionResult CredenciaisInvalidas()
+    {
+        return Unauthorized(new
+        {
+            message = "E-mail ou senha inválidos."
         });
     }
 }

@@ -8,6 +8,8 @@ public class EncomendaResponse
 
     public int CondominioId { get; set; }
 
+    public string? NomeCondominio { get; set; }
+
     public int ApartamentoId { get; set; }
 
     public string? Bloco { get; set; }

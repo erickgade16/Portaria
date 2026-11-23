@@ -62,6 +62,14 @@ public class UsuarioRepository : IUsuarioRepository
                 x.Email == email);
     }
 
+    public async Task<Usuario?> ObterPorWhatsAppAsync(string whatsApp)
+    {
+        return await _context.Usuarios
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x =>
+                x.WhatsApp == whatsApp);
+    }
+
     public async Task AdicionarAsync(Usuario usuario)
     {
         await _context.Usuarios.AddAsync(usuario);

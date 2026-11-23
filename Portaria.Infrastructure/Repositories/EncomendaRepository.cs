@@ -22,6 +22,7 @@ public class EncomendaRepository : IEncomendaRepository
     {
         var query = _context.Encomendas
             .AsNoTracking()
+            .Include(x => x.Condominio)
             .Include(x => x.Apartamento)
             .Include(x => x.Morador)
             .Include(x => x.RecebidaPor)
@@ -61,6 +62,7 @@ public class EncomendaRepository : IEncomendaRepository
     {
         return await _context.Encomendas
             .AsNoTracking()
+            .Include(x => x.Condominio)
             .Include(x => x.Apartamento)
             .Include(x => x.Morador)
             .Include(x => x.RecebidaPor)

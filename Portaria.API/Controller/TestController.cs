@@ -46,14 +46,4 @@ public class TestController : ControllerBase
             message = "Acesso permitido para porteiro."
         });
     }
-
-    [HttpGet("morador")]
-    [Authorize(Roles = "Morador")]
-    public IActionResult Morador()
-    {
-        return Ok(new
-        {
-            message = "Acesso permitido para morador."
-        });
-    }
 }

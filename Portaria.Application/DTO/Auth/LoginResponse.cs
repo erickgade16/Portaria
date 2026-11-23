@@ -11,4 +11,6 @@ public class LoginResponse
     public string Perfil { get; set; } = string.Empty;
 
     public int? CondominioId { get; set; }
+
+    public string? NomeCondominio { get; set; }
 }

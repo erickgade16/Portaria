@@ -128,6 +128,14 @@ public class EncomendaService
             CriadoEm = DateTime.UtcNow
         };
 
+        // Aviso ao morador no WhatsApp (fica pendente até o envio).
+        encomenda.Notificacoes.Add(new Notificacao
+        {
+            MoradorId = request.MoradorId,
+            Tipo = TipoNotificacao.EncomendaRecebida,
+            Status = StatusNotificacao.Pendente
+        });
+
         await _repository.AdicionarAsync(encomenda);
 
         var criada = await _repository.ObterPorIdAsync(encomenda.Id);
@@ -209,6 +217,14 @@ public class EncomendaService
         encomenda.DataRetirada = DateTime.UtcNow;
         encomenda.RetiradaPorId = retiradaPorId;
 
+        encomenda.Notificacoes.Add(new Notificacao
+        {
+            EncomendaId = encomenda.Id,
+            MoradorId = encomenda.MoradorId,
+            Tipo = TipoNotificacao.ConfirmacaoRetirada,
+            Status = StatusNotificacao.Pendente
+        });
+
         await _repository.AtualizarAsync(encomenda);
     }
 
@@ -220,6 +236,7 @@ public class EncomendaService
             Id = encomenda.Id,
 
             CondominioId = encomenda.CondominioId,
+            NomeCondominio = encomenda.Condominio?.Nome,
 
             ApartamentoId = encomenda.ApartamentoId,
             Bloco = encomenda.Apartamento.Bloco,

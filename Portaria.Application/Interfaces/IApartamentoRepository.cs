@@ -6,7 +6,9 @@ public interface IApartamentoRepository
 {
     Task<Apartamento?> ObterPorIdAsync(int id);
 
-    Task<List<Apartamento>> ListarAsync(string? bloco = null);
+    Task<List<Apartamento>> ListarAsync(
+        string? bloco = null,
+        int? condominioId = null);
 
     Task AdicionarAsync(Apartamento apartamento);
 

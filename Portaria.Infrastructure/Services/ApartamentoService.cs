@@ -7,11 +7,22 @@ namespace Portaria.Infrastructure.Services;
 public class ApartamentoService
 {
     private readonly IApartamentoRepository _repository;
+    private readonly IUsuarioLogado _usuarioLogado;
 
-    public ApartamentoService(IApartamentoRepository repository)
+    public ApartamentoService(
+        IApartamentoRepository repository,
+        IUsuarioLogado usuarioLogado)
     {
         _repository = repository;
+        _usuarioLogado = usuarioLogado;
     }
+
+    private bool EhSuperAdmin =>
+        _usuarioLogado.Perfil == nameof(PerfilUsuario.SuperAdmin);
+
+    // SuperAdmin enxerga todos os condomínios; os demais só o próprio.
+    private bool TemAcesso(int condominioId) =>
+        EhSuperAdmin || _usuarioLogado.CondominioId == condominioId;
 
     public async Task<ApartamentoResponse> CriarAsync(
         CriarApartamentoRequest request)
@@ -25,8 +36,18 @@ public class ApartamentoService
                 "O número do apartamento é obrigatório.");
         }
 
+        var condominioId = EhSuperAdmin
+            ? request.CondominioId
+            : _usuarioLogado.CondominioId ?? 0;
+
+        if (condominioId <= 0)
+        {
+            throw new ArgumentException(
+                "O condomínio é obrigatório.");
+        }
+
         var existe = await _repository.ExisteAsync(
-            request.CondominioId,
+            condominioId,
             bloco,
             numero);
 
@@ -38,7 +59,7 @@ public class ApartamentoService
 
         var apartamento = new Apartamento
         {
-            CondominioId = request.CondominioId,
+            CondominioId = condominioId,
             Bloco = bloco,
             Numero = numero,
             Ativo = true
@@ -52,7 +73,9 @@ public class ApartamentoService
     public async Task<List<ApartamentoResponse>> ListarAsync(
         string? bloco)
     {
-        var apartamentos = await _repository.ListarAsync(bloco);
+        var apartamentos = await _repository.ListarAsync(
+            bloco,
+            EhSuperAdmin ? null : _usuarioLogado.CondominioId);
 
         return apartamentos
             .Select(Mapear)
@@ -63,7 +86,8 @@ public class ApartamentoService
     {
         var apartamento = await _repository.ObterPorIdAsync(id);
 
-        return apartamento == null
+        return apartamento == null ||
+               !TemAcesso(apartamento.CondominioId)
             ? null
             : Mapear(apartamento);
     }
@@ -74,11 +98,16 @@ public class ApartamentoService
     {
         var apartamento = await _repository.ObterPorIdAsync(id);
 
-        if (apartamento == null)
+        if (apartamento == null ||
+            !TemAcesso(apartamento.CondominioId))
         {
             throw new KeyNotFoundException(
                 "Apartamento não encontrado.");
         }
+
+        var condominioId = EhSuperAdmin
+            ? request.CondominioId
+            : apartamento.CondominioId;
 
         var numero = request.Numero.Trim();
         var bloco = request.Bloco?.Trim();
@@ -90,7 +119,7 @@ public class ApartamentoService
         }
 
         var existe = await _repository.ExisteAsync(
-            request.CondominioId,
+            condominioId,
             bloco,
             numero,
             id);
@@ -101,7 +130,7 @@ public class ApartamentoService
                 "Já existe um apartamento com esses dados.");
         }
 
-        apartamento.CondominioId = request.CondominioId;
+        apartamento.CondominioId = condominioId;
         apartamento.Bloco = bloco;
         apartamento.Numero = numero;
 
@@ -112,7 +141,8 @@ public class ApartamentoService
     {
         var apartamento = await _repository.ObterPorIdAsync(id);
 
-        if (apartamento == null)
+        if (apartamento == null ||
+            !TemAcesso(apartamento.CondominioId))
         {
             throw new KeyNotFoundException(
                 "Apartamento não encontrado.");

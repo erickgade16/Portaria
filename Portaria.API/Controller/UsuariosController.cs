@@ -8,7 +8,7 @@ namespace Portaria.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-//[Authorize(Roles = "SuperAdmin,Administrador")]
+[Authorize(Roles = "SuperAdmin,Administrador,Porteiro")]
 public class UsuariosController : ControllerBase
 {
     private readonly UsuarioService _service;
@@ -64,6 +64,12 @@ public class UsuariosController : ControllerBase
                 new { id = usuario.Id },
                 usuario);
         }
+        catch (UnauthorizedAccessException ex)
+        {
+            return StatusCode(
+                StatusCodes.Status403Forbidden,
+                new { message = ex.Message });
+        }
         catch (ArgumentException ex)
         {
             return BadRequest(new
@@ -91,6 +97,12 @@ public class UsuariosController : ControllerBase
             await _service.AtualizarAsync(id, request);
 
             return NoContent();
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return StatusCode(
+                StatusCodes.Status403Forbidden,
+                new { message = ex.Message });
         }
         catch (KeyNotFoundException ex)
         {
@@ -131,6 +143,13 @@ public class UsuariosController : ControllerBase
         catch (KeyNotFoundException ex)
         {
             return NotFound(new
+            {
+                message = ex.Message
+            });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new
             {
                 message = ex.Message
             });

@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Portaria.Application.Interfaces;
@@ -81,6 +81,24 @@ using (var scope = app.Services.CreateScope())
     var context = scope.ServiceProvider
         .GetRequiredService<PortariaDbContext>();
 
+    var configuration = scope.ServiceProvider
+        .GetRequiredService<IConfiguration>();
+
+    try
+    {
+        // Só semeia se o banco já existe e as migrations foram aplicadas.
+        if (context.Database.CanConnect() &&
+            !context.Database.GetPendingMigrations().Any())
+        {
+            DbSeeder.Seed(context, configuration);
+        }
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogWarning(
+            ex,
+            "Não foi possível executar o seed inicial.");
+    }
 }
 
 if (app.Environment.IsDevelopment())

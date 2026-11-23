@@ -21,11 +21,19 @@ public class ApartamentoRepository : IApartamentoRepository
             .FirstOrDefaultAsync(x => x.Id == id);
     }
 
-    public async Task<List<Apartamento>> ListarAsync(string? bloco = null)
+    public async Task<List<Apartamento>> ListarAsync(
+        string? bloco = null,
+        int? condominioId = null)
     {
         var query = _context.Apartamentos
             .AsNoTracking()
             .AsQueryable();
+
+        if (condominioId.HasValue)
+        {
+            query = query.Where(x =>
+                x.CondominioId == condominioId.Value);
+        }
 
         if (!string.IsNullOrWhiteSpace(bloco))
         {
