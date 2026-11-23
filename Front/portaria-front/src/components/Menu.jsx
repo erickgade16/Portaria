@@ -9,56 +9,36 @@ import {
   Typography,
   Avatar,
   Button,
+  IconButton,
+  Tooltip,
 } from "@mui/material";
 
-import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
-import BusinessRoundedIcon from "@mui/icons-material/BusinessRounded";
 import ApartmentRoundedIcon from "@mui/icons-material/ApartmentRounded";
-import PeopleRoundedIcon from "@mui/icons-material/PeopleRounded";
+import ChevronLeftRoundedIcon from "@mui/icons-material/ChevronLeftRounded";
 
 import { useAuth } from "../context/AuthContext";
+import { obterNomePerfil } from "../utils/perfis";
 
 const drawerWidth = 260;
 
 export default function Menu({
+  paginas = [],
   paginaAtual,
   setPaginaAtual,
+  onAbrirPerfil,
+  aberto = true,
+  onAlternar,
 }) {
   const { usuario, logout } = useAuth();
 
-  const isSuperAdmin =
-    usuario?.perfil === "SuperAdmin";
-
-const opcoes = [
-  // {
-  //   nome: "Home",
-  //   icone: <HomeRoundedIcon />,
-  // },
-
-  ...(isSuperAdmin
-    ? [
-        {
-          nome: "Condomínios",
-          icone: <BusinessRoundedIcon />,
-        },
-        {
-          nome: "Administradores",
-          icone: <ApartmentRoundedIcon />,
-        },
-        {
-          nome: "Usuários",
-          icone: <PeopleRoundedIcon />,
-        },
-      ]
-    : []),
-];
-
   return (
     <Drawer
-      variant="permanent"
+      variant="persistent"
+      open={aberto}
       sx={{
-        width: drawerWidth,
+        width: aberto ? drawerWidth : 0,
         flexShrink: 0,
+        transition: "width 225ms ease",
 
         "& .MuiDrawer-paper": {
           width: drawerWidth,
@@ -94,7 +74,7 @@ const opcoes = [
           <ApartmentRoundedIcon />
         </Box>
 
-        <Box>
+        <Box sx={{ flex: 1 }}>
           <Typography
             sx={{
               fontWeight: 700,
@@ -114,6 +94,20 @@ const opcoes = [
             Gestão condominial
           </Typography>
         </Box>
+
+        <Tooltip title="Esconder menu">
+          <IconButton
+            onClick={onAlternar}
+            aria-label="Esconder menu"
+            size="small"
+            sx={{
+              color: "#94A3B8",
+              "&:hover": { backgroundColor: "#1E293B", color: "#FFFFFF" },
+            }}
+          >
+            <ChevronLeftRoundedIcon />
+          </IconButton>
+        </Tooltip>
       </Box>
 
       <Divider
@@ -145,16 +139,16 @@ const opcoes = [
         </Typography>
 
         <List sx={{ p: 0 }}>
-          {opcoes.map((opcao) => {
+          {paginas.map((opcao) => {
             const selecionado =
-              paginaAtual === opcao.nome;
+              paginaAtual === opcao.chave;
 
             return (
               <ListItemButton
-                key={opcao.nome}
+                key={opcao.chave}
                 selected={selecionado}
                 onClick={() =>
-                  setPaginaAtual(opcao.nome)
+                  setPaginaAtual(opcao.chave)
                 }
                 sx={{
                   mb: 0.5,
@@ -235,13 +229,20 @@ const opcoes = [
             gap: 1.5,
           }}
         >
+          <Tooltip title="Meu perfil">
           <Avatar
+            onClick={onAbrirPerfil}
             sx={{
               width: 38,
               height: 38,
               backgroundColor: "#2563EB",
               fontSize: 14,
               fontWeight: 600,
+              cursor: "pointer",
+              outline:
+                paginaAtual === "perfil" ? "2px solid #60A5FA" : "none",
+              outlineOffset: 2,
+              "&:hover": { backgroundColor: "#1D4ED8" },
             }}
           >
             {usuario?.nome
@@ -250,6 +251,7 @@ const opcoes = [
                   .toUpperCase()
               : "US"}
           </Avatar>
+          </Tooltip>
 
           <Box
             sx={{
@@ -276,8 +278,21 @@ const opcoes = [
                 color: "#94A3B8",
               }}
             >
-              {usuario?.perfil || "Usuário"}
+              {obterNomePerfil(usuario?.perfil)}
             </Typography>
+
+            {usuario?.nomeCondominio && (
+              <Typography
+                noWrap
+                title={usuario.nomeCondominio}
+                sx={{
+                  fontSize: 12,
+                  color: "#64748B",
+                }}
+              >
+                {usuario.nomeCondominio}
+              </Typography>
+            )}
 
             <Button
               fullWidth

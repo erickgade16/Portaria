@@ -12,7 +12,7 @@ import {
   Visibility,
   VisibilityOff,
 } from "@mui/icons-material";
-import { fazerLogin } from "../../services/api";
+import { fazerLogin, redefinirSenha } from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
 import {
   validarCampo,
@@ -20,7 +20,7 @@ import {
   email as validarEmail,
 } from "../../utils/validation";
 
-export default function Login({ onCadastro }) {
+export default function Login() {
   const { login } = useAuth();
 
   const [email, setEmail] = useState("");
@@ -28,6 +28,66 @@ export default function Login({ onCadastro }) {
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
   const [mostrarSenha, setMostrarSenha] = useState(false);
+
+  // "login" ou "redefinir" (esqueci minha senha)
+  const [modo, setModo] = useState("login");
+  const [novaSenha, setNovaSenha] = useState("");
+  const [confirmacao, setConfirmacao] = useState("");
+  const [sucesso, setSucesso] = useState("");
+
+  function trocarModo(novoModo) {
+    setModo(novoModo);
+    setErro("");
+    setSucesso("");
+    setSenha("");
+    setNovaSenha("");
+    setConfirmacao("");
+  }
+
+  async function handleRedefinir(event) {
+    event.preventDefault();
+
+    if (carregando) {
+      return;
+    }
+
+    const erroEmail =
+      validarCampo(email, [
+        required("Informe o e-mail."),
+        validarEmail("Informe um e-mail válido."),
+      ]) || null;
+
+    if (erroEmail) {
+      setErro(erroEmail);
+      return;
+    }
+
+    if (novaSenha.length < 6) {
+      setErro("A nova senha deve ter pelo menos 6 caracteres.");
+      return;
+    }
+
+    if (novaSenha !== confirmacao) {
+      setErro("A confirmação não confere com a nova senha.");
+      return;
+    }
+
+    try {
+      setCarregando(true);
+      setErro("");
+
+      await redefinirSenha(email.trim(), novaSenha);
+
+      trocarModo("login");
+      setSucesso("Senha alterada. Entre com a nova senha.");
+    } catch (error) {
+      console.error(error);
+
+      setErro(error?.message || "Não foi possível redefinir a senha.");
+    } finally {
+      setCarregando(false);
+    }
+  }
 
   async function handleLogin(event) {
     event.preventDefault();
@@ -54,6 +114,7 @@ export default function Login({ onCadastro }) {
         nome: dados.nome,
         perfil: dados.perfil,
         condominioId: dados.condominioId ?? null,
+        nomeCondominio: dados.nomeCondominio ?? null,
       });
     } catch (error) {
       console.error(error);
@@ -146,7 +207,9 @@ export default function Login({ onCadastro }) {
               color: "#64748B",
             }}
           >
-            Entre com seus dados para continuar.
+            {modo === "login"
+              ? "Entre com seus dados para continuar."
+              : "Informe seu e-mail e escolha uma nova senha."}
           </Typography>
         </Box>
 
@@ -154,7 +217,7 @@ export default function Login({ onCadastro }) {
 
         <Box
           component="form"
-          onSubmit={handleLogin}
+          onSubmit={modo === "login" ? handleLogin : handleRedefinir}
           noValidate
           sx={{
             display: "flex",
@@ -173,6 +236,30 @@ export default function Login({ onCadastro }) {
             required
           />
 
+          {modo === "redefinir" && (
+            <>
+              <TextField
+                label="Nova senha"
+                type="password"
+                autoComplete="new-password"
+                helperText="Mínimo de 6 caracteres."
+                value={novaSenha}
+                onChange={(event) => setNovaSenha(event.target.value)}
+                fullWidth
+              />
+
+              <TextField
+                label="Confirmar nova senha"
+                type="password"
+                autoComplete="new-password"
+                value={confirmacao}
+                onChange={(event) => setConfirmacao(event.target.value)}
+                fullWidth
+              />
+            </>
+          )}
+
+          {modo === "login" && (
           <TextField
             label="Senha"
             type={mostrarSenha ? "text" : "password"}
@@ -210,6 +297,20 @@ export default function Login({ onCadastro }) {
               },
             }}
           />
+          )}
+
+          {/* SUCESSO */}
+
+          {sucesso && (
+            <Typography
+              sx={{
+                color: "#16A34A",
+                fontSize: 14,
+              }}
+            >
+              {sucesso}
+            </Typography>
+          )}
 
           {/* ERRO */}
 
@@ -249,30 +350,34 @@ export default function Login({ onCadastro }) {
               },
             }}
           >
-            {carregando
-              ? "Entrando..."
-              : "Entrar"}
+            {modo === "login"
+              ? carregando
+                ? "Entrando..."
+                : "Entrar"
+              : carregando
+                ? "Salvando..."
+                : "Redefinir senha"}
           </Button>
-
-          {/* CADASTRO */}
 
           <Button
             type="button"
-            variant="text"
-            onClick={onCadastro}
-            disabled={carregando}
-            sx={{
-              textTransform: "none",
-              color: "#2563EB",
-              fontWeight: 600,
+            onClick={() =>
+              trocarModo(modo === "login" ? "redefinir" : "login")
+            }
+            sx={{ textTransform: "none", fontWeight: 600 }}
+          >
+            {modo === "login" ? "Esqueci minha senha" : "Voltar ao login"}
+          </Button>
 
-              "&:hover": {
-                backgroundColor: "#EFF6FF",
-              },
+          <Typography
+            sx={{
+              color: "#64748B",
+              fontSize: 13,
+              textAlign: "center",
             }}
           >
-            Criar nova conta
-          </Button>
+            Não tem acesso? Peça ao administrador do seu condomínio.
+          </Typography>
         </Box>
       </Paper>
     </Box>

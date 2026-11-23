@@ -1,0 +1,381 @@
+const API_URL = "https://localhost:7232/api";
+
+function obterHeaders() {
+  const token = sessionStorage.getItem("token");
+
+  return {
+    "Content-Type": "application/json",
+    ...(token
+      ? {
+          Authorization: `Bearer ${token}`,
+        }
+      : {}),
+  };
+}
+
+async function obterJson(response) {
+  const texto = await response.text();
+
+  if (!texto) {
+    return null;
+  }
+
+  return JSON.parse(texto);
+}
+
+async function tratarErroResponse(response, mensagemPadrao) {
+  if (response.status === 403) {
+    // A API devolve { message } quando a regra de perfil barra a ação;
+    // sem corpo, é o [Authorize(Roles)] barrando.
+    const texto = await response.text();
+
+    try {
+      const erro = JSON.parse(texto);
+
+      if (erro?.message) {
+        throw new Error(erro.message);
+      }
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) {
+        throw error;
+      }
+    }
+
+    throw new Error("Você não tem permissão para esta ação.");
+  }
+
+  const texto = await response.text();
+
+  if (!texto) {
+    throw new Error(mensagemPadrao);
+  }
+
+  try {
+    const erro = JSON.parse(texto);
+
+    if (erro?.errors) {
+      const mensagens = Object.values(erro.errors).flat();
+
+      if (mensagens.length > 0) {
+        throw new Error(mensagens[0]);
+      }
+    }
+
+    if (typeof erro === "string") {
+      throw new Error(erro);
+    }
+
+    if (erro?.message) {
+      throw new Error(erro.message);
+    }
+
+    if (erro?.title) {
+      throw new Error(erro.title);
+    }
+  } catch (error) {
+    if (error instanceof SyntaxError) {
+      throw new Error(texto);
+    }
+
+    throw error;
+  }
+
+  throw new Error(mensagemPadrao);
+}
+
+/**
+ * Faz a requisição, trata erros e devolve o JSON (ou null).
+ * Se o token expirou (401), desloga e volta para o login.
+ */
+async function requisicao(
+  caminho,
+  { method = "GET", body, mensagemErro = "Erro na requisição." } = {}
+) {
+  const response = await fetch(`${API_URL}${caminho}`, {
+    method,
+    headers: obterHeaders(),
+    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+  });
+
+  if (response.status === 401 && caminho !== "/Auth/login") {
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("usuario");
+    window.location.reload();
+
+    throw new Error("Sua sessão expirou. Entre novamente.");
+  }
+
+  if (!response.ok) {
+    await tratarErroResponse(response, mensagemErro);
+  }
+
+  return obterJson(response);
+}
+
+function montarQuery(parametros = {}) {
+  const query = new URLSearchParams();
+
+  Object.entries(parametros).forEach(([chave, valor]) => {
+    if (valor !== undefined && valor !== null && valor !== "") {
+      query.append(chave, valor);
+    }
+  });
+
+  const texto = query.toString();
+
+  return texto ? `?${texto}` : "";
+}
+
+function textoOuNull(valor) {
+  const texto = String(valor ?? "").trim();
+
+  return texto ? texto : null;
+}
+
+function numeroOuNull(valor) {
+  if (valor === "" || valor === null || valor === undefined) {
+    return null;
+  }
+
+  return Number(valor);
+}
+
+// ---------------------------------------------------------------
+// Auth
+// ---------------------------------------------------------------
+
+export async function fazerLogin(email, senha) {
+  return requisicao("/Auth/login", {
+    method: "POST",
+    body: { email, senha },
+    mensagemErro: "E-mail ou senha inválidos.",
+  });
+}
+
+export async function redefinirSenha(email, novaSenha) {
+  await requisicao("/Auth/redefinir-senha", {
+    method: "POST",
+    body: { email, novaSenha },
+    mensagemErro: "Não foi possível redefinir a senha.",
+  });
+
+  return true;
+}
+
+export async function buscarMeuPerfil() {
+  return requisicao("/Auth/me", {
+    mensagemErro: "Não foi possível carregar o perfil.",
+  });
+}
+
+export async function alterarMinhaSenha(senhaAtual, novaSenha) {
+  await requisicao("/Auth/senha", {
+    method: "PUT",
+    body: { senhaAtual, novaSenha },
+    mensagemErro: "Não foi possível alterar a senha.",
+  });
+
+  return true;
+}
+
+// ---------------------------------------------------------------
+// Usuários (inclui administradores)
+// ---------------------------------------------------------------
+
+export async function buscarUsuarios(filtros = {}) {
+  return requisicao(`/Usuarios${montarQuery(filtros)}`, {
+    mensagemErro: "Não foi possível buscar os usuários.",
+  });
+}
+
+export async function buscarUsuarioPorId(id) {
+  return requisicao(`/Usuarios/${id}`, {
+    mensagemErro: "Não foi possível buscar o usuário.",
+  });
+}
+
+export async function criarUsuario(usuario) {
+  return requisicao("/Usuarios", {
+    method: "POST",
+    body: {
+      nome: usuario.nome?.trim(),
+      email: textoOuNull(usuario.email),
+      whatsApp: textoOuNull(usuario.whatsApp),
+      senha: usuario.senha,
+      perfil: Number(usuario.perfil),
+      condominioId: numeroOuNull(usuario.condominioId),
+      apartamentoId: numeroOuNull(usuario.apartamentoId),
+      bloco: textoOuNull(usuario.bloco),
+      numeroApartamento: textoOuNull(usuario.numeroApartamento),
+    },
+    mensagemErro: "Não foi possível criar o usuário.",
+  });
+}
+
+export async function editarUsuario(id, usuario) {
+  await requisicao(`/Usuarios/${id}`, {
+    method: "PUT",
+    body: {
+      nome: usuario.nome?.trim(),
+      email: textoOuNull(usuario.email),
+      whatsApp: textoOuNull(usuario.whatsApp),
+      senha: textoOuNull(usuario.senha),
+      perfil: Number(usuario.perfil),
+      condominioId: numeroOuNull(usuario.condominioId),
+      apartamentoId: numeroOuNull(usuario.apartamentoId),
+      bloco: textoOuNull(usuario.bloco),
+      numeroApartamento: textoOuNull(usuario.numeroApartamento),
+    },
+    mensagemErro: "Não foi possível editar o usuário.",
+  });
+
+  return true;
+}
+
+export async function alterarStatusUsuario(id) {
+  return requisicao(`/Usuarios/${id}/status`, {
+    method: "PATCH",
+    mensagemErro: "Não foi possível alterar o status do usuário.",
+  });
+}
+
+export async function buscarMoradoresDoApartamento(apartamentoId) {
+  return buscarUsuarios({
+    perfil: 4,
+    ativo: true,
+    apartamentoId,
+  });
+}
+
+// ---------------------------------------------------------------
+// Condomínios (somente SuperAdmin)
+// ---------------------------------------------------------------
+
+export async function buscarCondominios() {
+  return requisicao("/Condominios", {
+    mensagemErro: "Não foi possível buscar os condomínios.",
+  });
+}
+
+export async function buscarCondominio(id) {
+  return requisicao(`/Condominios/${id}`, {
+    mensagemErro: "Não foi possível buscar o condomínio.",
+  });
+}
+
+export async function criarCondominio(condominio) {
+  return requisicao("/Condominios", {
+    method: "POST",
+    body: condominio,
+    mensagemErro: "Não foi possível criar o condomínio.",
+  });
+}
+
+export async function editarCondominio(id, condominio) {
+  return requisicao(`/Condominios/${id}`, {
+    method: "PUT",
+    body: condominio,
+    mensagemErro: "Não foi possível editar o condomínio.",
+  });
+}
+
+export async function alterarStatusCondominio(id) {
+  await requisicao(`/Condominios/${id}/status`, {
+    method: "PATCH",
+    mensagemErro: "Não foi possível alterar o status do condomínio.",
+  });
+
+  return true;
+}
+
+// ---------------------------------------------------------------
+// Apartamentos
+// ---------------------------------------------------------------
+
+export async function buscarApartamentos(filtros = {}) {
+  return requisicao(`/Apartamentos${montarQuery(filtros)}`, {
+    mensagemErro: "Não foi possível buscar os apartamentos.",
+  });
+}
+
+export async function criarApartamento(apartamento) {
+  return requisicao("/Apartamentos", {
+    method: "POST",
+    body: {
+      condominioId: numeroOuNull(apartamento.condominioId),
+      bloco: textoOuNull(apartamento.bloco),
+      numero: apartamento.numero?.trim(),
+    },
+    mensagemErro: "Não foi possível criar o apartamento.",
+  });
+}
+
+export async function editarApartamento(id, apartamento) {
+  await requisicao(`/Apartamentos/${id}`, {
+    method: "PUT",
+    body: {
+      condominioId: numeroOuNull(apartamento.condominioId),
+      bloco: textoOuNull(apartamento.bloco),
+      numero: apartamento.numero?.trim(),
+    },
+    mensagemErro: "Não foi possível editar o apartamento.",
+  });
+
+  return true;
+}
+
+export async function alterarStatusApartamento(id) {
+  await requisicao(`/Apartamentos/${id}/status`, {
+    method: "PATCH",
+    mensagemErro: "Não foi possível alterar o status do apartamento.",
+  });
+
+  return true;
+}
+
+// ---------------------------------------------------------------
+// Encomendas
+// ---------------------------------------------------------------
+
+export async function buscarEncomendas(filtros = {}) {
+  return requisicao(`/Encomendas${montarQuery(filtros)}`, {
+    mensagemErro: "Não foi possível buscar as encomendas.",
+  });
+}
+
+export async function criarEncomenda(encomenda) {
+  return requisicao("/Encomendas", {
+    method: "POST",
+    body: {
+      apartamentoId: Number(encomenda.apartamentoId),
+      moradorId: Number(encomenda.moradorId),
+      transportadora: textoOuNull(encomenda.transportadora),
+      codigoRastreio: textoOuNull(encomenda.codigoRastreio),
+      observacao: textoOuNull(encomenda.observacao),
+    },
+    mensagemErro: "Não foi possível registrar a encomenda.",
+  });
+}
+
+export async function editarEncomenda(id, encomenda) {
+  await requisicao(`/Encomendas/${id}`, {
+    method: "PUT",
+    body: {
+      apartamentoId: Number(encomenda.apartamentoId),
+      moradorId: Number(encomenda.moradorId),
+      transportadora: textoOuNull(encomenda.transportadora),
+      codigoRastreio: textoOuNull(encomenda.codigoRastreio),
+      observacao: textoOuNull(encomenda.observacao),
+    },
+    mensagemErro: "Não foi possível editar a encomenda.",
+  });
+
+  return true;
+}
+
+export async function registrarRetiradaEncomenda(id) {
+  return requisicao(`/Encomendas/${id}/retirada`, {
+    method: "PATCH",
+    mensagemErro: "Não foi possível registrar a retirada.",
+  });
+}

@@ -60,7 +60,7 @@ export default function Administradores() {
   });
 
   const obterHeaders = () => {
-    const token = localStorage.getItem("token");
+    const token = sessionStorage.getItem("token");
 
     return {
       "Content-Type": "application/json",

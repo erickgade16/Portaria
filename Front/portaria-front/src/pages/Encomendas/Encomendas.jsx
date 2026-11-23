@@ -1,0 +1,648 @@
+import { useEffect, useMemo, useState } from "react";
+
+import {
+  Box,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Divider,
+  FormControl,
+  IconButton,
+  InputLabel,
+  MenuItem,
+  Paper,
+  Select,
+  TextField,
+  Tooltip,
+  Typography,
+} from "@mui/material";
+
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import EditIcon from "@mui/icons-material/Edit";
+import TaskAltRoundedIcon from "@mui/icons-material/TaskAltRounded";
+
+import PageTable from "../../components/PageTable";
+import FormDialog from "../../components/FormDialog";
+import ConfirmDialog from "../../components/ConfirmDialog";
+import AppSnackbar from "../../components/AppSnackbar";
+import StatusEncomendaChip from "../../components/StatusEncomendaChip";
+
+import { useAuth } from "../../context/AuthContext";
+import {
+  buscarApartamentos,
+  buscarEncomendas,
+  buscarMoradoresDoApartamento,
+  criarEncomenda,
+  editarEncomenda,
+  registrarRetiradaEncomenda,
+} from "../../services/api";
+import {
+  STATUS_ENCOMENDA,
+  formatarApartamento,
+  formatarDataHora,
+  formatarTelefone,
+} from "../../utils/perfis";
+
+const formularioInicial = {
+  apartamentoId: "",
+  moradorId: "",
+  transportadora: "",
+  codigoRastreio: "",
+  observacao: "",
+};
+
+function Detalhe({ titulo, children }) {
+  return (
+    <Box>
+      <Typography variant="caption" color="text.secondary">
+        {titulo}
+      </Typography>
+
+      <Typography>{children || "—"}</Typography>
+    </Box>
+  );
+}
+
+function Indicador({ titulo, valor, cor }) {
+  return (
+    <Paper
+      elevation={0}
+      sx={{
+        flex: 1,
+        minWidth: 180,
+        p: 2.5,
+        border: "1px solid #E2E8F0",
+        borderRadius: 3,
+      }}
+    >
+      <Typography sx={{ color: "#64748B", fontSize: 13 }}>
+        {titulo}
+      </Typography>
+
+      <Typography sx={{ fontSize: 28, fontWeight: 700, color: cor }}>
+        {valor}
+      </Typography>
+    </Paper>
+  );
+}
+
+export default function Encomendas() {
+  const { isSuperAdmin } = useAuth();
+
+  const [encomendas, setEncomendas] = useState([]);
+  const [apartamentos, setApartamentos] = useState([]);
+  const [moradores, setMoradores] = useState([]);
+
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [retiradaLoading, setRetiradaLoading] = useState(false);
+  const [carregandoMoradores, setCarregandoMoradores] =
+    useState(false);
+
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [visualizarOpen, setVisualizarOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  const [modoEdicao, setModoEdicao] = useState(false);
+  const [selecionada, setSelecionada] = useState(null);
+
+  const [form, setForm] = useState(formularioInicial);
+  const [erro, setErro] = useState("");
+
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    message: "",
+    severity: "success",
+  });
+
+  function mostrarMensagem(message, severity = "success") {
+    setSnackbar({ open: true, message, severity });
+  }
+
+  async function carregar() {
+    try {
+      setLoading(true);
+
+      const data = await buscarEncomendas();
+
+      setEncomendas(
+        (Array.isArray(data) ? data : []).map((e) => ({
+          ...e,
+          apartamento: formatarApartamento(e.bloco, e.numeroApartamento),
+        }))
+      );
+    } catch (error) {
+      console.error(error);
+      mostrarMensagem(
+        error?.message || "Erro ao carregar encomendas.",
+        "error"
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function carregarApartamentos() {
+    try {
+      const data = await buscarApartamentos();
+      setApartamentos(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  async function carregarMoradores(apartamentoId) {
+    setMoradores([]);
+
+    if (!apartamentoId) return;
+
+    try {
+      setCarregandoMoradores(true);
+
+      const data = await buscarMoradoresDoApartamento(apartamentoId);
+
+      setMoradores(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error(error);
+      setErro(error?.message || "Erro ao carregar moradores.");
+    } finally {
+      setCarregandoMoradores(false);
+    }
+  }
+
+  useEffect(() => {
+    carregar();
+    carregarApartamentos();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const apartamentosAtivos = useMemo(
+    () => apartamentos.filter((a) => a.ativo),
+    [apartamentos]
+  );
+
+  const aguardando = encomendas.filter(
+    (e) => e.status === STATUS_ENCOMENDA.AGUARDANDO_RETIRADA
+  ).length;
+
+  const retiradasHoje = encomendas.filter((e) => {
+    if (e.status !== STATUS_ENCOMENDA.RETIRADA || !e.dataRetirada) {
+      return false;
+    }
+
+    const texto = String(e.dataRetirada);
+    const data = new Date(/Z$/.test(texto) ? texto : `${texto}Z`);
+
+    return data.toDateString() === new Date().toDateString();
+  }).length;
+
+  function abrirNovo() {
+    setModoEdicao(false);
+    setSelecionada(null);
+    setErro("");
+    setForm(formularioInicial);
+    setMoradores([]);
+    setDialogOpen(true);
+  }
+
+  function abrirEdicao(encomenda) {
+    setModoEdicao(true);
+    setSelecionada(encomenda);
+    setErro("");
+    setForm({
+      apartamentoId: encomenda.apartamentoId,
+      moradorId: encomenda.moradorId,
+      transportadora: encomenda.transportadora || "",
+      codigoRastreio: encomenda.codigoRastreio || "",
+      observacao: encomenda.observacao || "",
+    });
+    carregarMoradores(encomenda.apartamentoId);
+    setDialogOpen(true);
+  }
+
+  function abrirVisualizacao(encomenda) {
+    setSelecionada(encomenda);
+    setVisualizarOpen(true);
+  }
+
+  function alterarCampo(campo, valor) {
+    setForm((anterior) => ({ ...anterior, [campo]: valor }));
+  }
+
+  function alterarApartamento(apartamentoId) {
+    setForm((anterior) => ({
+      ...anterior,
+      apartamentoId,
+      moradorId: "",
+    }));
+
+    carregarMoradores(apartamentoId);
+  }
+
+  async function salvar() {
+    setErro("");
+
+    if (!form.apartamentoId) {
+      setErro("Selecione o apartamento.");
+      return;
+    }
+
+    if (!form.moradorId) {
+      setErro("Selecione o morador.");
+      return;
+    }
+
+    try {
+      setSaving(true);
+
+      if (modoEdicao) {
+        await editarEncomenda(selecionada.id, form);
+        mostrarMensagem("Encomenda atualizada com sucesso.");
+      } else {
+        await criarEncomenda(form);
+        mostrarMensagem("Encomenda registrada com sucesso.");
+      }
+
+      setDialogOpen(false);
+      await carregar();
+    } catch (error) {
+      console.error(error);
+      setErro(error?.message || "Não foi possível salvar.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function solicitarRetirada(encomenda) {
+    setSelecionada(encomenda);
+    setConfirmOpen(true);
+  }
+
+  async function confirmarRetirada() {
+    if (!selecionada) return;
+
+    try {
+      setRetiradaLoading(true);
+
+      await registrarRetiradaEncomenda(selecionada.id);
+
+      setConfirmOpen(false);
+      mostrarMensagem("Retirada registrada com sucesso.");
+
+      await carregar();
+    } catch (error) {
+      console.error(error);
+      mostrarMensagem(
+        error?.message || "Erro ao registrar retirada.",
+        "error"
+      );
+    } finally {
+      setRetiradaLoading(false);
+    }
+  }
+
+  const columns = [
+    {
+      field: "dataRecebimento",
+      label: "Recebida em",
+      render: (row) => formatarDataHora(row.dataRecebimento),
+    },
+    { field: "apartamento", label: "Apartamento" },
+    { field: "nomeMorador", label: "Morador" },
+    {
+      field: "transportadora",
+      label: "Transportadora",
+      render: (row) => row.transportadora || "—",
+    },
+    ...(isSuperAdmin
+      ? [
+          {
+            field: "nomeCondominio",
+            label: "Condomínio",
+            render: (row) => row.nomeCondominio || "—",
+          },
+        ]
+      : []),
+    {
+      field: "status",
+      label: "Status",
+      render: (row) => <StatusEncomendaChip status={row.status} />,
+    },
+    {
+      field: "acoes",
+      label: "Ações",
+      render: (row) => {
+        const aguardandoRetirada =
+          row.status === STATUS_ENCOMENDA.AGUARDANDO_RETIRADA;
+
+        return (
+          <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+            <Tooltip title="Visualizar">
+              <IconButton
+                size="small"
+                onClick={() => abrirVisualizacao(row)}
+                sx={{
+                  color: "#64748B",
+                  "&:hover": {
+                    backgroundColor: "#EFF6FF",
+                    color: "#2563EB",
+                  },
+                }}
+              >
+                <VisibilityIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+
+            {aguardandoRetirada && (
+              <>
+                <Tooltip title="Editar">
+                  <IconButton
+                    size="small"
+                    onClick={() => abrirEdicao(row)}
+                    sx={{
+                      color: "#2563EB",
+                      "&:hover": {
+                        backgroundColor: "#EFF6FF",
+                        color: "#1D4ED8",
+                      },
+                    }}
+                  >
+                    <EditIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+
+                <Tooltip title="Registrar retirada">
+                  <IconButton
+                    size="small"
+                    onClick={() => solicitarRetirada(row)}
+                    sx={{
+                      color: "#16A34A",
+                      "&:hover": {
+                        backgroundColor: "#DCFCE7",
+                        color: "#15803D",
+                      },
+                    }}
+                  >
+                    <TaskAltRoundedIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+              </>
+            )}
+          </Box>
+        );
+      },
+    },
+  ];
+
+  return (
+    <Box>
+      <Box sx={{ display: "flex", gap: 2, mb: 3, flexWrap: "wrap" }}>
+        <Indicador
+          titulo="Aguardando retirada"
+          valor={aguardando}
+          cor="#B45309"
+        />
+        <Indicador
+          titulo="Retiradas hoje"
+          valor={retiradasHoje}
+          cor="#16A34A"
+        />
+        <Indicador
+          titulo="Total registradas"
+          valor={encomendas.length}
+          cor="#0F172A"
+        />
+      </Box>
+
+      <PageTable
+        titulo="Encomendas"
+        descricao="Registre as encomendas que chegam na portaria e a retirada pelos moradores."
+        textoBotao="Registrar encomenda"
+        onClick={abrirNovo}
+        columns={columns}
+        rows={encomendas}
+        loading={loading}
+        emptyMessage="Nenhuma encomenda registrada."
+        search={{
+          enabled: true,
+          placeholder: "Buscar por morador, apartamento ou rastreio...",
+          fields: [
+            "nomeMorador",
+            "apartamento",
+            "codigoRastreio",
+            "transportadora",
+          ],
+        }}
+        filters={[
+          {
+            field: "status",
+            label: "Status",
+            options: [
+              { value: "todos", label: "Todos" },
+              {
+                value: STATUS_ENCOMENDA.AGUARDANDO_RETIRADA,
+                label: "Aguardando retirada",
+              },
+              { value: STATUS_ENCOMENDA.RETIRADA, label: "Retirada" },
+            ],
+          },
+        ]}
+        sortOptions={[
+          { field: "dataRecebimento", label: "Data de recebimento" },
+          { field: "nomeMorador", label: "Morador" },
+          { field: "apartamento", label: "Apartamento" },
+        ]}
+      />
+
+      <FormDialog
+        open={dialogOpen}
+        title={modoEdicao ? "Editar encomenda" : "Registrar encomenda"}
+        onClose={() => !saving && setDialogOpen(false)}
+        onSubmit={salvar}
+        loading={saving}
+        submitText={modoEdicao ? "Salvar alterações" : "Registrar"}
+      >
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 1 }}>
+          <FormControl fullWidth required>
+            <InputLabel>Apartamento</InputLabel>
+
+            <Select
+              value={form.apartamentoId}
+              label="Apartamento"
+              onChange={(e) => alterarApartamento(e.target.value)}
+            >
+              {apartamentosAtivos.length === 0 && (
+                <MenuItem value="" disabled>
+                  Nenhum apartamento cadastrado
+                </MenuItem>
+              )}
+
+              {apartamentosAtivos.map((a) => (
+                <MenuItem key={a.id} value={a.id}>
+                  {formatarApartamento(a.bloco, a.numero)}
+                  {isSuperAdmin && a.nomeCondominio
+                    ? ` — ${a.nomeCondominio}`
+                    : ""}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
+          <FormControl
+            fullWidth
+            required
+            disabled={!form.apartamentoId || carregandoMoradores}
+          >
+            <InputLabel>Morador</InputLabel>
+
+            <Select
+              value={
+                moradores.some((m) => m.id === form.moradorId)
+                  ? form.moradorId
+                  : ""
+              }
+              label="Morador"
+              onChange={(e) => alterarCampo("moradorId", e.target.value)}
+            >
+              {moradores.length === 0 && (
+                <MenuItem value="" disabled>
+                  {carregandoMoradores
+                    ? "Carregando..."
+                    : "Nenhum morador ativo neste apartamento"}
+                </MenuItem>
+              )}
+
+              {moradores.map((m) => (
+                <MenuItem key={m.id} value={m.id}>
+                  {m.nome}
+                  {m.whatsApp ? ` — ${formatarTelefone(m.whatsApp)}` : ""}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
+          <TextField
+            label="Transportadora"
+            fullWidth
+            placeholder="Correios, Mercado Livre, Amazon..."
+            value={form.transportadora}
+            onChange={(e) => alterarCampo("transportadora", e.target.value)}
+          />
+
+          <TextField
+            label="Código de rastreio"
+            fullWidth
+            value={form.codigoRastreio}
+            onChange={(e) => alterarCampo("codigoRastreio", e.target.value)}
+          />
+
+          <TextField
+            label="Observação"
+            fullWidth
+            multiline
+            minRows={2}
+            placeholder="Ex.: caixa grande, frágil, deixada no depósito..."
+            value={form.observacao}
+            onChange={(e) => alterarCampo("observacao", e.target.value)}
+          />
+
+          {erro && (
+            <Typography sx={{ color: "#DC2626", fontSize: 14 }}>
+              {erro}
+            </Typography>
+          )}
+        </Box>
+      </FormDialog>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Registrar retirada?"
+        message={
+          selecionada
+            ? `Confirme que ${selecionada.nomeMorador} (${selecionada.apartamento}) retirou a encomenda.`
+            : ""
+        }
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={confirmarRetirada}
+        loading={retiradaLoading}
+      />
+
+      <Dialog
+        open={visualizarOpen}
+        onClose={() => setVisualizarOpen(false)}
+        fullWidth
+        maxWidth="sm"
+        PaperProps={{ sx: { borderRadius: 3 } }}
+      >
+        <DialogTitle sx={{ fontWeight: 700, color: "#0F172A" }}>
+          Detalhes da encomenda
+        </DialogTitle>
+
+        <Divider />
+
+        <DialogContent sx={{ py: 3 }}>
+          {selecionada && (
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+              <Box>
+                <StatusEncomendaChip status={selecionada.status} />
+              </Box>
+
+              <Detalhe titulo="Morador">{selecionada.nomeMorador}</Detalhe>
+              <Detalhe titulo="Apartamento">
+                {selecionada.apartamento}
+              </Detalhe>
+              {isSuperAdmin && (
+                <Detalhe titulo="Condomínio">
+                  {selecionada.nomeCondominio}
+                </Detalhe>
+              )}
+              <Detalhe titulo="Transportadora">
+                {selecionada.transportadora}
+              </Detalhe>
+              <Detalhe titulo="Código de rastreio">
+                {selecionada.codigoRastreio}
+              </Detalhe>
+              <Detalhe titulo="Observação">{selecionada.observacao}</Detalhe>
+
+              <Divider />
+
+              <Detalhe titulo="Recebida em">
+                {formatarDataHora(selecionada.dataRecebimento)}
+              </Detalhe>
+              <Detalhe titulo="Recebida por">
+                {selecionada.nomeRecebidaPor}
+              </Detalhe>
+              <Detalhe titulo="Retirada em">
+                {formatarDataHora(selecionada.dataRetirada)}
+              </Detalhe>
+              <Detalhe titulo="Entregue por">
+                {selecionada.nomeRetiradaPor}
+              </Detalhe>
+            </Box>
+          )}
+        </DialogContent>
+
+        <DialogActions sx={{ px: 3, py: 2, borderTop: "1px solid #E2E8F0" }}>
+          <Button
+            onClick={() => setVisualizarOpen(false)}
+            variant="outlined"
+            sx={{ textTransform: "none", borderRadius: 2 }}
+          >
+            Fechar
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <AppSnackbar
+        open={snackbar.open}
+        message={snackbar.message}
+        severity={snackbar.severity}
+        onClose={() =>
+          setSnackbar((anterior) => ({ ...anterior, open: false }))
+        }
+      />
+    </Box>
+  );
+}

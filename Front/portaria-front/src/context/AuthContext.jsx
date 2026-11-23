@@ -1,10 +1,21 @@
 import { createContext, useContext, useState } from "react";
 
+import { PERFIL_TEXTO } from "../utils/perfis";
+
 const AuthContext = createContext(null);
+
+// A sessão fica no sessionStorage: some quando a aba ou o navegador
+// é fechado, então toda vez que o app é aberto começa pelo login.
+// (Atualizar a página com F5 mantém o usuário logado.)
+const armazenamento = sessionStorage;
+
+// Remove a sessão antiga que ficava salva no localStorage.
+localStorage.removeItem("token");
+localStorage.removeItem("usuario");
 
 export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(() => {
-    const usuarioSalvo = localStorage.getItem("usuario");
+    const usuarioSalvo = armazenamento.getItem("usuario");
 
     if (
       !usuarioSalvo ||
@@ -17,13 +28,13 @@ export function AuthProvider({ children }) {
     try {
       return JSON.parse(usuarioSalvo);
     } catch {
-      localStorage.removeItem("usuario");
+      armazenamento.removeItem("usuario");
       return null;
     }
   });
 
   const [token, setToken] = useState(() => {
-    const tokenSalvo = localStorage.getItem("token");
+    const tokenSalvo = armazenamento.getItem("token");
 
     if (
       !tokenSalvo ||
@@ -42,9 +53,9 @@ export function AuthProvider({ children }) {
       perfil: usuarioRecebido?.perfil ?? null,
     };
 
-    localStorage.setItem("token", tokenRecebido);
+    armazenamento.setItem("token", tokenRecebido);
 
-    localStorage.setItem(
+    armazenamento.setItem(
       "usuario",
       JSON.stringify(usuarioNormalizado)
     );
@@ -54,23 +65,26 @@ export function AuthProvider({ children }) {
   }
 
   function logout() {
-    localStorage.removeItem("token");
-    localStorage.removeItem("usuario");
+    armazenamento.removeItem("token");
+    armazenamento.removeItem("usuario");
 
     setToken(null);
     setUsuario(null);
   }
 
-  const isSuperAdmin =
-    usuario?.perfil === "SuperAdmin";
+  const perfil = usuario?.perfil ?? null;
 
   return (
     <AuthContext.Provider
       value={{
-        autenticado: Boolean(token),
+        autenticado: Boolean(token && usuario),
         token,
         usuario,
-        isSuperAdmin,
+        perfil,
+        isSuperAdmin: perfil === PERFIL_TEXTO.SUPER_ADMIN,
+        isAdministrador: perfil === PERFIL_TEXTO.ADMINISTRADOR,
+        isPorteiro: perfil === PERFIL_TEXTO.PORTEIRO,
+        isMorador: perfil === PERFIL_TEXTO.MORADOR,
         login,
         logout,
       }}
