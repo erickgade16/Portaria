@@ -463,6 +463,18 @@ export async function buscarAvisos() {
   });
 }
 
+// Envia o comunicado pelo WhatsApp (pelo backend) para vários moradores.
+export async function enviarComunicado({ moradorIds, mensagem }) {
+  return requisicao("/Comunicados", {
+    method: "POST",
+    body: {
+      moradorIds: moradorIds.map(Number),
+      mensagem,
+    },
+    mensagemErro: "Não foi possível enviar o comunicado.",
+  });
+}
+
 export async function criarAviso(aviso) {
   return requisicao("/Avisos", {
     method: "POST",

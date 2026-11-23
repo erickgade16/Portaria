@@ -47,6 +47,9 @@ const TIPOS = [
 const TIPO_OUTRO = 4;
 
 function nomeDoTipo(tipo) {
+  // Enviado pela tela de Comunicados.
+  if (Number(tipo) === 5) return "Comunicado";
+
   return TIPOS.find((t) => t.valor === Number(tipo))?.nome ?? "—";
 }
 

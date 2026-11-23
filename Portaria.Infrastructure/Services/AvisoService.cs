@@ -70,7 +70,9 @@ public class AvisoService
             descricao = null;
         }
 
-        if (request.Tipo == TipoAviso.Outro && descricao == null)
+        if ((request.Tipo == TipoAviso.Outro ||
+             request.Tipo == TipoAviso.Comunicado) &&
+            descricao == null)
         {
             throw new ArgumentException(
                 "Descreva o aviso.");

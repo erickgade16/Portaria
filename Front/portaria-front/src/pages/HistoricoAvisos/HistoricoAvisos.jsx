@@ -33,6 +33,7 @@ const TIPOS = [
   "iFood",
   "Visita",
   "Outro",
+  "Comunicado",
 ];
 
 function Indicador({ titulo, valor, cor, detalhe }) {

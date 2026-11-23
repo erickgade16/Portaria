@@ -148,6 +148,7 @@ public class HistoricoAvisosService
             TipoAviso.Motoboy => "Motoboy",
             TipoAviso.IFood => "iFood",
             TipoAviso.Visita => "Visita",
+            TipoAviso.Comunicado => "Comunicado",
             _ => "Outro"
         };
 }

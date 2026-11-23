@@ -3,5 +3,6 @@
     Motoboy = 1,
     IFood = 2,
     Visita = 3,
-    Outro = 4
+    Outro = 4,
+    Comunicado = 5
 }
