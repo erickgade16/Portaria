@@ -10,6 +10,8 @@ import Moradores from "./pages/Moradores/Moradores";
 import Apartamentos from "./pages/Apartamentos/Apartamentos";
 import Encomendas from "./pages/Encomendas/Encomendas";
 import Inicio from "./pages/Inicio/Inicio";
+import Paradas from "./pages/Paradas/Paradas";
+import Avisos from "./pages/Avisos/Avisos";
 import Perfil from "./pages/Perfil/Perfil";
 
 import { useAuth } from "./context/AuthContext";
@@ -18,6 +20,8 @@ import { obterPaginasDoPerfil } from "./config/paginas";
 const COMPONENTES = {
   inicio: Inicio,
   encomendas: Encomendas,
+  paradas: Paradas,
+  avisos: Avisos,
   condominios: Condominios,
   moradores: Moradores,
   apartamentos: Apartamentos,

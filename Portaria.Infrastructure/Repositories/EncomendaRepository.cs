@@ -81,4 +81,10 @@ public class EncomendaRepository : IEncomendaRepository
         _context.Encomendas.Update(encomenda);
         await _context.SaveChangesAsync();
     }
+
+    public async Task AdicionarNotificacaoAsync(Notificacao notificacao)
+    {
+        await _context.Notificacoes.AddAsync(notificacao);
+        await _context.SaveChangesAsync();
+    }
 }

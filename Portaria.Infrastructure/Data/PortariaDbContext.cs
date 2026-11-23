@@ -21,6 +21,8 @@ public class PortariaDbContext : DbContext
 
     public DbSet<Notificacao> Notificacoes => Set<Notificacao>();
 
+    public DbSet<AvisoMorador> AvisosMoradores => Set<AvisoMorador>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

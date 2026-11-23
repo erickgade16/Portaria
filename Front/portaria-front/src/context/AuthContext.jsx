@@ -84,7 +84,6 @@ export function AuthProvider({ children }) {
         isSuperAdmin: perfil === PERFIL_TEXTO.SUPER_ADMIN,
         isAdministrador: perfil === PERFIL_TEXTO.ADMINISTRADOR,
         isPorteiro: perfil === PERFIL_TEXTO.PORTEIRO,
-        isMorador: perfil === PERFIL_TEXTO.MORADOR,
         login,
         logout,
       }}

@@ -4,6 +4,8 @@ import HomeWorkRoundedIcon from "@mui/icons-material/HomeWorkRounded";
 import ApartmentRoundedIcon from "@mui/icons-material/ApartmentRounded";
 import DashboardRoundedIcon from "@mui/icons-material/DashboardRounded";
 import Inventory2RoundedIcon from "@mui/icons-material/Inventory2Rounded";
+import ScheduleRoundedIcon from "@mui/icons-material/ScheduleRounded";
+import NotificationsActiveRoundedIcon from "@mui/icons-material/NotificationsActiveRounded";
 
 import { PERFIL_TEXTO } from "../utils/perfis";
 
@@ -25,6 +27,18 @@ export const PAGINAS = [
     chave: "encomendas",
     nome: "Encomendas",
     icone: <Inventory2RoundedIcon />,
+    perfis: [ADMINISTRADOR, PORTEIRO, SUPER_ADMIN],
+  },
+  {
+    chave: "paradas",
+    nome: "Paradas",
+    icone: <ScheduleRoundedIcon />,
+    perfis: [ADMINISTRADOR, PORTEIRO, SUPER_ADMIN],
+  },
+  {
+    chave: "avisos",
+    nome: "Avisar morador",
+    icone: <NotificationsActiveRoundedIcon />,
     perfis: [ADMINISTRADOR, PORTEIRO, SUPER_ADMIN],
   },
   {

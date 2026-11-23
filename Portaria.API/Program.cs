@@ -73,6 +73,8 @@ builder.Services.AddScoped<IEncomendaRepository,EncomendaRepository>();
 builder.Services.AddScoped<EncomendaService>();
 builder.Services.AddScoped<IUsuarioRepository,UsuarioRepository>();
 builder.Services.AddScoped<UsuarioService>();
+builder.Services.AddScoped<IAvisoRepository, AvisoRepository>();
+builder.Services.AddScoped<AvisoService>();
 
 var app = builder.Build();
 

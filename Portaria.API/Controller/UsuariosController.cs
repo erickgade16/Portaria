@@ -23,12 +23,14 @@ public class UsuariosController : ControllerBase
     public async Task<IActionResult> Listar(
         [FromQuery] int? condominioId,
         [FromQuery] PerfilUsuario? perfil,
-        [FromQuery] bool? ativo)
+        [FromQuery] bool? ativo,
+        [FromQuery] int? apartamentoId)
     {
         var usuarios = await _service.ListarAsync(
             condominioId,
             perfil,
-            ativo);
+            ativo,
+            apartamentoId);
 
         return Ok(usuarios);
     }

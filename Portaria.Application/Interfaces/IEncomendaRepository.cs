@@ -15,4 +15,6 @@ public interface IEncomendaRepository
     Task AdicionarAsync(Encomenda encomenda);
 
     Task AtualizarAsync(Encomenda encomenda);
+
+    Task AdicionarNotificacaoAsync(Notificacao notificacao);
 }

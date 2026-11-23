@@ -373,6 +373,32 @@ export async function editarEncomenda(id, encomenda) {
   return true;
 }
 
+export async function buscarAvisos() {
+  return requisicao("/Avisos", {
+    mensagemErro: "Não foi possível buscar os avisos.",
+  });
+}
+
+export async function criarAviso(aviso) {
+  return requisicao("/Avisos", {
+    method: "POST",
+    body: {
+      apartamentoId: Number(aviso.apartamentoId),
+      moradorId: Number(aviso.moradorId),
+      tipo: Number(aviso.tipo),
+      descricao: textoOuNull(aviso.descricao),
+    },
+    mensagemErro: "Não foi possível registrar o aviso.",
+  });
+}
+
+export async function registrarAvisoEncomenda(id) {
+  return requisicao(`/Encomendas/${id}/avisos`, {
+    method: "POST",
+    mensagemErro: "Não foi possível registrar o aviso.",
+  });
+}
+
 export async function registrarRetiradaEncomenda(id) {
   return requisicao(`/Encomendas/${id}/retirada`, {
     method: "PATCH",

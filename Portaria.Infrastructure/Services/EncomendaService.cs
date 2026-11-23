@@ -228,6 +228,34 @@ public class EncomendaService
         await _repository.AtualizarAsync(encomenda);
     }
 
+    // Registra que o porteiro avisou de novo o morador (lembrete).
+    public async Task RegistrarAvisoAsync(int id)
+    {
+        var encomenda = await _repository.ObterPorIdAsync(id);
+
+        if (encomenda == null ||
+            !TemAcesso(encomenda.CondominioId))
+        {
+            throw new KeyNotFoundException(
+                "Encomenda não encontrada.");
+        }
+
+        if (encomenda.Status != StatusEncomenda.AguardandoRetirada)
+        {
+            throw new InvalidOperationException(
+                "Só é possível avisar encomendas aguardando retirada.");
+        }
+
+        await _repository.AdicionarNotificacaoAsync(new Notificacao
+        {
+            EncomendaId = encomenda.Id,
+            MoradorId = encomenda.MoradorId,
+            Tipo = TipoNotificacao.Lembrete,
+            Status = StatusNotificacao.Enviada,
+            DataEnvio = DateTime.UtcNow
+        });
+    }
+
     private static EncomendaResponse Mapear(
         Encomenda encomenda)
     {
@@ -254,6 +282,8 @@ public class EncomendaService
             Transportadora = encomenda.Transportadora,
             CodigoRastreio = encomenda.CodigoRastreio,
             Observacao = encomenda.Observacao,
+
+            WhatsAppMorador = encomenda.Morador.WhatsApp,
 
             Status = encomenda.Status,
 

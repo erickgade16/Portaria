@@ -34,6 +34,8 @@ public class EncomendaResponse
 
     public string? Observacao { get; set; }
 
+    public string? WhatsAppMorador { get; set; }
+
     public StatusEncomenda Status { get; set; }
 
     public DateTime DataRecebimento { get; set; }

@@ -145,4 +145,32 @@ public class EncomendasController : ControllerBase
             });
         }
     }
+
+    [HttpPost("{id:int}/avisos")]
+    public async Task<IActionResult> RegistrarAviso(int id)
+    {
+        try
+        {
+            await _service.RegistrarAvisoAsync(id);
+
+            return Ok(new
+            {
+                message = "Aviso registrado com sucesso."
+            });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new
+            {
+                message = ex.Message
+            });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new
+            {
+                message = ex.Message
+            });
+        }
+    }
 }

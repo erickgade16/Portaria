@@ -55,7 +55,8 @@ public class UsuarioService
     public async Task<List<UsuarioResponse>> ListarAsync(
         int? condominioId,
         PerfilUsuario? perfil,
-        bool? ativo)
+        bool? ativo,
+        int? apartamentoId = null)
     {
         if (!EhSuperAdmin)
         {
@@ -66,6 +67,13 @@ public class UsuarioService
             condominioId,
             perfil,
             ativo);
+
+        if (apartamentoId.HasValue)
+        {
+            usuarios = usuarios
+                .Where(x => x.ApartamentoId == apartamentoId.Value)
+                .ToList();
+        }
 
         return usuarios
             .Where(PodeVer)
