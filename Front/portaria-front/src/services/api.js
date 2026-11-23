@@ -288,6 +288,40 @@ export async function alterarStatusCondominio(id) {
   return true;
 }
 
+// Configuração do condomínio de quem está logado (qualquer perfil da portaria).
+export async function buscarConfiguracao() {
+  return requisicao("/Configuracao", {
+    mensagemErro: "Não foi possível buscar as configurações.",
+  });
+}
+
+export async function buscarConfiguracaoCondominio(id) {
+  return requisicao(`/Condominios/${id}/configuracao`, {
+    mensagemErro: "Não foi possível buscar as configurações do condomínio.",
+  });
+}
+
+export async function salvarConfiguracaoCondominio(id, configuracao) {
+  return requisicao(`/Condominios/${id}/configuracao`, {
+    method: "PUT",
+    body: {
+      diasParada: Number(configuracao.diasParada),
+      diasCritica: Number(configuracao.diasCritica),
+      horarioAbertura: configuracao.horarioAbertura,
+      horarioFechamento: configuracao.horarioFechamento,
+      mensagemLembrete: textoOuNull(configuracao.mensagemLembrete),
+      mensagemRodape: textoOuNull(configuracao.mensagemRodape),
+    },
+    mensagemErro: "Não foi possível salvar as configurações.",
+  });
+}
+
+export async function buscarResumoCondominio(id) {
+  return requisicao(`/Condominios/${id}/resumo`, {
+    mensagemErro: "Não foi possível buscar o resumo do condomínio.",
+  });
+}
+
 // ---------------------------------------------------------------
 // Apartamentos
 // ---------------------------------------------------------------

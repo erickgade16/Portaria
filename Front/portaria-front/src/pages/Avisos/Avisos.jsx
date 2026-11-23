@@ -33,6 +33,7 @@ import {
   somenteDigitos,
 } from "../../utils/perfis";
 import { montarLinkWhatsApp } from "../../utils/whatsapp";
+import { adicionarRodape, useConfiguracao } from "../../utils/configuracao";
 
 // Mesmos valores do enum TipoAviso da API.
 const TIPOS = [
@@ -77,6 +78,7 @@ const formularioInicial = {
 
 export default function Avisos() {
   const { isSuperAdmin } = useAuth();
+  const config = useConfiguracao();
 
   const [apartamentos, setApartamentos] = useState([]);
   const [moradores, setMoradores] = useState([]);
@@ -201,11 +203,14 @@ export default function Avisos() {
     window.open(
       montarLinkWhatsApp(
         telefone,
-        montarMensagem({
-          tipo: form.tipo,
-          nomeMorador: morador.nome,
-          descricao,
-        })
+        adicionarRodape(
+          montarMensagem({
+            tipo: form.tipo,
+            nomeMorador: morador.nome,
+            descricao,
+          }),
+          config.mensagemRodape
+        )
       ),
       "_blank",
       "noopener,noreferrer"

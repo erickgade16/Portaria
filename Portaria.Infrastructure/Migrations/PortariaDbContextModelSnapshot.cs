@@ -141,6 +141,53 @@ namespace Portaria.Infrastructure.Migrations
                     b.ToTable("Condominios", (string)null);
                 });
 
+            modelBuilder.Entity("Portaria.Domain.Entities.ConfiguracaoCondominio", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AtualizadoEm")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CondominioId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DiasCritica")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DiasParada")
+                        .HasColumnType("int");
+
+                    b.Property<string>("HorarioAbertura")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<string>("HorarioFechamento")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<string>("MensagemLembrete")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("MensagemRodape")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CondominioId")
+                        .IsUnique();
+
+                    b.ToTable("ConfiguracoesCondominio", (string)null);
+                });
+
             modelBuilder.Entity("Portaria.Domain.Entities.Encomenda", b =>
                 {
                     b.Property<int>("Id")
@@ -336,6 +383,17 @@ namespace Portaria.Infrastructure.Migrations
                     b.Navigation("EnviadoPor");
 
                     b.Navigation("Morador");
+                });
+
+            modelBuilder.Entity("Portaria.Domain.Entities.ConfiguracaoCondominio", b =>
+                {
+                    b.HasOne("Portaria.Domain.Entities.Condominio", "Condominio")
+                        .WithMany()
+                        .HasForeignKey("CondominioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Condominio");
                 });
 
             modelBuilder.Entity("Portaria.Domain.Entities.Encomenda", b =>

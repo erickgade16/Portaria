@@ -19,9 +19,13 @@ import {
   somenteDigitos,
 } from "../../utils/perfis";
 import { montarLinkWhatsApp } from "../../utils/whatsapp";
+import {
+  adicionarRodape,
+  preencherMensagem,
+  textoHorario,
+  useConfiguracao,
+} from "../../utils/configuracao";
 
-const DIAS_ALERTA = 3;
-const DIAS_CRITICO = 7;
 const MS_DIA = 24 * 60 * 60 * 1000;
 
 // A API devolve datas em UTC sem o "Z" no final.
@@ -48,9 +52,9 @@ function textoEspera(dias) {
   return `há ${dias} dias`;
 }
 
-function obterFaixa(dias) {
-  if (dias >= DIAS_CRITICO) return "criticas";
-  if (dias >= DIAS_ALERTA) return "atrasadas";
+function obterFaixa(dias, diasAlerta, diasCritico) {
+  if (dias >= diasCritico) return "criticas";
+  if (dias >= diasAlerta) return "atrasadas";
 
   return "recentes";
 }
@@ -61,18 +65,20 @@ const CORES_FAIXA = {
   recentes: { fundo: "#FEF3C7", texto: "#92400E" },
 };
 
-function montarMensagem(encomenda) {
+// O texto vem das configurações do condomínio.
+function montarMensagem(encomenda, config) {
   const nome = (encomenda.nomeMorador ?? "").split(" ")[0];
-  const origem = encomenda.transportadora
-    ? ` (${encomenda.transportadora})`
-    : "";
 
-  return (
-    `Olá${nome ? `, ${nome}` : ""}! ` +
-    `Sua encomenda${origem} chegou ${textoEspera(encomenda.dias)} ` +
-    "e ainda está aguardando retirada na portaria. " +
-    "Por favor, passe para buscar assim que puder."
-  );
+  const texto = preencherMensagem(config.mensagemLembrete, {
+    nome: nome || "morador",
+    origem: encomenda.transportadora ? ` (${encomenda.transportadora})` : "",
+    tempo: textoEspera(encomenda.dias),
+    condominio:
+      encomenda.nomeCondominio || config.nomeCondominio || "condomínio",
+    horario: textoHorario(config),
+  });
+
+  return adicionarRodape(texto, config.mensagemRodape);
 }
 
 function Indicador({ titulo, valor, cor, detalhe }) {
@@ -106,6 +112,10 @@ function Indicador({ titulo, valor, cor, detalhe }) {
 
 export default function Paradas() {
   const { isSuperAdmin } = useAuth();
+  const config = useConfiguracao();
+
+  const DIAS_ALERTA = config.diasParada;
+  const DIAS_CRITICO = config.diasCritica;
 
   const [encomendas, setEncomendas] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -156,12 +166,12 @@ export default function Paradas() {
           return {
             ...e,
             dias,
-            faixa: obterFaixa(dias),
+            faixa: obterFaixa(dias, DIAS_ALERTA, DIAS_CRITICO),
             apartamento: formatarApartamento(e.bloco, e.numeroApartamento),
           };
         })
         .sort((a, b) => b.dias - a.dias),
-    [encomendas]
+    [encomendas, DIAS_ALERTA, DIAS_CRITICO]
   );
 
   const paradas = rows.filter((e) => e.dias >= DIAS_ALERTA).length;
@@ -174,7 +184,7 @@ export default function Paradas() {
 
     // Abre o WhatsApp com a mensagem pronta; o porteiro só envia.
     window.open(
-      montarLinkWhatsApp(telefone, montarMensagem(encomenda)),
+      montarLinkWhatsApp(telefone, montarMensagem(encomenda, config)),
       "_blank",
       "noopener,noreferrer"
     );

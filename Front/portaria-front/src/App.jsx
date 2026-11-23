@@ -12,6 +12,7 @@ import Encomendas from "./pages/Encomendas/Encomendas";
 import Inicio from "./pages/Inicio/Inicio";
 import Paradas from "./pages/Paradas/Paradas";
 import Avisos from "./pages/Avisos/Avisos";
+import Configuracoes from "./pages/Configuracoes/Configuracoes";
 import Perfil from "./pages/Perfil/Perfil";
 
 import { useAuth } from "./context/AuthContext";
@@ -23,6 +24,7 @@ const COMPONENTES = {
   paradas: Paradas,
   avisos: Avisos,
   condominios: Condominios,
+  configuracoes: Configuracoes,
   moradores: Moradores,
   apartamentos: Apartamentos,
   usuarios: Usuarios,

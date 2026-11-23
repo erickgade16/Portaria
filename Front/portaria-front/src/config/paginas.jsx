@@ -6,6 +6,7 @@ import DashboardRoundedIcon from "@mui/icons-material/DashboardRounded";
 import Inventory2RoundedIcon from "@mui/icons-material/Inventory2Rounded";
 import ScheduleRoundedIcon from "@mui/icons-material/ScheduleRounded";
 import NotificationsActiveRoundedIcon from "@mui/icons-material/NotificationsActiveRounded";
+import SettingsRoundedIcon from "@mui/icons-material/SettingsRounded";
 
 import { PERFIL_TEXTO } from "../utils/perfis";
 
@@ -45,6 +46,12 @@ export const PAGINAS = [
     chave: "condominios",
     nome: "Condomínios",
     icone: <BusinessRoundedIcon />,
+    perfis: [SUPER_ADMIN],
+  },
+  {
+    chave: "configuracoes",
+    nome: "Configurações",
+    icone: <SettingsRoundedIcon />,
     perfis: [SUPER_ADMIN],
   },
   {
