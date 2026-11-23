@@ -464,6 +464,98 @@ export async function buscarAvisos() {
 }
 
 // Envia o comunicado pelo WhatsApp (pelo backend) para vários moradores.
+// ---------------------------------------------------------------
+// Autorização de entrada
+// ---------------------------------------------------------------
+
+export async function buscarAutorizacoes() {
+  return requisicao("/Autorizacoes", {
+    mensagemErro: "Não foi possível buscar as autorizações.",
+  });
+}
+
+export async function criarAutorizacao(dados) {
+  return requisicao("/Autorizacoes", {
+    method: "POST",
+    body: {
+      moradorId: Number(dados.moradorId),
+      nomeVisitante: String(dados.nomeVisitante ?? "").trim(),
+      documento: textoOuNull(dados.documento),
+      tipo: Number(dados.tipo),
+      validaDe: textoOuNull(dados.validaDe),
+      validaAte: textoOuNull(dados.validaAte),
+      observacao: textoOuNull(dados.observacao),
+    },
+    mensagemErro: "Não foi possível registrar a autorização.",
+  });
+}
+
+export async function registrarEntradaAutorizacao(id) {
+  return requisicao(`/Autorizacoes/${id}/entrada`, {
+    method: "POST",
+    mensagemErro: "Não foi possível registrar a entrada.",
+  });
+}
+
+export async function cancelarAutorizacao(id) {
+  return requisicao(`/Autorizacoes/${id}/cancelar`, {
+    method: "POST",
+    mensagemErro: "Não foi possível cancelar a autorização.",
+  });
+}
+
+// ---------------------------------------------------------------
+// Planos e cobrança (somente SuperAdmin)
+// ---------------------------------------------------------------
+
+export async function buscarAssinaturas() {
+  return requisicao("/Assinaturas", {
+    mensagemErro: "Não foi possível buscar os planos.",
+  });
+}
+
+export async function salvarAssinatura(condominioId, dados) {
+  return requisicao(`/Assinaturas/${condominioId}`, {
+    method: "PUT",
+    body: {
+      plano: String(dados.plano ?? "").trim(),
+      valorMensal: Number(dados.valorMensal),
+      diaVencimento: Number(dados.diaVencimento),
+      dataInicio: textoOuNull(dados.dataInicio),
+      suspensa: Boolean(dados.suspensa),
+      observacao: textoOuNull(dados.observacao),
+    },
+    mensagemErro: "Não foi possível salvar o plano.",
+  });
+}
+
+export async function buscarPagamentosAssinatura(condominioId) {
+  return requisicao(`/Assinaturas/${condominioId}/pagamentos`, {
+    mensagemErro: "Não foi possível buscar os pagamentos.",
+  });
+}
+
+export async function registrarPagamentoAssinatura(condominioId, dados) {
+  return requisicao(`/Assinaturas/${condominioId}/pagamentos`, {
+    method: "POST",
+    body: {
+      competencia: dados.competencia,
+      valor: numeroOuNull(dados.valor),
+      dataPagamento: textoOuNull(dados.dataPagamento),
+      forma: textoOuNull(dados.forma),
+      observacao: textoOuNull(dados.observacao),
+    },
+    mensagemErro: "Não foi possível registrar o pagamento.",
+  });
+}
+
+export async function excluirPagamentoAssinatura(pagamentoId) {
+  return requisicao(`/Assinaturas/pagamentos/${pagamentoId}`, {
+    method: "DELETE",
+    mensagemErro: "Não foi possível excluir o pagamento.",
+  });
+}
+
 export async function enviarComunicado({ moradorIds, mensagem }) {
   return requisicao("/Comunicados", {
     method: "POST",

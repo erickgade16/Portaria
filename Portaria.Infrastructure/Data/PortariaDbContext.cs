@@ -26,6 +26,15 @@ public class PortariaDbContext : DbContext
     public DbSet<ConfiguracaoCondominio> ConfiguracoesCondominio =>
         Set<ConfiguracaoCondominio>();
 
+    public DbSet<AutorizacaoEntrada> AutorizacoesEntrada =>
+        Set<AutorizacaoEntrada>();
+
+    public DbSet<AssinaturaCondominio> AssinaturasCondominio =>
+        Set<AssinaturaCondominio>();
+
+    public DbSet<PagamentoAssinatura> PagamentosAssinatura =>
+        Set<PagamentoAssinatura>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

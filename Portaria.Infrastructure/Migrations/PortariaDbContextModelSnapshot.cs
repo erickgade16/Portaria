@@ -54,6 +54,114 @@ namespace Portaria.Infrastructure.Migrations
                     b.ToTable("Apartamentos", (string)null);
                 });
 
+            modelBuilder.Entity("Portaria.Domain.Entities.AssinaturaCondominio", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AtualizadoEm")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CondominioId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DataInicio")
+                        .HasColumnType("date");
+
+                    b.Property<int>("DiaVencimento")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Observacao")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("Plano")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<bool>("Suspensa")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("ValorMensal")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CondominioId")
+                        .IsUnique();
+
+                    b.ToTable("AssinaturasCondominio", (string)null);
+                });
+
+            modelBuilder.Entity("Portaria.Domain.Entities.AutorizacaoEntrada", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ApartamentoId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CondominioId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("DataEntrada")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DataRegistro")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Documento")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("MoradorId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("NomeVisitante")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Observacao")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("RegistradaPorId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("ValidaAte")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("ValidaDe")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApartamentoId");
+
+                    b.HasIndex("MoradorId");
+
+                    b.HasIndex("RegistradaPorId");
+
+                    b.HasIndex("CondominioId", "ValidaDe");
+
+                    b.ToTable("AutorizacoesEntrada", (string)null);
+                });
+
             modelBuilder.Entity("Portaria.Domain.Entities.AvisoMorador", b =>
                 {
                     b.Property<int>("Id")
@@ -285,6 +393,46 @@ namespace Portaria.Infrastructure.Migrations
                     b.ToTable("Notificacoes", (string)null);
                 });
 
+            modelBuilder.Entity("Portaria.Domain.Entities.PagamentoAssinatura", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Competencia")
+                        .HasColumnType("date");
+
+                    b.Property<int>("CondominioId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DataPagamento")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Forma")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Observacao")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<decimal>("Valor")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CondominioId", "Competencia")
+                        .IsUnique();
+
+                    b.ToTable("PagamentosAssinatura", (string)null);
+                });
+
             modelBuilder.Entity("Usuario", b =>
                 {
                     b.Property<int>("Id")
@@ -346,6 +494,52 @@ namespace Portaria.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Condominio");
+                });
+
+            modelBuilder.Entity("Portaria.Domain.Entities.AssinaturaCondominio", b =>
+                {
+                    b.HasOne("Portaria.Domain.Entities.Condominio", "Condominio")
+                        .WithMany()
+                        .HasForeignKey("CondominioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Condominio");
+                });
+
+            modelBuilder.Entity("Portaria.Domain.Entities.AutorizacaoEntrada", b =>
+                {
+                    b.HasOne("Portaria.Domain.Entities.Apartamento", "Apartamento")
+                        .WithMany()
+                        .HasForeignKey("ApartamentoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Portaria.Domain.Entities.Condominio", "Condominio")
+                        .WithMany()
+                        .HasForeignKey("CondominioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Usuario", "Morador")
+                        .WithMany()
+                        .HasForeignKey("MoradorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Usuario", "RegistradaPor")
+                        .WithMany()
+                        .HasForeignKey("RegistradaPorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Apartamento");
+
+                    b.Navigation("Condominio");
+
+                    b.Navigation("Morador");
+
+                    b.Navigation("RegistradaPor");
                 });
 
             modelBuilder.Entity("Portaria.Domain.Entities.AvisoMorador", b =>
@@ -453,6 +647,17 @@ namespace Portaria.Infrastructure.Migrations
                     b.Navigation("Encomenda");
 
                     b.Navigation("Morador");
+                });
+
+            modelBuilder.Entity("Portaria.Domain.Entities.PagamentoAssinatura", b =>
+                {
+                    b.HasOne("Portaria.Domain.Entities.Condominio", "Condominio")
+                        .WithMany()
+                        .HasForeignKey("CondominioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Condominio");
                 });
 
             modelBuilder.Entity("Usuario", b =>

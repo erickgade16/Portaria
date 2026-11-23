@@ -16,6 +16,8 @@ import Paradas from "./pages/Paradas/Paradas";
 import Avisos from "./pages/Avisos/Avisos";
 import HistoricoAvisos from "./pages/HistoricoAvisos/HistoricoAvisos";
 import Comunicados from "./pages/Comunicados/Comunicados";
+import Planos from "./pages/Planos/Planos";
+import Autorizacoes from "./pages/Autorizacoes/Autorizacoes";
 import Configuracoes from "./pages/Configuracoes/Configuracoes";
 import Relatorios from "./pages/Relatorios/Relatorios";
 import Perfil from "./pages/Perfil/Perfil";
@@ -31,6 +33,8 @@ const COMPONENTES = {
   comunicados: Comunicados,
   historico: HistoricoAvisos,
   condominios: Condominios,
+  planos: Planos,
+  autorizacoes: Autorizacoes,
   configuracoes: Configuracoes,
   relatorios: Relatorios,
   moradores: Moradores,

@@ -10,6 +10,8 @@ import SettingsRoundedIcon from "@mui/icons-material/SettingsRounded";
 import AssessmentRoundedIcon from "@mui/icons-material/AssessmentRounded";
 import HistoryRoundedIcon from "@mui/icons-material/HistoryRounded";
 import CampaignRoundedIcon from "@mui/icons-material/CampaignRounded";
+import PaymentsRoundedIcon from "@mui/icons-material/PaymentsRounded";
+import HowToRegRoundedIcon from "@mui/icons-material/HowToRegRounded";
 
 import { PERFIL_TEXTO } from "../utils/perfis";
 
@@ -40,6 +42,13 @@ export const PAGINAS = [
     nome: "Paradas",
     grupo: "Operação",
     icone: <ScheduleRoundedIcon />,
+    perfis: [ADMINISTRADOR, PORTEIRO, SUPER_ADMIN],
+  },
+  {
+    chave: "autorizacoes",
+    nome: "Autorização de entrada",
+    grupo: "Operação",
+    icone: <HowToRegRoundedIcon />,
     perfis: [ADMINISTRADOR, PORTEIRO, SUPER_ADMIN],
   },
   {
@@ -96,6 +105,13 @@ export const PAGINAS = [
     nome: "Condomínios",
     grupo: "Administração",
     icone: <BusinessRoundedIcon />,
+    perfis: [SUPER_ADMIN],
+  },
+  {
+    chave: "planos",
+    nome: "Planos e cobrança",
+    grupo: "Administração",
+    icone: <PaymentsRoundedIcon />,
     perfis: [SUPER_ADMIN],
   },
   {

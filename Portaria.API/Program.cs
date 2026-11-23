@@ -84,6 +84,12 @@ builder.Services.AddScoped<HistoricoAvisosService>();
 builder.Services.AddScoped<IWhatsAppSender, WhatsAppSenderSimulado>();
 builder.Services.AddScoped<ComunicadoService>();
 
+builder.Services.AddScoped<IAssinaturaRepository, AssinaturaRepository>();
+builder.Services.AddScoped<AssinaturaService>();
+
+builder.Services.AddScoped<IAutorizacaoEntradaRepository, AutorizacaoEntradaRepository>();
+builder.Services.AddScoped<AutorizacaoEntradaService>();
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
