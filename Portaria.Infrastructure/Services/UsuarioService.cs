@@ -143,7 +143,7 @@ public class UsuarioService
             ValidarWhatsAppMorador(whatsApp);
         }
 
-        await ValidarWhatsAppUnicoAsync(whatsApp, null);
+        await ValidarWhatsAppUnicoAsync(whatsApp, null, apartamentoId);
 
         var usuario = new Usuario
         {
@@ -239,7 +239,7 @@ public class UsuarioService
             ValidarWhatsAppMorador(whatsApp);
         }
 
-        await ValidarWhatsAppUnicoAsync(whatsApp, id);
+        await ValidarWhatsAppUnicoAsync(whatsApp, id, apartamentoId);
 
         usuario.Nome = request.Nome.Trim();
         usuario.Email = request.Email?.Trim();
@@ -326,22 +326,32 @@ public class UsuarioService
         return apartamento.Id;
     }
 
+    // O mesmo número pode ser de várias pessoas do MESMO apartamento
+    // (família que divide o celular). Em apartamentos diferentes, ou
+    // para quem não mora em apartamento (equipe), continua único.
     private async Task ValidarWhatsAppUnicoAsync(
         string? whatsApp,
-        int? idAtual)
+        int? idAtual,
+        int? apartamentoId)
     {
         if (whatsApp == null)
         {
             return;
         }
 
-        var existente =
-            await _repository.ObterPorWhatsAppAsync(whatsApp);
+        var mesmoNumero =
+            await _repository.ListarPorWhatsAppAsync(whatsApp);
 
-        if (existente != null && existente.Id != idAtual)
+        var conflito = mesmoNumero.Any(x =>
+            x.Id != idAtual &&
+            (apartamentoId == null ||
+             x.ApartamentoId != apartamentoId));
+
+        if (conflito)
         {
             throw new InvalidOperationException(
-                "Já existe um usuário cadastrado com este WhatsApp.");
+                "Este WhatsApp já pertence a um usuário de outro " +
+                "apartamento ou da equipe.");
         }
     }
 

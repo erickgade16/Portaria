@@ -211,13 +211,17 @@ public class AuthController : ControllerBase
             });
         }
 
+        // Mesmo número só é aceito dentro do mesmo apartamento.
         if (digitos.Length != 0 &&
             await _context.Usuarios.AnyAsync(x =>
-                x.Id != usuario.Id && x.WhatsApp == digitos))
+                x.Id != usuario.Id &&
+                x.WhatsApp == digitos &&
+                (usuario.ApartamentoId == null ||
+                 x.ApartamentoId != usuario.ApartamentoId)))
         {
             return Conflict(new
             {
-                message = "Já existe um usuário com este WhatsApp."
+                message = "Este WhatsApp já pertence a outro usuário."
             });
         }
 

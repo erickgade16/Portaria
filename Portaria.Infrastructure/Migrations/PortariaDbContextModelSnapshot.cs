@@ -332,9 +332,7 @@ namespace Portaria.Infrastructure.Migrations
 
                     b.HasIndex("CondominioId");
 
-                    b.HasIndex("WhatsApp")
-                        .IsUnique()
-                        .HasFilter("[WhatsApp] IS NOT NULL");
+                    b.HasIndex("WhatsApp");
 
                     b.ToTable("Usuarios", (string)null);
                 });

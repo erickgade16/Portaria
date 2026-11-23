@@ -47,7 +47,8 @@ public class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
             .HasForeignKey(x => x.ApartamentoId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasIndex(x => x.WhatsApp)
-            .IsUnique();
+        // Não é único no banco: a regra (mesmo número só dentro do mesmo
+        // apartamento) fica no UsuarioService.
+        builder.HasIndex(x => x.WhatsApp);
     }
 }

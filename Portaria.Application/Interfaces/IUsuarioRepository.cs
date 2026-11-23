@@ -13,7 +13,7 @@ public interface IUsuarioRepository
 
     Task<Usuario?> ObterPorEmailAsync(string email);
 
-    Task<Usuario?> ObterPorWhatsAppAsync(string whatsApp);
+    Task<List<Usuario>> ListarPorWhatsAppAsync(string whatsApp);
 
     Task AdicionarAsync(Usuario usuario);
 
