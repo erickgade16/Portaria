@@ -124,20 +124,6 @@ export default function Menu({
           pt: 3,
         }}
       >
-        <Typography
-          sx={{
-            px: 1.5,
-            mb: 1,
-            fontSize: 11,
-            fontWeight: 600,
-            color: "#64748B",
-            textTransform: "uppercase",
-            letterSpacing: 1,
-          }}
-        >
-          Menu
-        </Typography>
-
         <List sx={{ p: 0 }}>
           {paginas.map((opcao) => {
             const selecionado =
