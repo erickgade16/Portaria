@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -105,6 +106,15 @@ public class AuthController : ControllerBase
             });
         }
 
+        var condominio = usuario.Condominio;
+
+        var configuracao = usuario.CondominioId is null
+            ? null
+            : await _context.ConfiguracoesCondominio
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x =>
+                    x.CondominioId == usuario.CondominioId);
+
         return Ok(new
         {
             id = usuario.Id,
@@ -112,8 +122,169 @@ public class AuthController : ControllerBase
             email = usuario.Email,
             whatsApp = usuario.WhatsApp,
             perfil = usuario.Perfil.ToString(),
+            ativo = usuario.Ativo,
+            dataCadastro = usuario.DataCadastro,
             condominioId = usuario.CondominioId,
-            nomeCondominio = usuario.Condominio?.Nome
+            nomeCondominio = condominio?.Nome,
+            condominio = condominio is null
+                ? null
+                : new
+                {
+                    id = condominio.Id,
+                    nome = condominio.Nome,
+                    cnpj = condominio.Cnpj,
+                    endereco = condominio.Endereco,
+                    numero = condominio.Numero,
+                    cidade = condominio.Cidade,
+                    estado = condominio.Estado,
+                    ativo = condominio.Ativo,
+                    horarioAbertura = configuracao?.HorarioAbertura
+                        ?? ConfiguracaoCondominio.HorarioAberturaPadrao,
+                    horarioFechamento = configuracao?.HorarioFechamento
+                        ?? ConfiguracaoCondominio.HorarioFechamentoPadrao
+                }
+        });
+    }
+
+    // Edita só os dados pessoais de quem está logado. Perfil e condomínio
+    // não mudam por aqui.
+    [HttpPut("me")]
+    [Authorize]
+    public async Task<IActionResult> AtualizarMeuPerfil(
+        [FromBody] AtualizarPerfilRequest request)
+    {
+        var nome = request.Nome?.Trim();
+        var email = request.Email?.Trim();
+
+        if (string.IsNullOrWhiteSpace(nome))
+        {
+            return BadRequest(new { message = "O nome é obrigatório." });
+        }
+
+        if (nome.Length > 150)
+        {
+            return BadRequest(new
+            {
+                message = "O nome aceita no máximo 150 caracteres."
+            });
+        }
+
+        if (string.IsNullOrWhiteSpace(email) ||
+            email.Length > 150 ||
+            !Regex.IsMatch(email, @"^[^\s@]+@[^\s@]+\.[^\s@]+$"))
+        {
+            return BadRequest(new
+            {
+                message = "Informe um e-mail válido."
+            });
+        }
+
+        var digitos = Regex.Replace(request.WhatsApp ?? "", @"\D", "");
+
+        if (digitos.Length is 12 or 13 && digitos.StartsWith("55"))
+        {
+            digitos = digitos[2..];
+        }
+
+        if (digitos.Length != 0 && digitos.Length is not (10 or 11))
+        {
+            return BadRequest(new
+            {
+                message = "WhatsApp inválido. Use DDD + número."
+            });
+        }
+
+        var usuario = await _context.Usuarios
+            .FirstOrDefaultAsync(x => x.Id == _usuarioLogado.UsuarioId);
+
+        if (usuario is null)
+        {
+            return NotFound(new { message = "Usuário não encontrado." });
+        }
+
+        if (await _context.Usuarios.AnyAsync(x =>
+                x.Id != usuario.Id && x.Email == email))
+        {
+            return Conflict(new
+            {
+                message = "Já existe um usuário com este e-mail."
+            });
+        }
+
+        if (digitos.Length != 0 &&
+            await _context.Usuarios.AnyAsync(x =>
+                x.Id != usuario.Id && x.WhatsApp == digitos))
+        {
+            return Conflict(new
+            {
+                message = "Já existe um usuário com este WhatsApp."
+            });
+        }
+
+        usuario.Nome = nome;
+        usuario.Email = email;
+        usuario.WhatsApp = digitos.Length == 0 ? null : digitos;
+
+        await _context.SaveChangesAsync();
+
+        return Ok(new
+        {
+            nome = usuario.Nome,
+            email = usuario.Email,
+            whatsApp = usuario.WhatsApp
+        });
+    }
+
+    // Quanto a pessoa já trabalhou no sistema.
+    [HttpGet("me/atividade")]
+    [Authorize]
+    public async Task<IActionResult> MinhaAtividade()
+    {
+        var id = _usuarioLogado.UsuarioId;
+        var desde = DateTime.UtcNow.AddDays(-30);
+
+        var registradas = _context.Encomendas
+            .AsNoTracking()
+            .Where(x => x.RecebidaPorId == id);
+
+        var retiradas = _context.Encomendas
+            .AsNoTracking()
+            .Where(x => x.RetiradaPorId == id);
+
+        var avisos = _context.AvisosMoradores
+            .AsNoTracking()
+            .Where(x => x.EnviadoPorId == id);
+
+        var ultimaRegistro = await registradas
+            .OrderByDescending(x => x.DataRecebimento)
+            .Select(x => (DateTime?)x.DataRecebimento)
+            .FirstOrDefaultAsync();
+
+        var ultimaRetirada = await retiradas
+            .OrderByDescending(x => x.DataRetirada)
+            .Select(x => x.DataRetirada)
+            .FirstOrDefaultAsync();
+
+        var ultimoAviso = await avisos
+            .OrderByDescending(x => x.DataEnvio)
+            .Select(x => (DateTime?)x.DataEnvio)
+            .FirstOrDefaultAsync();
+
+        var ultima = new[] { ultimaRegistro, ultimaRetirada, ultimoAviso }
+            .Max();
+
+        return Ok(new
+        {
+            encomendasRegistradas = await registradas.CountAsync(),
+            encomendasRegistradasUltimos30Dias = await registradas
+                .CountAsync(x => x.DataRecebimento >= desde),
+            retiradasRegistradas = await retiradas.CountAsync(),
+            retiradasRegistradasUltimos30Dias = await retiradas
+                .CountAsync(x => x.DataRetirada >= desde),
+            avisosEnviados = await avisos.CountAsync(),
+            avisosEnviadosUltimos30Dias = await avisos
+                .CountAsync(x => x.DataEnvio >= desde),
+            ultimaAtividade = ultima
         });
     }
 

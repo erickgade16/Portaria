@@ -168,6 +168,24 @@ export async function buscarMeuPerfil() {
   });
 }
 
+export async function atualizarMeuPerfil(dados) {
+  return requisicao("/Auth/me", {
+    method: "PUT",
+    body: {
+      nome: dados.nome?.trim(),
+      email: dados.email?.trim(),
+      whatsApp: textoOuNull(dados.whatsApp),
+    },
+    mensagemErro: "Não foi possível salvar seus dados.",
+  });
+}
+
+export async function buscarMinhaAtividade() {
+  return requisicao("/Auth/me/atividade", {
+    mensagemErro: "Não foi possível carregar sua atividade.",
+  });
+}
+
 export async function alterarMinhaSenha(senhaAtual, novaSenha) {
   await requisicao("/Auth/senha", {
     method: "PUT",

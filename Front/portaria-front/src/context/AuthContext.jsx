@@ -64,6 +64,18 @@ export function AuthProvider({ children }) {
     setUsuario(usuarioNormalizado);
   }
 
+  // Atualiza o que o app mostra do usuário (ex.: nome no menu) depois
+  // de ele editar o próprio perfil.
+  function atualizarUsuario(parcial) {
+    setUsuario((atual) => {
+      const novo = { ...atual, ...parcial };
+
+      armazenamento.setItem("usuario", JSON.stringify(novo));
+
+      return novo;
+    });
+  }
+
   function logout() {
     armazenamento.removeItem("token");
     armazenamento.removeItem("usuario");
@@ -85,6 +97,7 @@ export function AuthProvider({ children }) {
         isAdministrador: perfil === PERFIL_TEXTO.ADMINISTRADOR,
         isPorteiro: perfil === PERFIL_TEXTO.PORTEIRO,
         login,
+        atualizarUsuario,
         logout,
       }}
     >
