@@ -389,7 +389,7 @@ export default function Planos() {
 
   return (
     <Box>
-      <Box sx={{ display: "flex", gap: 2, mb: 3, px: 3, pt: 3, flexWrap: "wrap" }}>
+      <Box sx={{ display: "flex", gap: 2, mb: 3, flexWrap: "wrap" }}>
         <Indicador
           titulo="Receita mensal prevista"
           valor={dinheiro(resumo.previsto)}
@@ -409,7 +409,7 @@ export default function Planos() {
       </Box>
 
       {resumo.semPlano > 0 && (
-        <Alert severity="info" sx={{ mx: 3, mb: 2 }}>
+        <Alert severity="info" sx={{ mb: 2 }}>
           {resumo.semPlano} condomínio(s) ainda sem plano definido. Use o lápis
           na linha para definir o plano e o vencimento.
         </Alert>

@@ -8,12 +8,15 @@ public class AssinaturaCondominio
 
     public int CondominioId { get; set; }
 
-    // Nome livre do plano (ex.: Básico, Completo).
-    public string Plano { get; set; } = string.Empty;
+    // Mensal ou anual: não há tipos de plano, só a forma de cobrança.
+    public PeriodicidadePlano Periodicidade { get; set; } =
+        PeriodicidadePlano.Mensal;
 
-    public decimal ValorMensal { get; set; }
+    // Valor de cada cobrança (por mês no plano mensal, por ano no anual).
+    public decimal Valor { get; set; }
 
     // Dia do mês em que vence (1 a 28, para valer em todos os meses).
+    // No plano anual, vale para o mês de renovação.
     public int DiaVencimento { get; set; } = 10;
 
     // Data em que o contrato começou.

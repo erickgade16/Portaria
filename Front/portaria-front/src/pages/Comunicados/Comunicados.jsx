@@ -356,7 +356,7 @@ export default function Comunicados() {
 
   return (
     <Box>
-      <Box sx={{ px: 3, pt: 2.5, pb: 1 }}>
+      <Box sx={{ pb: 2 }}>
         <Typography variant="h4" sx={{ fontWeight: 700, color: "#0F172A" }}>
           Comunicados
         </Typography>
@@ -368,7 +368,7 @@ export default function Comunicados() {
       </Box>
 
       {simulado && (
-        <Alert severity="info" sx={{ mx: 3, mb: 2 }}>
+        <Alert severity="info" sx={{ mb: 2 }}>
           Modo de teste: o envio automático do WhatsApp ainda não está
           conectado. Os envios são simulados e nenhuma mensagem real foi
           enviada, mas o aviso fica registrado no histórico.
@@ -379,7 +379,6 @@ export default function Comunicados() {
         elevation={0}
         sx={{
           p: 3,
-          mx: 3,
           mb: 3,
           border: "1px solid #E2E8F0",
           borderRadius: 3,
@@ -437,7 +436,7 @@ export default function Comunicados() {
         </Box>
       </Paper>
 
-      <Box sx={{ display: "flex", gap: 2, mb: 3, mx: 3, flexWrap: "wrap" }}>
+      <Box sx={{ display: "flex", gap: 2, mb: 3, flexWrap: "wrap" }}>
         <Indicador
           titulo={escolhendo ? "Selecionados" : "Vão receber"}
           valor={idsSelecionados.length}
@@ -460,7 +459,6 @@ export default function Comunicados() {
         elevation={0}
         sx={{
           p: 3,
-          mx: 3,
           mb: 2,
           border: "1px solid #E2E8F0",
           borderRadius: 3,

@@ -342,7 +342,7 @@ export default function Autorizacoes() {
 
   return (
     <Box>
-      <Box sx={{ display: "flex", gap: 2, px: 3, pt: 3, flexWrap: "wrap" }}>
+      <Box sx={{ display: "flex", gap: 2, mb: 3, flexWrap: "wrap" }}>
         <Indicador
           titulo="Esperados hoje"
           valor={resumo.esperadosHoje}

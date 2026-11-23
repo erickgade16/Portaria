@@ -78,15 +78,13 @@ namespace Portaria.Infrastructure.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 
-                    b.Property<string>("Plano")
-                        .IsRequired()
-                        .HasMaxLength(60)
-                        .HasColumnType("nvarchar(60)");
+                    b.Property<int>("Periodicidade")
+                        .HasColumnType("int");
 
                     b.Property<bool>("Suspensa")
                         .HasColumnType("bit");
 
-                    b.Property<decimal>("ValorMensal")
+                    b.Property<decimal>("Valor")
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
 

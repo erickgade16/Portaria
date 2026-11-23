@@ -68,18 +68,15 @@ public class AssinaturaService
             return null;
         }
 
-        var plano = request.Plano?.Trim() ?? string.Empty;
-
-        if (plano.Length < 2 || plano.Length > 60)
+        if (!Enum.IsDefined(typeof(PeriodicidadePlano), request.Periodicidade))
         {
-            throw new ArgumentException(
-                "Informe o nome do plano (2 a 60 caracteres).");
+            throw new ArgumentException("Escolha plano mensal ou anual.");
         }
 
-        if (request.ValorMensal <= 0 || request.ValorMensal > 100000)
+        if (request.Valor <= 0 || request.Valor > 1000000)
         {
             throw new ArgumentException(
-                "Informe um valor mensal maior que zero.");
+                "Informe um valor maior que zero.");
         }
 
         if (request.DiaVencimento < 1 || request.DiaVencimento > 28)
@@ -110,8 +107,8 @@ public class AssinaturaService
             await _repository.AdicionarAsync(assinatura);
         }
 
-        assinatura.Plano = plano;
-        assinatura.ValorMensal = Math.Round(request.ValorMensal, 2);
+        assinatura.Periodicidade = request.Periodicidade;
+        assinatura.Valor = Math.Round(request.Valor, 2);
         assinatura.DiaVencimento = request.DiaVencimento;
         assinatura.DataInicio = (request.DataInicio ?? Hoje).Date;
         assinatura.Suspensa = request.Suspensa;
@@ -176,9 +173,9 @@ public class AssinaturaService
                 "Esse mês já foi pago ou ainda não pode ser registrado.");
         }
 
-        var valor = request.Valor ?? assinatura.ValorMensal;
+        var valor = request.Valor ?? assinatura.Valor;
 
-        if (valor <= 0 || valor > 100000)
+        if (valor <= 0 || valor > 1000000)
         {
             throw new ArgumentException(
                 "Informe um valor maior que zero.");
@@ -269,12 +266,21 @@ public class AssinaturaService
         }
 
         resposta.TemPlano = true;
-        resposta.Plano = assinatura.Plano;
-        resposta.ValorMensal = assinatura.ValorMensal;
+        resposta.Periodicidade = assinatura.Periodicidade.ToString();
+        resposta.Valor = assinatura.Valor;
         resposta.DiaVencimento = assinatura.DiaVencimento;
         resposta.DataInicio = assinatura.DataInicio;
         resposta.Suspensa = assinatura.Suspensa;
         resposta.Observacao = assinatura.Observacao;
+
+        var anual = assinatura.Periodicidade == PeriodicidadePlano.Anual;
+
+        // Mensal: cobra todo mês. Anual: cobra uma vez a cada 12 meses.
+        var passo = anual ? 12 : 1;
+
+        resposta.ValorMensalEquivalente = anual
+            ? Math.Round(assinatura.Valor / 12, 2)
+            : assinatura.Valor;
 
         var pagas = pagamentos
             .Select(x => new DateTime(
@@ -292,14 +298,18 @@ public class AssinaturaService
 
         var mesAtual = new DateTime(hoje.Year, hoje.Month, 1);
 
+        // Cobranças já devidas (até o mês atual) que ainda não foram pagas.
         var naoPagos = new List<DateTime>();
+        var seguinte = primeira;
 
-        for (var mes = primeira; mes <= mesAtual; mes = mes.AddMonths(1))
+        while (seguinte <= mesAtual)
         {
-            if (!pagas.Contains(mes))
+            if (!pagas.Contains(seguinte))
             {
-                naoPagos.Add(mes);
+                naoPagos.Add(seguinte);
             }
+
+            seguinte = seguinte.AddMonths(passo);
         }
 
         var diaVencimento = assinatura.DiaVencimento;
@@ -311,25 +321,25 @@ public class AssinaturaService
             .Where(x => Vencimento(x) < hoje)
             .ToList();
 
-        var seguinte = primeira > mesAtual
-            ? primeira
-            : mesAtual.AddMonths(1);
-
         var proxima = naoPagos.Count > 0 ? naoPagos[0] : seguinte;
 
         resposta.ProximoVencimento = Vencimento(proxima);
         resposta.MesesEmAtraso = atrasados.Count;
-        resposta.ValorEmAtraso = atrasados.Count * assinatura.ValorMensal;
+        resposta.ValorEmAtraso = atrasados.Count * assinatura.Valor;
 
         if (atrasados.Count > 0)
         {
             resposta.DiasAtraso = (hoje - Vencimento(atrasados[0])).Days;
         }
 
-        // Meses que o painel deixa registrar: os não pagos e o seguinte.
+        // Cobranças que o painel deixa registrar: as não pagas e a seguinte
+        // (no anual, só quando a renovação está perto).
         var abertos = naoPagos.ToList();
+        var diasAteSeguinte = (Vencimento(seguinte) - hoje).Days;
 
-        if (!pagas.Contains(seguinte) && !abertos.Contains(seguinte))
+        if (!pagas.Contains(seguinte) &&
+            !abertos.Contains(seguinte) &&
+            (!anual || diasAteSeguinte <= 60))
         {
             abertos.Add(seguinte);
         }
@@ -338,6 +348,8 @@ public class AssinaturaService
             .Select(x => x.ToString(
                 FormatoCompetencia, CultureInfo.InvariantCulture))
             .ToList();
+
+        var diasParaAVencer = anual ? 30 : DiasParaAVencer;
 
         if (assinatura.Suspensa)
         {
@@ -348,7 +360,7 @@ public class AssinaturaService
             resposta.Situacao = "Atrasado";
         }
         else if ((resposta.ProximoVencimento.Value - hoje).Days <=
-                 DiasParaAVencer)
+                 diasParaAVencer)
         {
             resposta.Situacao = "AVencer";
         }

@@ -2,9 +2,11 @@ namespace Portaria.Application.DTO.Assinaturas;
 
 public class SalvarAssinaturaRequest
 {
-    public string Plano { get; set; } = string.Empty;
+    public PeriodicidadePlano Periodicidade { get; set; } =
+        PeriodicidadePlano.Mensal;
 
-    public decimal ValorMensal { get; set; }
+    // Valor de cada cobrança (por mês ou por ano, conforme a periodicidade).
+    public decimal Valor { get; set; }
 
     public int DiaVencimento { get; set; } = 10;
 
@@ -58,9 +60,14 @@ public class AssinaturaResponse
 
     public bool TemPlano { get; set; }
 
-    public string? Plano { get; set; }
+    // "Mensal" ou "Anual" (vazio quando não há plano).
+    public string? Periodicidade { get; set; }
 
-    public decimal ValorMensal { get; set; }
+    // Valor de cada cobrança (por mês ou por ano).
+    public decimal Valor { get; set; }
+
+    // Quanto isso rende por mês (anual dividido por 12).
+    public decimal ValorMensalEquivalente { get; set; }
 
     public int DiaVencimento { get; set; }
 

@@ -13,9 +13,9 @@ public class AssinaturaCondominioConfiguration
 
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Plano).IsRequired().HasMaxLength(60);
+        builder.Property(x => x.Periodicidade).IsRequired();
 
-        builder.Property(x => x.ValorMensal).HasPrecision(10, 2);
+        builder.Property(x => x.Valor).HasPrecision(10, 2);
 
         builder.Property(x => x.DiaVencimento).IsRequired();
 
