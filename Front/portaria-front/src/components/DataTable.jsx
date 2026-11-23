@@ -23,7 +23,7 @@ export default function DataTable({
       sx={{
         border: "none",
         borderRadius: 0,
-        overflow: "hidden",
+        overflowX: "auto",
       }}
     >
       <Table>

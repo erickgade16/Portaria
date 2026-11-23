@@ -44,6 +44,7 @@ import {
   formatarDataHora,
   formatarTelefone,
 } from "../../utils/perfis";
+import { OPCOES_PERIODO } from "../../utils/periodo";
 
 const formularioInicial = {
   apartamentoId: "",
@@ -447,6 +448,11 @@ export default function Encomendas() {
               },
               { value: STATUS_ENCOMENDA.RETIRADA, label: "Retirada" },
             ],
+          },
+          {
+            field: "dataRecebimento",
+            label: "Recebida",
+            options: OPCOES_PERIODO,
           },
         ]}
         sortOptions={[

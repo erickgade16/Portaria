@@ -33,6 +33,7 @@ import {
   somenteDigitos,
 } from "../../utils/perfis";
 import { montarLinkWhatsApp } from "../../utils/whatsapp";
+import { OPCOES_PERIODO } from "../../utils/periodo";
 import { adicionarRodape, useConfiguracao } from "../../utils/configuracao";
 
 // Mesmos valores do enum TipoAviso da API.
@@ -420,6 +421,11 @@ export default function Avisos() {
               { value: "todos", label: "Todos" },
               ...TIPOS.map((t) => ({ value: t.nome, label: t.nome })),
             ],
+          },
+          {
+            field: "dataEnvio",
+            label: "Enviado",
+            options: OPCOES_PERIODO,
           },
         ]}
         sortOptions={[
