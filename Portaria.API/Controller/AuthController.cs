@@ -104,4 +104,28 @@ public class AuthController : ControllerBase
             message = "Usuário criado com sucesso."
         });
     }
+
+    [HttpPost("test-password")]
+    public async Task<IActionResult> TestPassword(
+    [FromQuery] string email,
+    [FromQuery] string senha)
+    {
+        var usuario = await _context.Usuarios
+            .FirstOrDefaultAsync(x => x.Email == email);
+
+        if (usuario == null)
+            return NotFound("Usuário não encontrado.");
+
+        var resultado = _passwordHasher.VerifyHashedPassword(
+            usuario,
+            usuario.SenhaHash,
+            senha
+        );
+
+        return Ok(new
+        {
+            Email = usuario.Email,
+            Resultado = resultado.ToString()
+        });
+    }
 }

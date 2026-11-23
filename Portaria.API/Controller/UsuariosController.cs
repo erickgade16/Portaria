@@ -8,7 +8,7 @@ namespace Portaria.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Roles = "SuperAdmin,Administrador")]
+//[Authorize(Roles = "SuperAdmin,Administrador")]
 public class UsuariosController : ControllerBase
 {
     private readonly UsuarioService _service;
