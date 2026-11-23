@@ -152,10 +152,6 @@ function formatarDataHora(valor) {
   )}`;
 }
 
-function formatarApto(item) {
-  return item.bloco ? `${item.bloco} - ${item.apartamento}` : item.apartamento;
-}
-
 function formatarWhatsApp(valor) {
   const d = String(valor ?? "").replace(/\D/g, "");
 
@@ -172,6 +168,7 @@ function baixarExcel({ itens, periodoTexto, mostrarCondominio }) {
     { titulo: "Nº", largura: 7, tipo: "numero" },
     ...(mostrarCondominio ? [{ titulo: "Condomínio", largura: 24 }] : []),
     { titulo: "Recebida em", largura: 18 },
+    { titulo: "Bloco", largura: 12 },
     { titulo: "Apartamento", largura: 14 },
     { titulo: "Morador", largura: 28 },
     { titulo: "WhatsApp", largura: 17 },
@@ -189,7 +186,8 @@ function baixarExcel({ itens, periodoTexto, mostrarCondominio }) {
     i.id,
     ...(mostrarCondominio ? [i.condominio] : []),
     formatarDataHora(i.dataRecebimento),
-    formatarApto(i),
+    i.bloco || "",
+    i.apartamento,
     i.morador,
     formatarWhatsApp(i.whatsApp),
     i.transportadora,
@@ -248,7 +246,8 @@ function imprimirLivro({
         <td>${i.id}</td>
         ${mostrarCondominio ? `<td>${escaparHtml(i.condominio)}</td>` : ""}
         <td>${formatarDataHora(i.dataRecebimento)}</td>
-        <td>${escaparHtml(formatarApto(i))}</td>
+        <td>${escaparHtml(i.bloco || "—")}</td>
+        <td>${escaparHtml(i.apartamento)}</td>
         <td>${escaparHtml(i.morador)}</td>
         <td>${escaparHtml(i.transportadora || "—")}</td>
         <td>${escaparHtml(i.codigoRastreio || "—")}</td>
@@ -291,6 +290,7 @@ function imprimirLivro({
       <th>Nº</th>
       ${mostrarCondominio ? "<th>Condomínio</th>" : ""}
       <th>Recebida em</th>
+      <th>Bloco</th>
       <th>Apto</th>
       <th>Morador</th>
       <th>Transportadora</th>
@@ -915,6 +915,7 @@ export default function Relatorios() {
                     <TableCell>Nº</TableCell>
                     {mostrarCondominio && <TableCell>Condomínio</TableCell>}
                     <TableCell>Recebida em</TableCell>
+                    <TableCell>Bloco</TableCell>
                     <TableCell>Apto</TableCell>
                     <TableCell>Morador</TableCell>
                     <TableCell>WhatsApp</TableCell>
@@ -938,7 +939,7 @@ export default function Relatorios() {
                   {itens.length === 0 ? (
                     <TableRow>
                       <TableCell
-                        colSpan={mostrarCondominio ? 15 : 14}
+                        colSpan={mostrarCondominio ? 16 : 15}
                         align="center"
                         sx={{ py: 4, color: "#64748B" }}
                       >
@@ -956,7 +957,8 @@ export default function Relatorios() {
                             <TableCell>{i.condominio || "—"}</TableCell>
                           )}
                           <TableCell>{formatarDataHora(i.dataRecebimento)}</TableCell>
-                          <TableCell>{formatarApto(i)}</TableCell>
+                          <TableCell>{i.bloco || "—"}</TableCell>
+                          <TableCell>{i.apartamento}</TableCell>
                           <TableCell>{i.morador}</TableCell>
                           <TableCell>{formatarWhatsApp(i.whatsApp)}</TableCell>
                           <TableCell>{i.transportadora || "—"}</TableCell>
