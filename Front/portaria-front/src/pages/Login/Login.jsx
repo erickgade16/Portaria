@@ -2,6 +2,8 @@ import { useState } from "react";
 import {
   Box,
   Button,
+  Checkbox,
+  FormControlLabel,
   Paper,
   TextField,
   Typography,
@@ -20,10 +22,23 @@ import {
   email as validarEmail,
 } from "../../utils/validation";
 
+const CHAVE_EMAIL = "emailLembrado";
+
+// Só o e-mail é guardado neste navegador. A senha nunca: para isso o
+// navegador oferece "Salvar senha" sozinho (campos com autoComplete).
+function lerEmailLembrado() {
+  try {
+    return localStorage.getItem(CHAVE_EMAIL) ?? "";
+  } catch {
+    return "";
+  }
+}
+
 export default function Login() {
   const { login } = useAuth();
 
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(lerEmailLembrado);
+  const [lembrar, setLembrar] = useState(() => Boolean(lerEmailLembrado()));
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
@@ -108,6 +123,16 @@ export default function Login() {
       setErro("");
 
       const dados = await fazerLogin(email.trim(), senha);
+
+      try {
+        if (lembrar) {
+          localStorage.setItem(CHAVE_EMAIL, email.trim());
+        } else {
+          localStorage.removeItem(CHAVE_EMAIL);
+        }
+      } catch {
+        // sem armazenamento: só não lembra o e-mail
+      }
 
       login(dados.token, {
         id: dados.usuarioId,
@@ -228,6 +253,8 @@ export default function Login() {
           <TextField
             label="E-mail"
             type="email"
+            name="email"
+            autoComplete="username"
             value={email}
             onChange={(event) =>
               setEmail(event.target.value)
@@ -263,6 +290,8 @@ export default function Login() {
           <TextField
             label="Senha"
             type={mostrarSenha ? "text" : "password"}
+            name="password"
+            autoComplete="current-password"
             value={senha}
             onChange={(event) =>
               setSenha(event.target.value)
@@ -297,6 +326,24 @@ export default function Login() {
               },
             }}
           />
+          )}
+
+          {modo === "login" && (
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={lembrar}
+                  onChange={(event) => setLembrar(event.target.checked)}
+                  size="small"
+                />
+              }
+              label="Lembrar meu e-mail"
+              sx={{
+                mt: -1,
+                color: "#475569",
+                "& .MuiFormControlLabel-label": { fontSize: 14 },
+              }}
+            />
           )}
 
           {/* SUCESSO */}
