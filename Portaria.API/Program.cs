@@ -97,6 +97,7 @@ builder.Services.AddScoped<AutorizacaoEntradaService>();
 
 // App do morador
 builder.Services.AddScoped<MoradorAppService>();
+builder.Services.AddScoped<SolicitacaoCadastroService>();
 
 var app = builder.Build();
 

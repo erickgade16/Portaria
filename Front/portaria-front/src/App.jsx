@@ -18,6 +18,7 @@ import HistoricoAvisos from "./pages/HistoricoAvisos/HistoricoAvisos";
 import Comunicados from "./pages/Comunicados/Comunicados";
 import Planos from "./pages/Planos/Planos";
 import Autorizacoes from "./pages/Autorizacoes/Autorizacoes";
+import Solicitacoes from "./pages/Solicitacoes/Solicitacoes";
 import Configuracoes from "./pages/Configuracoes/Configuracoes";
 import Relatorios from "./pages/Relatorios/Relatorios";
 import Perfil from "./pages/Perfil/Perfil";
@@ -35,6 +36,7 @@ const COMPONENTES = {
   condominios: Condominios,
   planos: Planos,
   autorizacoes: Autorizacoes,
+  solicitacoes: Solicitacoes,
   configuracoes: Configuracoes,
   relatorios: Relatorios,
   moradores: Moradores,

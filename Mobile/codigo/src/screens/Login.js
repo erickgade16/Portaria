@@ -1,20 +1,30 @@
 import React, { useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 import { entrar } from "../api";
 import { Botao, Erro, cores, estilos } from "../ui";
+import AcessoCard, { Rotulo } from "./AcessoCard";
+import Cadastro from "./Cadastro";
+import EsqueciSenha from "./EsqueciSenha";
 
 export default function Login({ aoEntrar }) {
+  const [tela, setTela] = useState("login");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
+
+  if (tela === "cadastro") {
+    return <Cadastro voltar={() => setTela("login")} />;
+  }
+
+  if (tela === "esqueci") {
+    return (
+      <EsqueciSenha
+        emailInicial={email}
+        voltar={() => setTela("login")}
+      />
+    );
+  }
 
   async function enviar() {
     setErro("");
@@ -36,82 +46,52 @@ export default function Login({ aoEntrar }) {
   }
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-      style={{ flex: 1, backgroundColor: cores.fundo }}
+    <AcessoCard
+      titulo="Portaria"
+      subtitulo="Entre com seus dados para continuar."
     >
-      <ScrollView
-        contentContainerStyle={{
-          flexGrow: 1,
-          justifyContent: "center",
-          padding: 16,
+      <Erro texto={erro} />
+
+      <Rotulo texto="E-mail" />
+      <TextInput
+        style={estilos.input}
+        autoCapitalize="none"
+        keyboardType="email-address"
+        value={email}
+        onChangeText={setEmail}
+      />
+
+      <Rotulo texto="Senha" />
+      <TextInput
+        style={estilos.input}
+        secureTextEntry
+        value={senha}
+        onChangeText={setSenha}
+        onSubmitEditing={enviar}
+      />
+
+      <Pressable onPress={() => setTela("esqueci")} style={{ marginBottom: 16 }}>
+        <Text style={{ color: cores.primaria, fontWeight: "600" }}>
+          Esqueci minha senha
+        </Text>
+      </Pressable>
+
+      <Botao titulo="Entrar" onPress={enviar} carregando={carregando} />
+
+      <View
+        style={{
+          marginTop: 22,
+          paddingTop: 18,
+          borderTopWidth: 1,
+          borderTopColor: cores.borda,
+          alignItems: "center",
         }}
-        keyboardShouldPersistTaps="handled"
       >
-        <View
-          style={{
-            width: "100%",
-            maxWidth: 400,
-            alignSelf: "center",
-            backgroundColor: "#fff",
-            borderWidth: 1,
-            borderColor: cores.borda,
-            borderRadius: 12,
-            padding: 28,
-          }}
-        >
-          <View
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: 8,
-              backgroundColor: cores.primaria,
-              alignItems: "center",
-              justifyContent: "center",
-              marginBottom: 16,
-            }}
-          >
-            <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>
-              P
-            </Text>
-          </View>
-
-          <Text style={{ fontSize: 24, fontWeight: "700", color: cores.texto }}>
-            Portaria
-          </Text>
-          <Text style={{ color: cores.suave, marginTop: 6, marginBottom: 22 }}>
-            Entre com seus dados para continuar.
-          </Text>
-
-          <Erro texto={erro} />
-
-          <Text style={{ color: "#475569", fontSize: 13, marginBottom: 6 }}>
-            E-mail
-          </Text>
-          <TextInput
-            style={estilos.input}
-            autoCapitalize="none"
-            keyboardType="email-address"
-            value={email}
-            onChangeText={setEmail}
-          />
-
-          <Text style={{ color: "#475569", fontSize: 13, marginBottom: 6 }}>
-            Senha
-          </Text>
-          <TextInput
-            style={estilos.input}
-            secureTextEntry
-            value={senha}
-            onChangeText={setSenha}
-            onSubmitEditing={enviar}
-          />
-
-          <View style={{ marginTop: 4 }}>
-            <Botao titulo="Entrar" onPress={enviar} carregando={carregando} />
-          </View>
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+        <Text style={{ color: cores.suave, marginBottom: 10 }}>
+          Ainda não tem cadastro?
+        </Text>
+        <Botao titulo="Criar conta" secundario onPress={() => setTela("cadastro")} />
+      </View>
+    </AcessoCard>
   );
 }

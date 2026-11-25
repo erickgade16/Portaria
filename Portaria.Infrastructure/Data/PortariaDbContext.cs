@@ -29,6 +29,9 @@ public class PortariaDbContext : DbContext
     public DbSet<AutorizacaoEntrada> AutorizacoesEntrada =>
         Set<AutorizacaoEntrada>();
 
+    public DbSet<SolicitacaoCadastro> SolicitacoesCadastro =>
+        Set<SolicitacaoCadastro>();
+
     public DbSet<AssinaturaCondominio> AssinaturasCondominio =>
         Set<AssinaturaCondominio>();
 

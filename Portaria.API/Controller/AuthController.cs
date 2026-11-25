@@ -108,6 +108,35 @@ public class AuthController : ControllerBase
             .Include(x => x.Apartamento)
             .FirstOrDefaultAsync(x => x.Email == email);
 
+        // Quem pediu cadastro e ainda não foi aprovado vê o motivo, em vez
+        // de "e-mail ou senha inválidos".
+        if (usuario is null)
+        {
+            var pedido = await _context.SolicitacoesCadastro
+                .AsNoTracking()
+                .Where(x => x.Email == email)
+                .OrderByDescending(x => x.DataSolicitacao)
+                .FirstOrDefaultAsync();
+
+            if (pedido?.Status == StatusSolicitacao.Pendente)
+            {
+                return Unauthorized(new
+                {
+                    message = "Seu cadastro está aguardando a aprovação da portaria."
+                });
+            }
+
+            if (pedido?.Status == StatusSolicitacao.Recusada)
+            {
+                return Unauthorized(new
+                {
+                    message = string.IsNullOrWhiteSpace(pedido.Motivo)
+                        ? "Seu cadastro foi recusado pela portaria."
+                        : $"Seu cadastro foi recusado pela portaria: {pedido.Motivo}"
+                });
+            }
+        }
+
         if (usuario is null ||
             usuario.Perfil != PerfilUsuario.Morador ||
             usuario.ApartamentoId is null)

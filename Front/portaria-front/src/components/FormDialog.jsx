@@ -34,7 +34,7 @@ export default function FormDialog({
 
       <DialogContent
         sx={{
-          pt: 3,
+          "&&": { pt: 3 },
         }}
       >
         {children}

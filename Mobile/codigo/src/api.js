@@ -68,3 +68,26 @@ export const criarAutorizacao = (dados) =>
 
 export const cancelarAutorizacao = (id) =>
   requisicao(`/Morador/autorizacoes/${id}/cancelar`, { method: "POST" });
+
+// ----- Rotas abertas (sem login): cadastro novo e esqueci a senha -----
+
+export const buscarCondominio = (dados) =>
+  requisicao(
+    "/AcessoMorador/buscar-condominio",
+    { method: "POST", body: JSON.stringify(dados) },
+    false
+  );
+
+export const solicitarCadastro = (dados) =>
+  requisicao(
+    "/AcessoMorador/solicitar-cadastro",
+    { method: "POST", body: JSON.stringify(dados) },
+    false
+  );
+
+export const redefinirSenha = (dados) =>
+  requisicao(
+    "/AcessoMorador/redefinir-senha",
+    { method: "POST", body: JSON.stringify(dados) },
+    false
+  );

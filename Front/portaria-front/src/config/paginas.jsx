@@ -12,6 +12,7 @@ import HistoryRoundedIcon from "@mui/icons-material/HistoryRounded";
 import CampaignRoundedIcon from "@mui/icons-material/CampaignRounded";
 import PaymentsRoundedIcon from "@mui/icons-material/PaymentsRounded";
 import HowToRegRoundedIcon from "@mui/icons-material/HowToRegRounded";
+import PersonAddRoundedIcon from "@mui/icons-material/PersonAddRounded";
 
 import { PERFIL_TEXTO } from "../utils/perfis";
 
@@ -77,6 +78,13 @@ export const PAGINAS = [
     nome: "Moradores",
     grupo: "Cadastros",
     icone: <HomeWorkRoundedIcon />,
+    perfis: [SUPER_ADMIN, ADMINISTRADOR, PORTEIRO],
+  },
+  {
+    chave: "solicitacoes",
+    nome: "Solicitações",
+    grupo: "Cadastros",
+    icone: <PersonAddRoundedIcon />,
     perfis: [SUPER_ADMIN, ADMINISTRADOR, PORTEIRO],
   },
   {

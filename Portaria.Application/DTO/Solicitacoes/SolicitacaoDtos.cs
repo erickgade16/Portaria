@@ -1,0 +1,79 @@
+namespace Portaria.Application.DTO.Solicitacoes;
+
+public class CriarSolicitacaoRequest
+{
+    // Endereço do condomínio: é por ele que o sistema acha o condomínio.
+    public string EnderecoCondominio { get; set; } = string.Empty;
+
+    public string NumeroCondominio { get; set; } = string.Empty;
+
+    public string CidadeCondominio { get; set; } = string.Empty;
+
+    public string Nome { get; set; } = string.Empty;
+
+    public string Email { get; set; } = string.Empty;
+
+    public string WhatsApp { get; set; } = string.Empty;
+
+    public string? Bloco { get; set; }
+
+    public string NumeroApartamento { get; set; } = string.Empty;
+
+    public string Senha { get; set; } = string.Empty;
+}
+
+public class RecusarSolicitacaoRequest
+{
+    public string? Motivo { get; set; }
+}
+
+public class RedefinirSenhaMoradorRequest
+{
+    public string Email { get; set; } = string.Empty;
+
+    public string WhatsApp { get; set; } = string.Empty;
+
+    public string NovaSenha { get; set; } = string.Empty;
+}
+
+public class BuscarCondominioRequest
+{
+    public string Endereco { get; set; } = string.Empty;
+
+    public string Numero { get; set; } = string.Empty;
+
+    public string Cidade { get; set; } = string.Empty;
+}
+
+public class CondominioEncontradoResponse
+{
+    public string Nome { get; set; } = string.Empty;
+}
+
+public class SolicitacaoResponse
+{
+    public int Id { get; set; }
+
+    public int CondominioId { get; set; }
+
+    public string CondominioNome { get; set; } = string.Empty;
+
+    public string Nome { get; set; } = string.Empty;
+
+    public string Email { get; set; } = string.Empty;
+
+    public string WhatsApp { get; set; } = string.Empty;
+
+    public string? Bloco { get; set; }
+
+    public string NumeroApartamento { get; set; } = string.Empty;
+
+    // Pendente, Aprovada ou Recusada.
+    public string Status { get; set; } = string.Empty;
+
+    public DateTime DataSolicitacao { get; set; }
+
+    public DateTime? DataResposta { get; set; }
+
+    public string? Motivo { get; set; }
+}

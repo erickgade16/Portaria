@@ -505,6 +505,31 @@ export async function cancelarAutorizacao(id) {
 }
 
 // ---------------------------------------------------------------
+// Solicitações de cadastro de moradores (feitas pelo aplicativo)
+// ---------------------------------------------------------------
+
+export async function buscarSolicitacoesCadastro() {
+  return requisicao("/SolicitacoesCadastro", {
+    mensagemErro: "Não foi possível buscar as solicitações.",
+  });
+}
+
+export async function aprovarSolicitacaoCadastro(id) {
+  return requisicao(`/SolicitacoesCadastro/${id}/aprovar`, {
+    method: "POST",
+    mensagemErro: "Não foi possível aprovar a solicitação.",
+  });
+}
+
+export async function recusarSolicitacaoCadastro(id, motivo) {
+  return requisicao(`/SolicitacoesCadastro/${id}/recusar`, {
+    method: "POST",
+    body: { motivo: motivo || null },
+    mensagemErro: "Não foi possível recusar a solicitação.",
+  });
+}
+
+// ---------------------------------------------------------------
 // Planos e cobrança (somente SuperAdmin)
 // ---------------------------------------------------------------
 
@@ -518,8 +543,8 @@ export async function salvarAssinatura(condominioId, dados) {
   return requisicao(`/Assinaturas/${condominioId}`, {
     method: "PUT",
     body: {
-      periodicidade: dados.periodicidade === "Anual" ? 2 : 1,
-      valor: Number(dados.valor),
+      plano: String(dados.plano ?? "").trim(),
+      valorMensal: Number(dados.valorMensal),
       diaVencimento: Number(dados.diaVencimento),
       dataInicio: textoOuNull(dados.dataInicio),
       suspensa: Boolean(dados.suspensa),
