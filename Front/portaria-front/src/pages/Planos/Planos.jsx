@@ -76,6 +76,14 @@ function formatarCompetencia(valor) {
   return `${mes}/${ano}`;
 }
 
+function rotuloCompetencia(valor, anual) {
+  if (!anual) return formatarCompetencia(valor);
+
+  const [ano, mes] = String(valor).split("-");
+
+  return `Anual ${mes}/${ano} a ${mes}/${Number(ano) + 1}`;
+}
+
 function hojeIso() {
   const agora = new Date();
   const mes = String(agora.getMonth() + 1).padStart(2, "0");
@@ -224,6 +232,26 @@ export default function Planos() {
     });
   }
 
+  // Ao trocar mensal <-> anual de um contrato que já existe, o início passa
+  // a ser a data da próxima cobrança (mensal -> anual) ou hoje.
+  function trocarPeriodicidade(nova) {
+    setFormPlano((f) => {
+      const mudou = planoAlvo?.temPlano && nova !== planoAlvo.periodicidade;
+
+      return {
+        ...f,
+        periodicidade: nova,
+        dataInicio: mudou
+          ? nova === "Anual" && planoAlvo.proximoVencimento
+            ? soData(planoAlvo.proximoVencimento)
+            : hojeIso()
+          : planoAlvo?.temPlano
+          ? soData(planoAlvo.dataInicio)
+          : f.dataInicio,
+      };
+    });
+  }
+
   async function salvarPlano() {
     try {
       setSalvando(true);
@@ -331,7 +359,8 @@ export default function Planos() {
     {
       field: "diaVencimento",
       label: "Vence dia",
-      render: (row) => (row.temPlano ? row.diaVencimento : "—"),
+      render: (row) =>
+        row.temPlano && row.periodicidade !== "Anual" ? row.diaVencimento : "—",
     },
     {
       field: "proximoVencimento",
@@ -465,9 +494,7 @@ export default function Planos() {
             fullWidth
             color="primary"
             value={formPlano.periodicidade ?? "Mensal"}
-            onChange={(_, v) =>
-              v && setFormPlano((f) => ({ ...f, periodicidade: v }))
-            }
+            onChange={(_, v) => v && trocarPeriodicidade(v)}
           >
             <ToggleButton value="Mensal" sx={{ textTransform: "none" }}>
               Mensal
@@ -476,6 +503,18 @@ export default function Planos() {
               Anual
             </ToggleButton>
           </ToggleButtonGroup>
+
+          {planoAlvo?.temPlano &&
+            formPlano.periodicidade !== planoAlvo.periodicidade && (
+              <Alert severity="info">
+                {formPlano.periodicidade === "Anual"
+                  ? "O plano anual começa na data de início abaixo (por padrão, a próxima cobrança mensal) e é cobrado uma vez a cada 12 meses."
+                  : "O plano mensal passa a valer a partir da data de início abaixo."}{" "}
+                Os pagamentos já registrados continuam no histórico.
+                {planoAlvo.situacao === "Atrasado" &&
+                  " Há cobranças em atraso: registre-as antes de trocar, senão deixam de aparecer."}
+              </Alert>
+            )}
 
           <Box sx={{ display: "flex", gap: 2 }}>
             <TextField
@@ -492,27 +531,33 @@ export default function Planos() {
               placeholder="Ex.: 199,90"
             />
 
-            <TextField
-              select
-              fullWidth
-              label="Vence todo dia"
-              value={formPlano.diaVencimento ?? "10"}
-              onChange={(e) =>
-                setFormPlano((f) => ({ ...f, diaVencimento: e.target.value }))
-              }
-            >
-              {Array.from({ length: 28 }, (_, i) => i + 1).map((d) => (
-                <MenuItem key={d} value={String(d)}>
-                  {d}
-                </MenuItem>
-              ))}
-            </TextField>
+            {formPlano.periodicidade !== "Anual" && (
+              <TextField
+                select
+                fullWidth
+                label="Vence todo dia"
+                value={formPlano.diaVencimento ?? "10"}
+                onChange={(e) =>
+                  setFormPlano((f) => ({ ...f, diaVencimento: e.target.value }))
+                }
+              >
+                {Array.from({ length: 28 }, (_, i) => i + 1).map((d) => (
+                  <MenuItem key={d} value={String(d)}>
+                    {d}
+                  </MenuItem>
+                ))}
+              </TextField>
+            )}
           </Box>
 
           <TextField
             fullWidth
             type="date"
-            label="Início do contrato"
+            label={
+              formPlano.periodicidade === "Anual"
+                ? "Início do plano (1º vencimento)"
+                : "Início do contrato"
+            }
             value={formPlano.dataInicio ?? ""}
             onChange={(e) =>
               setFormPlano((f) => ({ ...f, dataInicio: e.target.value }))
@@ -567,7 +612,7 @@ export default function Planos() {
           >
             {(pagamentoAlvo?.competenciasEmAberto ?? []).map((c) => (
               <MenuItem key={c} value={c}>
-                {formatarCompetencia(c)}
+                {rotuloCompetencia(c, pagamentoAlvo?.periodicidade === "Anual")}
               </MenuItem>
             ))}
           </TextField>

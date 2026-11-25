@@ -275,9 +275,6 @@ public class AssinaturaService
 
         var anual = assinatura.Periodicidade == PeriodicidadePlano.Anual;
 
-        // Mensal: cobra todo mês. Anual: cobra uma vez a cada 12 meses.
-        var passo = anual ? 12 : 1;
-
         resposta.ValorMensalEquivalente = anual
             ? Math.Round(assinatura.Valor / 12, 2)
             : assinatura.Valor;
@@ -288,40 +285,69 @@ public class AssinaturaService
             .ToHashSet();
 
         var inicio = assinatura.DataInicio.Date;
+        var diaVencimento = assinatura.DiaVencimento;
+
+        // Mensal: uma cobrança por mês, no dia de vencimento. Se o contrato
+        // começou depois desse dia, a primeira é a do mês seguinte.
+        // Anual: a primeira cobrança vence na própria data de início e as
+        // próximas a cada 12 meses (o dia de vencimento não é usado).
         var primeira = new DateTime(inicio.Year, inicio.Month, 1);
 
-        // Começou depois do vencimento do mês: a primeira cobrança é a do próximo.
-        if (inicio.Day > assinatura.DiaVencimento)
+        if (!anual && inicio.Day > diaVencimento)
         {
             primeira = primeira.AddMonths(1);
         }
 
-        var mesAtual = new DateTime(hoje.Year, hoje.Month, 1);
-
-        // Cobranças já devidas (até o mês atual) que ainda não foram pagas.
-        var naoPagos = new List<DateTime>();
-        var seguinte = primeira;
-
-        while (seguinte <= mesAtual)
+        // Vencimento da cobrança de número i (0 = primeira).
+        DateTime Vencimento(int i)
         {
-            if (!pagas.Contains(seguinte))
+            if (anual)
             {
-                naoPagos.Add(seguinte);
+                return inicio.AddYears(i);
             }
 
-            seguinte = seguinte.AddMonths(passo);
+            var mes = primeira.AddMonths(i);
+
+            return new DateTime(mes.Year, mes.Month, diaVencimento);
         }
 
-        var diaVencimento = assinatura.DiaVencimento;
+        // Mês (dia 1) que identifica a cobrança de número i.
+        DateTime Chave(int i)
+        {
+            var data = anual ? inicio.AddYears(i) : primeira.AddMonths(i);
 
-        DateTime Vencimento(DateTime mes) =>
-            new(mes.Year, mes.Month, diaVencimento);
+            return new DateTime(data.Year, data.Month, 1);
+        }
 
+        // Cobranças que já venceram (ou vencem hoje) e não foram pagas.
+        var naoPagos = new List<int>();
+        var proximoIndice = 0;
+
+        while (Vencimento(proximoIndice) <= hoje)
+        {
+            if (!pagas.Contains(Chave(proximoIndice)))
+            {
+                naoPagos.Add(proximoIndice);
+            }
+
+            proximoIndice++;
+        }
+
+        // proximoIndice é a primeira cobrança que ainda vai vencer.
         var atrasados = naoPagos
-            .Where(x => Vencimento(x) < hoje)
+            .Where(i => Vencimento(i) < hoje)
             .ToList();
 
-        var proxima = naoPagos.Count > 0 ? naoPagos[0] : seguinte;
+        // Próximo vencimento: a mais antiga em aberto ou, se está tudo pago,
+        // a primeira futura que ainda não foi paga adiantado.
+        var indiceProxima = proximoIndice;
+
+        while (pagas.Contains(Chave(indiceProxima)))
+        {
+            indiceProxima++;
+        }
+
+        var proxima = naoPagos.Count > 0 ? naoPagos[0] : indiceProxima;
 
         resposta.ProximoVencimento = Vencimento(proxima);
         resposta.MesesEmAtraso = atrasados.Count;
@@ -335,17 +361,16 @@ public class AssinaturaService
         // Cobranças que o painel deixa registrar: as não pagas e a seguinte
         // (no anual, só quando a renovação está perto).
         var abertos = naoPagos.ToList();
-        var diasAteSeguinte = (Vencimento(seguinte) - hoje).Days;
+        var diasAteSeguinte = (Vencimento(proximoIndice) - hoje).Days;
 
-        if (!pagas.Contains(seguinte) &&
-            !abertos.Contains(seguinte) &&
+        if (!pagas.Contains(Chave(proximoIndice)) &&
             (!anual || diasAteSeguinte <= 60))
         {
-            abertos.Add(seguinte);
+            abertos.Add(proximoIndice);
         }
 
         resposta.CompetenciasEmAberto = abertos
-            .Select(x => x.ToString(
+            .Select(i => Chave(i).ToString(
                 FormatoCompetencia, CultureInfo.InvariantCulture))
             .ToList();
 
