@@ -1,14 +1,14 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { FlatList, RefreshControl, Text, View } from "react-native";
 import { buscarAvisos } from "../api";
-import { Selo, Vazio, cores, estilos, formatarData } from "../ui";
+import { Erro, IconeRedondo, Vazio, cores, estilos, formatarData } from "../ui";
 
 const TIPOS = {
-  Motoboy: "Motoboy",
-  IFood: "iFood",
-  Visita: "Visita",
-  Outro: "Aviso",
-  Comunicado: "Comunicado",
+  Motoboy: { texto: "Motoboy", icone: "bicycle" },
+  IFood: { texto: "iFood", icone: "fast-food" },
+  Visita: { texto: "Visita", icone: "people" },
+  Outro: { texto: "Aviso", icone: "notifications" },
+  Comunicado: { texto: "Comunicado", icone: "megaphone" },
 };
 
 export default function Avisos() {
@@ -33,31 +33,42 @@ export default function Avisos() {
 
   return (
     <FlatList
-      contentContainerStyle={{ padding: 16 }}
+      contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
       data={itens}
       keyExtractor={(i) => String(i.id)}
       refreshControl={
         <RefreshControl refreshing={carregando} onRefresh={carregar} />
       }
-      ListHeaderComponent={
-        erro ? <Text style={{ color: cores.erro }}>{erro}</Text> : null
-      }
+      ListHeaderComponent={<Erro texto={erro} />}
       ListEmptyComponent={
-        carregando ? null : <Vazio texto="Nenhum aviso recebido." />
+        carregando ? null : (
+          <Vazio icone="notifications-off-outline" texto="Nenhum aviso recebido." />
+        )
       }
-      renderItem={({ item }) => (
-        <View style={estilos.card}>
-          <View style={estilos.linha}>
-            <Selo texto={TIPOS[item.tipo] || item.tipo} cor={cores.primaria} />
-            <Text style={estilos.suave}>{formatarData(item.dataEnvio)}</Text>
+      renderItem={({ item }) => {
+        const t = TIPOS[item.tipo] || { texto: item.tipo, icone: "notifications" };
+
+        return (
+          <View style={estilos.card}>
+            <View style={estilos.linha}>
+              <IconeRedondo
+                nome={t.icone}
+                cor={cores.primaria}
+                fundo={cores.primariaClara}
+              />
+              <View style={{ flex: 1 }}>
+                <Text style={estilos.titulo}>{t.texto}</Text>
+                <Text style={estilos.suave}>{formatarData(item.dataEnvio)}</Text>
+              </View>
+            </View>
+            {!!item.descricao && (
+              <Text style={{ marginTop: 12, color: cores.texto, lineHeight: 20 }}>
+                {item.descricao}
+              </Text>
+            )}
           </View>
-          {!!item.descricao && (
-            <Text style={{ marginTop: 8, color: cores.texto }}>
-              {item.descricao}
-            </Text>
-          )}
-        </View>
-      )}
+        );
+      }}
     />
   );
 }

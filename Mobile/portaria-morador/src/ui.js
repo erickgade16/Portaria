@@ -6,48 +6,102 @@ import {
   Text,
   View,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 
 export const cores = {
-  fundo: "#F1F5F9",
+  fundo: "#F8FAFC",
   card: "#FFFFFF",
   texto: "#0F172A",
   suave: "#64748B",
   borda: "#E2E8F0",
   primaria: "#2563EB",
-  erro: "#DC2626",
-  ok: "#16A34A",
-  aviso: "#D97706",
+  primariaEscura: "#1D4ED8",
+  primariaClara: "#EFF6FF",
+  menu: "#0F172A",
+  erro: "#991B1B",
+  erroClaro: "#FEE2E2",
+  ok: "#166534",
+  okClaro: "#DCFCE7",
+  aviso: "#92400E",
+  avisoClaro: "#FEF3C7",
+  neutro: "#475569",
+  neutroClaro: "#F1F5F9",
 };
 
-export function Botao({ titulo, onPress, carregando, secundario, perigo }) {
-  const cor = perigo ? cores.erro : cores.primaria;
+// Mesmas cores dos chips do site (fundo, texto e borda).
+const BORDAS = {
+  "#FEF3C7": "#FDE68A",
+  "#DCFCE7": "#BBF7D0",
+  "#FEE2E2": "#FECACA",
+  "#F1F5F9": "#E2E8F0",
+  "#EFF6FF": "#BFDBFE",
+};
+
+
+export function Botao({
+  titulo,
+  onPress,
+  carregando,
+  secundario,
+  perigo,
+  icone,
+}) {
+  const cor = perigo ? "#DC2626" : cores.primaria;
 
   return (
     <Pressable
       onPress={onPress}
       disabled={carregando}
-      style={[
+      style={({ pressed }) => [
         estilos.botao,
         secundario
-          ? { backgroundColor: "#fff", borderWidth: 1, borderColor: cor }
+          ? {
+              backgroundColor: "#fff",
+              borderWidth: 1,
+              borderColor: perigo ? "#FECACA" : cores.borda,
+            }
           : { backgroundColor: cor },
-        carregando && { opacity: 0.6 },
+        (pressed || carregando) && { opacity: 0.75 },
       ]}
     >
       {carregando ? (
         <ActivityIndicator color={secundario ? cor : "#fff"} />
       ) : (
-        <Text style={{ color: secundario ? cor : "#fff", fontWeight: "600" }}>
-          {titulo}
-        </Text>
+        <View style={{ flexDirection: "row", alignItems: "center" }}>
+          {icone && (
+            <Ionicons
+              name={icone}
+              size={18}
+              color={secundario ? cor : "#fff"}
+              style={{ marginRight: 6 }}
+            />
+          )}
+          <Text
+            style={{
+              color: secundario ? cor : "#fff",
+              fontWeight: "700",
+              fontSize: 15,
+            }}
+          >
+            {titulo}
+          </Text>
+        </View>
       )}
     </Pressable>
   );
 }
 
-export function Selo({ texto, cor }) {
+export function Selo({ texto, cor, fundo }) {
   return (
-    <View style={[estilos.selo, { backgroundColor: cor + "22" }]}>
+    <View
+      style={[
+        estilos.selo,
+        {
+          backgroundColor: fundo,
+          borderColor: BORDAS[fundo] || cores.borda,
+        },
+      ]}
+    >
       <Text style={{ color: cor, fontSize: 12, fontWeight: "600" }}>
         {texto}
       </Text>
@@ -55,53 +109,109 @@ export function Selo({ texto, cor }) {
   );
 }
 
-export function Vazio({ texto }) {
+export function IconeRedondo({ nome, cor, fundo }) {
   return (
-    <Text style={{ textAlign: "center", color: cores.suave, marginTop: 40 }}>
-      {texto}
-    </Text>
+    <View style={[estilos.icone, { backgroundColor: fundo }]}>
+      <Ionicons name={nome} size={20} color={cor} />
+    </View>
+  );
+}
+
+export function Vazio({ icone, texto }) {
+  return (
+    <View style={{ alignItems: "center", marginTop: 60 }}>
+      <View
+        style={[
+          estilos.icone,
+          { width: 64, height: 64, borderRadius: 16, marginRight: 0 },
+          { backgroundColor: cores.neutroClaro },
+        ]}
+      >
+        <Ionicons name={icone} size={28} color={cores.suave} />
+      </View>
+      <Text style={{ color: cores.suave, marginTop: 12 }}>{texto}</Text>
+    </View>
+  );
+}
+
+export function Erro({ texto }) {
+  if (!texto) return null;
+
+  return (
+    <View
+      style={{
+        backgroundColor: cores.erroClaro,
+        borderRadius: 8,
+        borderWidth: 1,
+        borderColor: "#FECACA",
+        padding: 12,
+        marginBottom: 12,
+      }}
+    >
+      <Text style={{ color: cores.erro, fontWeight: "600" }}>{texto}</Text>
+    </View>
   );
 }
 
 export function formatarData(valor) {
   if (!valor) return "";
   const d = new Date(valor);
-  return d.toLocaleDateString("pt-BR") +
-    " " +
-    d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  return (
+    d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }) +
+    " · " +
+    d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+  );
+}
+
+export function formatarDia(valor) {
+  if (!valor) return "";
+  return new Date(valor).toLocaleDateString("pt-BR", {
+    day: "2-digit",
+    month: "short",
+  });
 }
 
 export const estilos = StyleSheet.create({
   card: {
     backgroundColor: cores.card,
     borderRadius: 12,
-    padding: 14,
-    marginBottom: 12,
     borderWidth: 1,
     borderColor: cores.borda,
+    padding: 16,
+    marginBottom: 12,
   },
   titulo: { fontSize: 16, fontWeight: "700", color: cores.texto },
-  suave: { color: cores.suave, fontSize: 13, marginTop: 2 },
-  linha: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
+  suave: { color: cores.suave, fontSize: 13, marginTop: 3 },
+  linha: { flexDirection: "row", alignItems: "center" },
   input: {
     backgroundColor: "#fff",
     borderWidth: 1,
-    borderColor: cores.borda,
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    borderColor: "#CBD5E1",
+    borderRadius: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
     marginBottom: 12,
     fontSize: 15,
+    color: cores.texto,
   },
   botao: {
-    borderRadius: 10,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
+    borderRadius: 8,
+    paddingVertical: 13,
+    paddingHorizontal: 18,
     alignItems: "center",
   },
-  selo: { borderRadius: 20, paddingHorizontal: 10, paddingVertical: 3 },
+  selo: {
+    borderRadius: 6,
+    borderWidth: 1,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+  },
+  icone: {
+    width: 42,
+    height: 42,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 12,
+  },
 });
