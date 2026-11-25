@@ -33,6 +33,38 @@ import {
   alterarStatusCondominio,
 } from "../../services/api";
 
+const TITULO_SECAO = {
+  color: "#64748B",
+  fontSize: 12,
+  fontWeight: 700,
+  letterSpacing: 0.6,
+  textTransform: "uppercase",
+  mb: 1.5,
+};
+
+const ESTADOS = [
+  ["AC", "Acre"], ["AL", "Alagoas"], ["AP", "Amapá"], ["AM", "Amazonas"],
+  ["BA", "Bahia"], ["CE", "Ceará"], ["DF", "Distrito Federal"],
+  ["ES", "Espírito Santo"], ["GO", "Goiás"], ["MA", "Maranhão"],
+  ["MT", "Mato Grosso"], ["MS", "Mato Grosso do Sul"], ["MG", "Minas Gerais"],
+  ["PA", "Pará"], ["PB", "Paraíba"], ["PR", "Paraná"], ["PE", "Pernambuco"],
+  ["PI", "Piauí"], ["RJ", "Rio de Janeiro"], ["RN", "Rio Grande do Norte"],
+  ["RS", "Rio Grande do Sul"], ["RO", "Rondônia"], ["RR", "Roraima"],
+  ["SC", "Santa Catarina"], ["SP", "São Paulo"], ["SE", "Sergipe"],
+  ["TO", "Tocantins"],
+];
+
+// 00.000.000/0000-00 enquanto digita.
+function mascararCnpj(valor) {
+  const d = String(valor).replace(/\D/g, "").slice(0, 14);
+
+  return d
+    .replace(/^(\d{2})(\d)/, "$1.$2")
+    .replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3")
+    .replace(/\.(\d{3})(\d)/, ".$1/$2")
+    .replace(/(\d{4})(\d)/, "$1-$2");
+}
+
 const formularioInicial = {
   nome: "",
   cnpj: "",
@@ -115,7 +147,7 @@ export default function Condominios() {
 
     setFormulario({
       nome: condominio.nome ?? "",
-      cnpj: condominio.cnpj ?? "",
+      cnpj: mascararCnpj(condominio.cnpj ?? ""),
       endereco: condominio.endereco ?? "",
       numero: condominio.numero ?? "",
       cidade: condominio.cidade ?? "",
@@ -440,179 +472,114 @@ export default function Condominios() {
             : "Cadastrar"
         }
       >
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: 2,
-            pt: 1,
-          }}
-        >
-          <TextField
-            label="Nome"
-            value={formulario.nome}
-            onChange={(event) =>
-              alterarCampo(
-                "nome",
-                event.target.value
-              )
-            }
-            fullWidth
-            required
-            sx={{
-              gridColumn: "1 / -1",
-            }}
-          />
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+          <Box>
+            <Typography sx={TITULO_SECAO}>Identificação</Typography>
 
-          <TextField
-            label="CNPJ"
-            value={formulario.cnpj}
-            onChange={(event) =>
-              alterarCampo(
-                "cnpj",
-                event.target.value
-              )
-            }
-            fullWidth
-            required
-          />
-
-          <TextField
-            label="Endereço"
-            value={formulario.endereco}
-            onChange={(event) =>
-              alterarCampo(
-                "endereco",
-                event.target.value
-              )
-            }
-            fullWidth
-            required
-          />
-
-          <TextField
-            label="Número"
-            value={formulario.numero}
-            onChange={(event) =>
-              alterarCampo(
-                "numero",
-                event.target.value
-              )
-            }
-            fullWidth
-            required
-          />
-
-          <TextField
-            label="Cidade"
-            value={formulario.cidade}
-            onChange={(event) =>
-              alterarCampo(
-                "cidade",
-                event.target.value
-              )
-            }
-            fullWidth
-            required
-          />
-
-          <FormControl fullWidth>
-            <InputLabel id="estado-label">
-              Estado
-            </InputLabel>
-
-            <Select
-              labelId="estado-label"
-              value={formulario.estado}
-              label="Estado"
-              onChange={(event) =>
-                alterarCampo(
-                  "estado",
-                  event.target.value
-                )
-              }
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: "1fr",
+                gap: 2,
+              }}
             >
-              <MenuItem value="AC">Acre - AC</MenuItem>
-              <MenuItem value="AL">
-                Alagoas - AL
-              </MenuItem>
-              <MenuItem value="AP">
-                Amapá - AP
-              </MenuItem>
-              <MenuItem value="AM">
-                Amazonas - AM
-              </MenuItem>
-              <MenuItem value="BA">
-                Bahia - BA
-              </MenuItem>
-              <MenuItem value="CE">
-                Ceará - CE
-              </MenuItem>
-              <MenuItem value="DF">
-                Distrito Federal - DF
-              </MenuItem>
-              <MenuItem value="ES">
-                Espírito Santo - ES
-              </MenuItem>
-              <MenuItem value="GO">
-                Goiás - GO
-              </MenuItem>
-              <MenuItem value="MA">
-                Maranhão - MA
-              </MenuItem>
-              <MenuItem value="MT">
-                Mato Grosso - MT
-              </MenuItem>
-              <MenuItem value="MS">
-                Mato Grosso do Sul - MS
-              </MenuItem>
-              <MenuItem value="MG">
-                Minas Gerais - MG
-              </MenuItem>
-              <MenuItem value="PA">
-                Pará - PA
-              </MenuItem>
-              <MenuItem value="PB">
-                Paraíba - PB
-              </MenuItem>
-              <MenuItem value="PR">
-                Paraná - PR
-              </MenuItem>
-              <MenuItem value="PE">
-                Pernambuco - PE
-              </MenuItem>
-              <MenuItem value="PI">
-                Piauí - PI
-              </MenuItem>
-              <MenuItem value="RJ">
-                Rio de Janeiro - RJ
-              </MenuItem>
-              <MenuItem value="RN">
-                Rio Grande do Norte - RN
-              </MenuItem>
-              <MenuItem value="RS">
-                Rio Grande do Sul - RS
-              </MenuItem>
-              <MenuItem value="RO">
-                Rondônia - RO
-              </MenuItem>
-              <MenuItem value="RR">
-                Roraima - RR
-              </MenuItem>
-              <MenuItem value="SC">
-                Santa Catarina - SC
-              </MenuItem>
-              <MenuItem value="SP">
-                São Paulo - SP
-              </MenuItem>
-              <MenuItem value="SE">
-                Sergipe - SE
-              </MenuItem>
-              <MenuItem value="TO">
-                Tocantins - TO
-              </MenuItem>
-            </Select>
-          </FormControl>
+              <TextField
+                label="Nome do condomínio"
+                value={formulario.nome}
+                onChange={(event) =>
+                  alterarCampo("nome", event.target.value)
+                }
+                fullWidth
+                required
+                autoFocus
+              />
+
+              <TextField
+                label="CNPJ"
+                value={formulario.cnpj}
+                onChange={(event) =>
+                  alterarCampo("cnpj", mascararCnpj(event.target.value))
+                }
+                placeholder="00.000.000/0000-00"
+                fullWidth
+                required
+                slotProps={{ htmlInput: { inputMode: "numeric" } }}
+              />
+            </Box>
+          </Box>
+
+          <Box>
+            <Typography sx={TITULO_SECAO}>Endereço</Typography>
+
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: {
+                  xs: "1fr",
+                  sm: "repeat(12, 1fr)",
+                },
+                gap: 2,
+              }}
+            >
+              <TextField
+                label="Endereço"
+                value={formulario.endereco}
+                onChange={(event) =>
+                  alterarCampo("endereco", event.target.value)
+                }
+                placeholder="Rua, avenida..."
+                fullWidth
+                required
+                sx={{ gridColumn: { sm: "span 8" } }}
+              />
+
+              <TextField
+                label="Número"
+                value={formulario.numero}
+                onChange={(event) =>
+                  alterarCampo("numero", event.target.value)
+                }
+                fullWidth
+                required
+                sx={{ gridColumn: { sm: "span 4" } }}
+              />
+
+              <TextField
+                label="Cidade"
+                value={formulario.cidade}
+                onChange={(event) =>
+                  alterarCampo("cidade", event.target.value)
+                }
+                fullWidth
+                required
+                sx={{ gridColumn: { sm: "span 8" } }}
+              />
+
+              <FormControl
+                fullWidth
+                required
+                sx={{ gridColumn: { sm: "span 4" } }}
+              >
+                <InputLabel id="estado-label">Estado</InputLabel>
+
+                <Select
+                  labelId="estado-label"
+                  value={formulario.estado}
+                  label="Estado"
+                  onChange={(event) =>
+                    alterarCampo("estado", event.target.value)
+                  }
+                  MenuProps={{ slotProps: { paper: { sx: { maxHeight: 320 } } } }}
+                >
+                  {ESTADOS.map(([sigla, nome]) => (
+                    <MenuItem key={sigla} value={sigla}>
+                      {nome} - {sigla}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </Box>
+          </Box>
         </Box>
       </FormDialog>
 
