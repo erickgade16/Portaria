@@ -1,0 +1,70 @@
+import { API_URL } from "./config";
+
+let token = null;
+let aoExpirar = null;
+
+export function definirToken(novo) {
+  token = novo;
+}
+
+export function definirAoExpirar(funcao) {
+  aoExpirar = funcao;
+}
+
+async function requisicao(caminho, opcoes = {}, comToken = true) {
+  let resposta;
+
+  try {
+    resposta = await fetch(`${API_URL}${caminho}`, {
+      ...opcoes,
+      headers: {
+        "Content-Type": "application/json",
+        ...(comToken && token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    });
+  } catch {
+    throw new Error("Não foi possível conectar ao servidor.");
+  }
+
+  const texto = await resposta.text();
+  let dados = null;
+
+  try {
+    dados = texto ? JSON.parse(texto) : null;
+  } catch {
+    dados = null;
+  }
+
+  if (resposta.status === 401 && comToken) {
+    if (aoExpirar) aoExpirar();
+    throw new Error("Sessão expirada. Entre novamente.");
+  }
+
+  if (!resposta.ok) {
+    throw new Error(dados?.message || "Não foi possível concluir a operação.");
+  }
+
+  return dados;
+}
+
+export function entrar(email, senha) {
+  return requisicao(
+    "/Auth/login-morador",
+    { method: "POST", body: JSON.stringify({ email, senha }) },
+    false
+  );
+}
+
+export const buscarPerfil = () => requisicao("/Morador/perfil");
+export const buscarEncomendas = () => requisicao("/Morador/encomendas");
+export const buscarAvisos = () => requisicao("/Morador/avisos");
+export const buscarAutorizacoes = () => requisicao("/Morador/autorizacoes");
+
+export const criarAutorizacao = (dados) =>
+  requisicao("/Morador/autorizacoes", {
+    method: "POST",
+    body: JSON.stringify(dados),
+  });
+
+export const cancelarAutorizacao = (id) =>
+  requisicao(`/Morador/autorizacoes/${id}/cancelar`, { method: "POST" });

@@ -6,6 +6,12 @@ public class CriarUsuarioRequest
 
     public int? ApartamentoId { get; set; }
 
+    // Alternativa ao ApartamentoId: se o apartamento ainda não existir,
+    // ele é cadastrado junto com o morador.
+    public string? Bloco { get; set; }
+
+    public string? NumeroApartamento { get; set; }
+
     public string Nome { get; set; } = string.Empty;
 
     public string? Email { get; set; }

@@ -114,7 +114,9 @@ public class UsuarioService
         var apartamentoId = await ValidarVinculoAsync(
             request.Perfil,
             condominioId,
-            request.ApartamentoId);
+            request.ApartamentoId,
+            request.Bloco,
+            request.NumeroApartamento);
 
         if (!string.IsNullOrWhiteSpace(request.Email))
         {
@@ -223,7 +225,9 @@ public class UsuarioService
         var apartamentoId = await ValidarVinculoAsync(
             request.Perfil,
             condominioId,
-            request.ApartamentoId);
+            request.ApartamentoId,
+            request.Bloco,
+            request.NumeroApartamento);
 
         if (!string.IsNullOrWhiteSpace(request.Email))
         {
@@ -307,7 +311,9 @@ public class UsuarioService
     private async Task<int?> ValidarVinculoAsync(
         PerfilUsuario perfil,
         int? condominioId,
-        int? apartamentoId)
+        int? apartamentoId,
+        string? bloco = null,
+        string? numeroApartamento = null)
     {
         if (perfil == PerfilUsuario.SuperAdmin)
         {
@@ -327,8 +333,49 @@ public class UsuarioService
 
         if (!apartamentoId.HasValue)
         {
-            throw new ArgumentException(
-                "O apartamento é obrigatório para o morador.");
+            var numero = numeroApartamento?.Trim();
+
+            if (string.IsNullOrWhiteSpace(numero))
+            {
+                throw new ArgumentException(
+                    "O apartamento é obrigatório para o morador.");
+            }
+
+            var blocoLimpo = string.IsNullOrWhiteSpace(bloco)
+                ? null
+                : bloco.Trim();
+
+            var existentes = await _apartamentos.ListarAsync(blocoLimpo);
+
+            var encontrado = existentes.FirstOrDefault(x =>
+                x.CondominioId == condominioId.Value &&
+                x.Numero == numero &&
+                string.IsNullOrWhiteSpace(x.Bloco) ==
+                    string.IsNullOrWhiteSpace(blocoLimpo));
+
+            if (encontrado != null)
+            {
+                if (!encontrado.Ativo)
+                {
+                    throw new ArgumentException(
+                        "Este apartamento está inativo. " +
+                        "Ative-o na tela de Apartamentos.");
+                }
+
+                return encontrado.Id;
+            }
+
+            var novo = new Apartamento
+            {
+                CondominioId = condominioId.Value,
+                Bloco = blocoLimpo,
+                Numero = numero,
+                Ativo = true
+            };
+
+            await _apartamentos.AdicionarAsync(novo);
+
+            return novo.Id;
         }
 
         var apartamento =
