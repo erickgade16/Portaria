@@ -12,14 +12,18 @@ import { definirAoExpirar, definirToken } from "./src/api";
 import { limparSessao, lerSessao, salvarSessao } from "./src/storage";
 import { cores } from "./src/ui";
 import Login from "./src/screens/Login";
+import Inicio from "./src/screens/Inicio";
+import Perfil from "./src/screens/Perfil";
 import Encomendas from "./src/screens/Encomendas";
 import Autorizacoes from "./src/screens/Autorizacoes";
 import Avisos from "./src/screens/Avisos";
 
 const ABAS = [
+  { id: "inicio", titulo: "Início", icone: "home", pagina: "Início", descricao: "O resumo do seu dia." },
   { id: "encomendas", titulo: "Encomendas", icone: "cube", pagina: "Encomendas", descricao: "Acompanhe o que chegou para o seu apartamento." },
   { id: "autorizacoes", titulo: "Visitas", icone: "people", pagina: "Autorização de entrada", descricao: "Avise a portaria de quem vai chegar." },
   { id: "avisos", titulo: "Avisos", icone: "notifications", pagina: "Avisos", descricao: "Recados da portaria e comunicados do condomínio." },
+  { id: "perfil", titulo: "Perfil", icone: "person", pagina: "Meu perfil", descricao: "Seus dados e o horário da portaria." },
 ];
 
 function iniciais(nome) {
@@ -34,7 +38,7 @@ function iniciais(nome) {
 export default function App() {
   const [sessao, setSessao] = useState(null);
   const [iniciando, setIniciando] = useState(true);
-  const [aba, setAba] = useState("encomendas");
+  const [aba, setAba] = useState("inicio");
 
   async function sair() {
     definirToken(null);
@@ -60,7 +64,7 @@ export default function App() {
   async function aoEntrar(nova) {
     definirToken(nova.token);
     await salvarSessao(nova);
-    setAba("encomendas");
+    setAba("inicio");
     setSessao(nova);
   }
 
@@ -120,13 +124,26 @@ export default function App() {
           </View>
 
           <Pressable
-            onPress={sair}
+            onPress={() => setAba("perfil")}
             style={{ flexDirection: "row", alignItems: "center" }}
           >
-            <Text style={{ color: "#94A3B8", marginRight: 6, fontSize: 13 }}>
+            <Text style={{ color: "#94A3B8", marginRight: 8, fontSize: 13 }}>
               {sessao.nome.split(" ")[0]}
             </Text>
-            <Ionicons name="log-out-outline" size={20} color="#94A3B8" />
+            <View
+              style={{
+                width: 32,
+                height: 32,
+                borderRadius: 8,
+                backgroundColor: "#1E293B",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Text style={{ color: "#fff", fontSize: 12, fontWeight: "700" }}>
+                {iniciais(sessao.nome)}
+              </Text>
+            </View>
           </Pressable>
         </View>
       </View>
@@ -149,9 +166,11 @@ export default function App() {
       </View>
 
       <View style={{ flex: 1, width: "100%", maxWidth: 720, alignSelf: "center" }}>
+        {aba === "inicio" && <Inicio sessao={sessao} irPara={setAba} />}
         {aba === "encomendas" && <Encomendas />}
         {aba === "autorizacoes" && <Autorizacoes sessao={sessao} />}
         {aba === "avisos" && <Avisos />}
+        {aba === "perfil" && <Perfil sessao={sessao} sair={sair} />}
       </View>
 
       <View style={{ backgroundColor: "#fff", paddingBottom: Platform.OS === "ios" ? 20 : 0 }}>
@@ -174,7 +193,7 @@ export default function App() {
               >
                 <View
                   style={{
-                    paddingHorizontal: 18,
+                    paddingHorizontal: 14,
                     paddingVertical: 5,
                     borderRadius: 8,
                     backgroundColor: ativa ? cores.primariaClara : "transparent",
@@ -188,7 +207,7 @@ export default function App() {
                 </View>
                 <Text
                   style={{
-                    fontSize: 12,
+                    fontSize: 11,
                     marginTop: 2,
                     fontWeight: ativa ? "700" : "500",
                     color: ativa ? cores.primaria : cores.suave,

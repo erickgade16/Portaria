@@ -98,6 +98,8 @@ export default function Autorizacoes({ sessao }) {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
   const [aberto, setAberto] = useState(false);
+  const [filtroTipo, setFiltroTipo] = useState(0);
+  const [filtroSit, setFiltroSit] = useState("Todas");
 
   const [nome, setNome] = useState("");
   const [documento, setDocumento] = useState("");
@@ -121,6 +123,12 @@ export default function Autorizacoes({ sessao }) {
   useEffect(() => {
     carregar();
   }, [carregar]);
+
+  const filtrados = itens.filter(
+    (i) =>
+      (filtroTipo === 0 || i.tipo === filtroTipo) &&
+      (filtroSit === "Todas" || i.situacao === filtroSit)
+  );
 
   function abrir() {
     setNome("");
@@ -172,17 +180,54 @@ export default function Autorizacoes({ sessao }) {
     <View style={{ flex: 1 }}>
       <FlatList
         contentContainerStyle={{ padding: 16, paddingBottom: 110 }}
-        data={itens}
+        data={filtrados}
         keyExtractor={(i) => String(i.id)}
         refreshControl={
           <RefreshControl refreshing={carregando} onRefresh={carregar} />
         }
-        ListHeaderComponent={<Erro texto={erro} />}
+        ListHeaderComponent={
+          <View>
+            <Erro texto={erro} />
+
+            {itens.length > 0 && (
+              <View style={{ marginBottom: 4 }}>
+                <Text style={[estilos.suave, { marginBottom: 6 }]}>Tipo</Text>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                  <Chip texto="Todos" ativo={filtroTipo === 0} onPress={() => setFiltroTipo(0)} />
+                  {TIPOS.map((t) => (
+                    <Chip
+                      key={t.valor}
+                      texto={t.texto}
+                      ativo={filtroTipo === t.valor}
+                      onPress={() => setFiltroTipo(t.valor)}
+                    />
+                  ))}
+                </ScrollView>
+
+                <Text style={[estilos.suave, { marginBottom: 6 }]}>Situação</Text>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                  {["Todas", "Aguardando", "Entrou", "Cancelada", "Vencida"].map((s) => (
+                    <Chip
+                      key={s}
+                      texto={s}
+                      ativo={filtroSit === s}
+                      onPress={() => setFiltroSit(s)}
+                    />
+                  ))}
+                </ScrollView>
+              </View>
+            )}
+          </View>
+        }
         ListEmptyComponent={
           carregando ? null : (
             <Vazio
               icone="people-outline"
-              texto="Avise a portaria de quem vai chegar."
+              texto={
+                itens.length > 0
+                  ? "Nada encontrado com esses filtros."
+                  : "Avise a portaria de quem vai chegar."
+              }
             />
           )
         }

@@ -66,12 +66,15 @@ public class ComunicadoService
                 $"Selecione no máximo {MaximoMoradores} moradores por envio.");
         }
 
-        // Resumo guardado no histórico: texto sem o {nome}.
-        var resumo = Regex.Replace(
-                Regex.Replace(mensagem, @"\{nome\}", "", RegexOptions.IgnoreCase),
-                @"\s+",
-                " ")
-            .Trim();
+        // Resumo guardado no histórico: texto sem o {nome}. Tira a saudação
+        // junto ("Olá, {nome}! ") para não sobrar "Olá, !".
+        var semSaudacao = Regex.Replace(
+            mensagem,
+            @"(?:(?:ol[aá]|oi)[,\s]*)?\{nome\}\s*[!,.:]?\s*",
+            "",
+            RegexOptions.IgnoreCase);
+
+        var resumo = Regex.Replace(semSaudacao, @"\s+", " ").Trim();
 
         if (resumo.Length > TamanhoMaximoResumo)
         {

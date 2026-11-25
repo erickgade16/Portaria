@@ -1,9 +1,19 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { FlatList, RefreshControl, Text, View } from "react-native";
+import {
+  FlatList,
+  Modal,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { buscarEncomendas } from "../api";
 import {
   Erro,
   IconeRedondo,
+  Linha,
   Selo,
   Vazio,
   cores,
@@ -24,6 +34,7 @@ export default function Encomendas() {
   const [itens, setItens] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
+  const [detalhe, setDetalhe] = useState(null);
 
   const carregar = useCallback(async () => {
     try {
@@ -44,7 +55,12 @@ export default function Encomendas() {
     (i) => i.status === "Aguardando" || i.status === "AguardandoRetirada"
   ).length;
 
+  const sd = detalhe
+    ? STATUS[detalhe.status] || { ...PADRAO, texto: detalhe.status }
+    : PADRAO;
+
   return (
+    <>
     <FlatList
       contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
       data={itens}
@@ -97,7 +113,10 @@ export default function Encomendas() {
         const s = STATUS[item.status] || { ...PADRAO, texto: item.status };
 
         return (
-          <View style={estilos.card}>
+          <Pressable
+            onPress={() => setDetalhe(item)}
+            style={({ pressed }) => [estilos.card, { opacity: pressed ? 0.85 : 1 }]}
+          >
             <View style={estilos.linha}>
               <IconeRedondo nome={s.icone} cor={s.cor} fundo={s.fundo} />
               <View style={{ flex: 1 }}>
@@ -134,9 +153,75 @@ export default function Encomendas() {
                 <Text style={estilos.suave}>{item.observacao}</Text>
               )}
             </View>
-          </View>
+          </Pressable>
         );
       }}
     />
+
+    <Modal
+      visible={Boolean(detalhe)}
+      transparent
+      animationType="slide"
+      onRequestClose={() => setDetalhe(null)}
+    >
+      <View
+        style={{
+          flex: 1,
+          justifyContent: "flex-end",
+          backgroundColor: "rgba(15,23,42,0.45)",
+        }}
+      >
+        <Pressable style={{ flex: 1 }} onPress={() => setDetalhe(null)} />
+
+        <View
+          style={{
+            backgroundColor: "#fff",
+            borderTopLeftRadius: 16,
+            borderTopRightRadius: 16,
+            padding: 22,
+            maxHeight: "85%",
+            width: "100%",
+            maxWidth: 560,
+            alignSelf: "center",
+          }}
+        >
+          <View style={[estilos.linha, { marginBottom: 12 }]}>
+            <IconeRedondo nome={sd.icone} cor={sd.cor} fundo={sd.fundo} />
+            <View style={{ flex: 1 }}>
+              <Text style={[estilos.titulo, { fontSize: 18 }]}>
+                {detalhe?.transportadora || "Encomenda"}
+              </Text>
+              {!!detalhe && <Selo texto={sd.texto} cor={sd.cor} fundo={sd.fundo} />}
+            </View>
+            <Pressable onPress={() => setDetalhe(null)}>
+              <Ionicons name="close" size={24} color={cores.suave} />
+            </Pressable>
+          </View>
+
+          {!!detalhe && (
+            <ScrollView>
+              <Linha rotulo="Para" valor={detalhe.nomeMorador} />
+              <Linha rotulo="Código de rastreio" valor={detalhe.codigoRastreio} />
+              <Linha
+                rotulo="Chegou em"
+                valor={formatarData(detalhe.dataRecebimento)}
+              />
+              <Linha
+                rotulo="Retirada em"
+                valor={detalhe.dataRetirada ? formatarData(detalhe.dataRetirada) : ""}
+              />
+              <Linha rotulo="Observação" valor={detalhe.observacao} />
+
+              {sd.texto === "Na portaria" && (
+                <Text style={[estilos.suave, { marginTop: 14 }]}>
+                  Retire na portaria com um documento.
+                </Text>
+              )}
+            </ScrollView>
+          )}
+        </View>
+      </View>
+    </Modal>
+    </>
   );
 }

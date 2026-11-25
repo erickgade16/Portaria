@@ -215,3 +215,46 @@ export const estilos = StyleSheet.create({
     marginRight: 12,
   },
 });
+
+export function formatarTelefone(valor) {
+  const d = String(valor || "").replace(/\D/g, "");
+
+  if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+  if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+
+  return valor || "";
+}
+
+export function formatarHora(valor) {
+  return valor ? String(valor).slice(0, 5) : "";
+}
+
+export function Linha({ rotulo, valor }) {
+  if (!valor) return null;
+
+  return (
+    <View
+      style={{
+        flexDirection: "row",
+        justifyContent: "space-between",
+        paddingVertical: 10,
+        borderBottomWidth: 1,
+        borderBottomColor: cores.borda,
+      }}
+    >
+      <Text style={{ color: cores.suave, fontSize: 14 }}>{rotulo}</Text>
+      <Text
+        style={{
+          color: cores.texto,
+          fontSize: 14,
+          fontWeight: "600",
+          flex: 1,
+          textAlign: "right",
+          marginLeft: 16,
+        }}
+      >
+        {valor}
+      </Text>
+    </View>
+  );
+}

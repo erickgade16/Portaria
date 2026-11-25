@@ -127,9 +127,21 @@ public class MoradorAppService
             {
                 Id = x.Id,
                 Tipo = x.Tipo.ToString(),
-                Descricao = x.Descricao,
+                Descricao = LimparSaudacao(x.Descricao),
                 DataEnvio = x.DataEnvio
             })
             .ToList();
+    }
+
+    // Comunicados antigos foram guardados como "Olá, ! Aviso...".
+    private static string? LimparSaudacao(string? texto)
+    {
+        return texto == null
+            ? null
+            : System.Text.RegularExpressions.Regex.Replace(
+                texto,
+                @"^\s*(?:ol[aá]|oi)[,\s]*!\s*",
+                "",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
     }
 }
