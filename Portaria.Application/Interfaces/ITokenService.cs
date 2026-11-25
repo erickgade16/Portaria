@@ -6,5 +6,6 @@ public interface ITokenService
         int userId,
         int? condominioId,
         string nome,
-        string perfil);
+        string perfil,
+        int? minutosDeValidade = null);
 }

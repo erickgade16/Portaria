@@ -141,6 +141,11 @@ public class UsuarioService
         if (request.Perfil == PerfilUsuario.Morador)
         {
             ValidarWhatsAppMorador(whatsApp);
+
+            if (!string.IsNullOrEmpty(request.Senha))
+            {
+                ValidarAcessoMorador(request.Email, request.Senha);
+            }
         }
 
         await ValidarWhatsAppUnicoAsync(whatsApp, null, apartamentoId);
@@ -159,10 +164,12 @@ public class UsuarioService
             DataCadastro = DateTime.UtcNow
         };
 
-        // Morador não tem conta: só recebe aviso no WhatsApp.
-        // O hash é de um valor aleatório, então ninguém consegue logar.
+        // Morador só acessa o aplicativo se tiver e-mail e senha.
+        // Sem senha, o hash é de um valor aleatório e ninguém consegue logar.
         var senha = request.Perfil == PerfilUsuario.Morador
-            ? Guid.NewGuid().ToString("N")
+            ? (string.IsNullOrEmpty(request.Senha)
+                ? Guid.NewGuid().ToString("N")
+                : request.Senha)
             : request.Senha;
 
         usuario.SenhaHash = _passwordHasher.HashPassword(
@@ -247,6 +254,17 @@ public class UsuarioService
         usuario.CondominioId = condominioId;
         usuario.ApartamentoId = apartamentoId;
         usuario.Perfil = request.Perfil;
+
+        // Morador: define ou troca a senha do aplicativo (vazio mantém).
+        if (request.Perfil == PerfilUsuario.Morador &&
+            !string.IsNullOrEmpty(request.Senha))
+        {
+            ValidarAcessoMorador(usuario.Email, request.Senha);
+
+            usuario.SenhaHash = _passwordHasher.HashPassword(
+                usuario,
+                request.Senha);
+        }
 
         var atualizado =
             await _repository.AtualizarAsync(usuario);
@@ -380,6 +398,23 @@ public class UsuarioService
         {
             throw new ArgumentException(
                 "WhatsApp inválido. Use DDD + número.");
+        }
+    }
+
+    // Para o morador entrar no aplicativo: e-mail válido e senha de 6+.
+    private static void ValidarAcessoMorador(string? email, string senha)
+    {
+        if (string.IsNullOrWhiteSpace(email) ||
+            !Regex.IsMatch(email.Trim(), @"^[^\s@]+@[^\s@]+\.[^\s@]+$"))
+        {
+            throw new ArgumentException(
+                "Informe um e-mail válido para o morador acessar o aplicativo.");
+        }
+
+        if (senha.Length < 6)
+        {
+            throw new ArgumentException(
+                "A senha deve ter pelo menos 6 caracteres.");
         }
     }
 

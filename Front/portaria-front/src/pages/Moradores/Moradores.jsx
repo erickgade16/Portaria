@@ -49,6 +49,8 @@ import {
 const formularioInicial = {
   nome: "",
   whatsApp: "",
+  email: "",
+  senha: "",
   condominioId: "",
   bloco: "",
   numeroApartamento: "",
@@ -225,6 +227,8 @@ export default function Moradores() {
     setForm({
       nome: morador.nome || "",
       whatsApp: formatarTelefone(morador.whatsApp),
+      email: morador.email || "",
+      senha: "",
       condominioId: morador.condominioId ?? "",
       bloco: morador.bloco || "",
       numeroApartamento: morador.numeroApartamento || "",
@@ -250,6 +254,16 @@ export default function Moradores() {
 
     if (!telefoneValido(form.whatsApp)) {
       return "WhatsApp inválido. Use DDD + número, ex.: (11) 98873-3392.";
+    }
+
+    if (form.senha) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+        return "Informe um e-mail válido para o morador acessar o aplicativo.";
+      }
+
+      if (form.senha.length < 6) {
+        return "A senha deve ter pelo menos 6 caracteres.";
+      }
     }
 
     if (isSuperAdmin && !form.condominioId) {
@@ -278,8 +292,8 @@ export default function Moradores() {
       perfil: PERFIL.MORADOR,
       // A API guarda só os dígitos do WhatsApp.
       whatsApp: somenteDigitos(form.whatsApp),
-      email: null,
-      senha: null,
+      email: form.email.trim() || null,
+      senha: form.senha || null,
       condominioId: isSuperAdmin ? form.condominioId : null,
       apartamentoId: null,
     };
@@ -582,6 +596,34 @@ export default function Moradores() {
             onChange={(e) =>
               alterarCampo("whatsApp", formatarTelefone(e.target.value))
             }
+          />
+
+          <Divider />
+
+          <Typography sx={{ fontWeight: 600, color: "#0F172A" }}>
+            Acesso ao aplicativo (opcional)
+          </Typography>
+
+          <TextField
+            label="E-mail"
+            type="email"
+            fullWidth
+            value={form.email}
+            onChange={(e) => alterarCampo("email", e.target.value)}
+          />
+
+          <TextField
+            label={modoEdicao ? "Nova senha" : "Senha"}
+            type="password"
+            fullWidth
+            autoComplete="new-password"
+            helperText={
+              modoEdicao
+                ? "Deixe em branco para manter a senha atual."
+                : "Com e-mail e senha o morador entra no aplicativo. Mínimo de 6 caracteres."
+            }
+            value={form.senha}
+            onChange={(e) => alterarCampo("senha", e.target.value)}
           />
 
           {erro && (

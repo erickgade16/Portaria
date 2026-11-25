@@ -1,0 +1,73 @@
+namespace Portaria.Application.DTO.MoradorApp;
+
+public class MoradorLoginResponse
+{
+    public string Token { get; set; } = string.Empty;
+
+    public int UsuarioId { get; set; }
+
+    public string Nome { get; set; } = string.Empty;
+
+    public string Perfil { get; set; } = string.Empty;
+
+    public int? CondominioId { get; set; }
+
+    public string? NomeCondominio { get; set; }
+
+    public int? ApartamentoId { get; set; }
+
+    public string? Bloco { get; set; }
+
+    public string? NumeroApartamento { get; set; }
+}
+
+public class MoradorPerfilResponse
+{
+    public int Id { get; set; }
+
+    public string Nome { get; set; } = string.Empty;
+
+    public string? WhatsApp { get; set; }
+
+    public string? NomeCondominio { get; set; }
+
+    public string? Bloco { get; set; }
+
+    public string? NumeroApartamento { get; set; }
+
+    public string? HorarioAbertura { get; set; }
+
+    public string? HorarioFechamento { get; set; }
+}
+
+public class MoradorEncomendaResponse
+{
+    public int Id { get; set; }
+
+    public string? Transportadora { get; set; }
+
+    public string? CodigoRastreio { get; set; }
+
+    public string? Observacao { get; set; }
+
+    // Aguardando, Retirada ou Contestada.
+    public string Status { get; set; } = string.Empty;
+
+    public string NomeMorador { get; set; } = string.Empty;
+
+    public DateTime DataRecebimento { get; set; }
+
+    public DateTime? DataRetirada { get; set; }
+}
+
+public class MoradorAvisoResponse
+{
+    public int Id { get; set; }
+
+    // Motoboy, IFood, Visita, Outro ou Comunicado.
+    public string Tipo { get; set; } = string.Empty;
+
+    public string? Descricao { get; set; }
+
+    public DateTime DataEnvio { get; set; }
+}

@@ -12,5 +12,9 @@ public class AtualizarUsuarioRequest
 
     public string? WhatsApp { get; set; }
 
+    // Só para morador: define ou troca a senha de acesso ao aplicativo.
+    // Vazio mantém a senha atual.
+    public string? Senha { get; set; }
+
     public PerfilUsuario Perfil { get; set; }
 }

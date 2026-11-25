@@ -90,6 +90,7 @@ public class UsuarioRepository : IUsuarioRepository
         existente.CondominioId = usuario.CondominioId;
         existente.ApartamentoId = usuario.ApartamentoId;
         existente.Perfil = usuario.Perfil;
+        existente.SenhaHash = usuario.SenhaHash;
 
         await _context.SaveChangesAsync();
 

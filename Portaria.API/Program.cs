@@ -12,12 +12,17 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("FrontEnd", policy =>
     {
         policy
-            .WithOrigins("http://localhost:5173")
+            .WithOrigins(
+                "http://localhost:5173",
+                // app do morador rodando no navegador (Expo web)
+                "http://localhost:8081",
+                "http://localhost:19006")
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
@@ -89,6 +94,9 @@ builder.Services.AddScoped<AssinaturaService>();
 
 builder.Services.AddScoped<IAutorizacaoEntradaRepository, AutorizacaoEntradaRepository>();
 builder.Services.AddScoped<AutorizacaoEntradaService>();
+
+// App do morador
+builder.Services.AddScoped<MoradorAppService>();
 
 var app = builder.Build();
 

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Portaria.Application.DTO.MoradorApp;
 using Portaria.Application.DTOs.Auth;
 using Portaria.Application.Interfaces;
 using Portaria.Domain.Entities;
@@ -86,6 +87,83 @@ public class AuthController : ControllerBase
             Perfil = usuario.Perfil.ToString(),
             CondominioId = usuario.CondominioId,
             NomeCondominio = usuario.Condominio?.Nome
+        });
+    }
+
+    // Login do morador no aplicativo (e-mail e senha cadastrados no morador).
+    // A equipe continua usando /login; cada rota só aceita o seu perfil.
+    [HttpPost("login-morador")]
+    public async Task<IActionResult> LoginMorador(
+        [FromBody] LoginRequest request)
+    {
+        var email = request.Email?.Trim();
+
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            return CredenciaisInvalidas();
+        }
+
+        var usuario = await _context.Usuarios
+            .Include(x => x.Condominio)
+            .Include(x => x.Apartamento)
+            .FirstOrDefaultAsync(x => x.Email == email);
+
+        if (usuario is null ||
+            usuario.Perfil != PerfilUsuario.Morador ||
+            usuario.ApartamentoId is null)
+        {
+            return CredenciaisInvalidas();
+        }
+
+        if (!usuario.Ativo)
+        {
+            return Unauthorized(new { message = "Usuário inativo." });
+        }
+
+        if (usuario.Condominio is { Ativo: false })
+        {
+            return Unauthorized(new { message = "O condomínio está inativo." });
+        }
+
+        PasswordVerificationResult senhaOk;
+
+        try
+        {
+            senhaOk = _passwordHasher.VerifyHashedPassword(
+                usuario,
+                usuario.SenhaHash,
+                request.Senha ?? string.Empty);
+        }
+        catch (FormatException)
+        {
+            // Morador cadastrado sem acesso ao aplicativo.
+            return CredenciaisInvalidas();
+        }
+
+        if (senhaOk == PasswordVerificationResult.Failed)
+        {
+            return CredenciaisInvalidas();
+        }
+
+        // No celular a pessoa fica logada por mais tempo (7 dias).
+        var token = _tokenService.GenerateToken(
+            usuario.Id,
+            usuario.CondominioId,
+            usuario.Nome,
+            usuario.Perfil.ToString(),
+            7 * 24 * 60);
+
+        return Ok(new MoradorLoginResponse
+        {
+            Token = token,
+            UsuarioId = usuario.Id,
+            Nome = usuario.Nome,
+            Perfil = usuario.Perfil.ToString(),
+            CondominioId = usuario.CondominioId,
+            NomeCondominio = usuario.Condominio?.Nome,
+            ApartamentoId = usuario.ApartamentoId,
+            Bloco = usuario.Apartamento?.Bloco,
+            NumeroApartamento = usuario.Apartamento?.Numero
         });
     }
 

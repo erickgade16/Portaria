@@ -198,6 +198,63 @@ public class AutorizacaoEntradaService
         return Mapear(autorizacao, Hoje);
     }
 
+    // ---- Aplicativo do morador: sempre limitado ao apartamento dele ----
+
+    private async Task<Usuario> ObterMoradorLogadoAsync()
+    {
+        var morador = await _usuarios.ObterPorIdAsync(_usuarioLogado.UsuarioId);
+
+        if (morador == null ||
+            !morador.Ativo ||
+            morador.Perfil != PerfilUsuario.Morador ||
+            morador.ApartamentoId == null ||
+            morador.CondominioId == null)
+        {
+            throw new InvalidOperationException("Morador inválido.");
+        }
+
+        return morador;
+    }
+
+    public async Task<List<AutorizacaoResponse>> ListarDoMoradorAsync()
+    {
+        var morador = await ObterMoradorLogadoAsync();
+        var hoje = Hoje;
+
+        var itens = await _repository.ListarAsync(
+            morador.CondominioId,
+            hoje.AddDays(-DiasDeHistorico));
+
+        return itens
+            .Where(x => x.ApartamentoId == morador.ApartamentoId)
+            .Select(x => Mapear(x, hoje))
+            .ToList();
+    }
+
+    // O morador é sempre quem está logado; o app não escolhe o morador.
+    public Task<AutorizacaoResponse> CriarComoMoradorAsync(
+        CriarAutorizacaoRequest request)
+    {
+        request.MoradorId = _usuarioLogado.UsuarioId;
+
+        return CriarAsync(request);
+    }
+
+    public async Task<AutorizacaoResponse?> CancelarComoMoradorAsync(int id)
+    {
+        var morador = await ObterMoradorLogadoAsync();
+
+        var autorizacao = await _repository.ObterParaLeituraAsync(id);
+
+        if (autorizacao == null ||
+            autorizacao.ApartamentoId != morador.ApartamentoId)
+        {
+            return null;
+        }
+
+        return await CancelarAsync(id);
+    }
+
     private async Task<AutorizacaoResponse> ObterRespostaAsync(int id)
     {
         var autorizacao = await _repository.ObterParaLeituraAsync(id);

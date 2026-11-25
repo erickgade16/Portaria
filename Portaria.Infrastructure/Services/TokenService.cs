@@ -20,7 +20,8 @@ public class TokenService : ITokenService
     int userId,
     int? condominioId,
     string nome,
-    string perfil)
+    string perfil,
+    int? minutosDeValidade = null)
     {
         var key = _configuration["Jwt:Key"]
             ?? throw new InvalidOperationException(
@@ -29,11 +30,12 @@ public class TokenService : ITokenService
         var issuer = _configuration["Jwt:Issuer"];
         var audience = _configuration["Jwt:Audience"];
 
-        var expiration = int.TryParse(
-            _configuration["Jwt:ExpirationInMinutes"],
-            out var minutes)
-                ? minutes
-                : 60;
+        var expiration = minutosDeValidade ??
+            (int.TryParse(
+                _configuration["Jwt:ExpirationInMinutes"],
+                out var minutes)
+                    ? minutes
+                    : 60);
 
         var claims = new List<Claim>
     {
