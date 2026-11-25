@@ -518,8 +518,8 @@ export async function salvarAssinatura(condominioId, dados) {
   return requisicao(`/Assinaturas/${condominioId}`, {
     method: "PUT",
     body: {
-      plano: String(dados.plano ?? "").trim(),
-      valorMensal: Number(dados.valorMensal),
+      periodicidade: dados.periodicidade === "Anual" ? 2 : 1,
+      valor: Number(dados.valor),
       diaVencimento: Number(dados.diaVencimento),
       dataInicio: textoOuNull(dados.dataInicio),
       suspensa: Boolean(dados.suspensa),

@@ -15,6 +15,8 @@ import {
   Paper,
   Switch,
   TextField,
+  ToggleButton,
+  ToggleButtonGroup,
   Tooltip,
   Typography,
 } from "@mui/material";
@@ -45,8 +47,6 @@ const SITUACOES = {
 };
 
 const FORMAS = ["PIX", "Boleto", "Cartão", "Transferência", "Dinheiro", "Outro"];
-
-const PLANOS_SUGERIDOS = ["Básico", "Profissional", "Completo"];
 
 function dinheiro(valor) {
   return Number(valor ?? 0).toLocaleString("pt-BR", {
@@ -193,7 +193,7 @@ export default function Planos() {
     return {
       comPlano: comPlano.length,
       total: dados.itens.length,
-      previsto: ativos.reduce((s, x) => s + x.valorMensal, 0),
+      previsto: ativos.reduce((s, x) => s + (x.valorMensalEquivalente ?? 0), 0),
       atrasados: atrasados.length,
       valorAtrasado: atrasados.reduce((s, x) => s + x.valorEmAtraso, 0),
       semPlano: dados.itens.filter((x) => !x.temPlano).length,
@@ -205,7 +205,7 @@ export default function Planos() {
       dados.itens.map((x) => ({
         ...x,
         id: x.condominioId,
-        planoTexto: x.temPlano ? x.plano : "—",
+        planoTexto: x.temPlano ? x.periodicidade : "—",
       })),
     [dados.itens]
   );
@@ -215,8 +215,8 @@ export default function Planos() {
   function abrirPlano(item) {
     setPlanoAlvo(item);
     setFormPlano({
-      plano: item.plano ?? "",
-      valorMensal: item.temPlano ? String(item.valorMensal) : "",
+      periodicidade: item.periodicidade || "Mensal",
+      valor: item.temPlano ? String(item.valor).replace(".", ",") : "",
       diaVencimento: String(item.temPlano ? item.diaVencimento : 10),
       dataInicio: item.temPlano ? soData(item.dataInicio) : hojeIso(),
       suspensa: Boolean(item.suspensa),
@@ -230,7 +230,7 @@ export default function Planos() {
 
       const item = await salvarAssinatura(planoAlvo.condominioId, {
         ...formPlano,
-        valorMensal: String(formPlano.valorMensal).replace(",", "."),
+        valor: String(formPlano.valor).replace(",", "."),
       });
 
       atualizarItem(item);
@@ -249,7 +249,7 @@ export default function Planos() {
     setPagamentoAlvo(item);
     setFormPagamento({
       competencia: item.competenciasEmAberto?.[0] ?? "",
-      valor: String(item.valorMensal),
+      valor: String(item.valor),
       dataPagamento: hojeIso(),
       forma: "PIX",
       observacao: "",
@@ -321,9 +321,12 @@ export default function Planos() {
     { field: "condominioNome", label: "Condomínio" },
     { field: "planoTexto", label: "Plano" },
     {
-      field: "valorMensal",
-      label: "Mensalidade",
-      render: (row) => (row.temPlano ? dinheiro(row.valorMensal) : "—"),
+      field: "valor",
+      label: "Valor",
+      render: (row) =>
+        row.temPlano
+          ? `${dinheiro(row.valor)} / ${row.periodicidade === "Anual" ? "ano" : "mês"}`
+          : "—",
     },
     {
       field: "diaVencimento",
@@ -417,14 +420,14 @@ export default function Planos() {
 
       <PageTable
         titulo="Planos e cobrança"
-        descricao="Controle da mensalidade de cada condomínio: plano, vencimento e pagamentos."
+        descricao="Controle da cobrança de cada condomínio: plano mensal ou anual, vencimento e pagamentos."
         columns={columns}
         rows={rows}
         loading={loading}
         emptyMessage="Nenhum condomínio cadastrado."
         search={{
           enabled: true,
-          placeholder: "Buscar condomínio ou plano...",
+          placeholder: "Buscar condomínio...",
           fields: ["condominioNome", "planoTexto"],
         }}
         filters={[
@@ -443,7 +446,7 @@ export default function Planos() {
         ]}
         sortOptions={[
           { field: "condominioNome", label: "Condomínio" },
-          { field: "valorMensal", label: "Mensalidade" },
+          { field: "valor", label: "Valor" },
         ]}
         rowsPerPage={10}
       />
@@ -457,36 +460,34 @@ export default function Planos() {
         loading={salvando}
       >
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
-          <Box>
-            <TextField
-              fullWidth
-              label="Plano"
-              value={formPlano.plano ?? ""}
-              onChange={(e) =>
-                setFormPlano((f) => ({ ...f, plano: e.target.value }))
-              }
-            />
-
-            <Box sx={{ display: "flex", gap: 1, mt: 1 }}>
-              {PLANOS_SUGERIDOS.map((p) => (
-                <Chip
-                  key={p}
-                  size="small"
-                  variant="outlined"
-                  label={p}
-                  onClick={() => setFormPlano((f) => ({ ...f, plano: p }))}
-                />
-              ))}
-            </Box>
-          </Box>
+          <ToggleButtonGroup
+            exclusive
+            fullWidth
+            color="primary"
+            value={formPlano.periodicidade ?? "Mensal"}
+            onChange={(_, v) =>
+              v && setFormPlano((f) => ({ ...f, periodicidade: v }))
+            }
+          >
+            <ToggleButton value="Mensal" sx={{ textTransform: "none" }}>
+              Mensal
+            </ToggleButton>
+            <ToggleButton value="Anual" sx={{ textTransform: "none" }}>
+              Anual
+            </ToggleButton>
+          </ToggleButtonGroup>
 
           <Box sx={{ display: "flex", gap: 2 }}>
             <TextField
               fullWidth
-              label="Mensalidade (R$)"
-              value={formPlano.valorMensal ?? ""}
+              label={
+                formPlano.periodicidade === "Anual"
+                  ? "Valor por ano (R$)"
+                  : "Valor por mês (R$)"
+              }
+              value={formPlano.valor ?? ""}
               onChange={(e) =>
-                setFormPlano((f) => ({ ...f, valorMensal: e.target.value }))
+                setFormPlano((f) => ({ ...f, valor: e.target.value }))
               }
               placeholder="Ex.: 199,90"
             />
