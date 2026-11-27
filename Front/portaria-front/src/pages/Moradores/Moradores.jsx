@@ -303,10 +303,10 @@ export default function Moradores() {
 
       if (modoEdicao) {
         await editarUsuario(selecionado.id, dados);
-        mostrarMensagem("Morador atualizado com sucesso.");
+        mostrarMensagem(`Morador ${form.nome.trim()} atualizado.`);
       } else {
         await criarUsuario(dados);
-        mostrarMensagem("Morador cadastrado com sucesso.");
+        mostrarMensagem(`Morador ${form.nome.trim()} cadastrado.`);
       }
 
       setDialogOpen(false);
@@ -337,7 +337,9 @@ export default function Moradores() {
 
       setConfirmOpen(false);
       mostrarMensagem(
-        selecionado.ativo ? "Morador desativado." : "Morador ativado."
+        selecionado.ativo
+          ? `${selecionado.nome} foi desativado e deixa de receber avisos.`
+          : `${selecionado.nome} foi ativado.`
       );
 
       setSelecionado(null);

@@ -184,7 +184,7 @@ export default function Perfil() {
 
       setSnackbar({
         open: true,
-        message: "Dados atualizados com sucesso.",
+        message: "Seus dados foram atualizados.",
         severity: "success",
       });
     } catch (error) {
@@ -231,7 +231,7 @@ export default function Perfil() {
       setFormSenha(formularioSenhaInicial);
       setSnackbar({
         open: true,
-        message: "Senha alterada com sucesso.",
+        message: "Sua senha foi alterada. Use a nova senha no próximo acesso.",
         severity: "success",
       });
     } catch (error) {

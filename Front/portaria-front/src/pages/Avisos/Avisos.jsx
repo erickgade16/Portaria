@@ -225,7 +225,9 @@ export default function Avisos() {
 
       await criarAviso({ ...form, descricao });
 
-      mostrarMensagem("Aviso registrado.");
+      mostrarMensagem(
+        `Aviso enviado a ${morador.nome} e registrado no histórico.`
+      );
       setForm((anterior) => ({ ...anterior, descricao: "" }));
 
       await carregarAvisos();

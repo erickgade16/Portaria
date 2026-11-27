@@ -157,12 +157,14 @@ export default function Apartamentos() {
         condominioId: isSuperAdmin ? form.condominioId : null,
       };
 
+      const rotulo = [form.bloco?.trim() && `Bloco ${form.bloco.trim()}`, `Apto ${form.numero.trim()}`].filter(Boolean).join(" · ");
+
       if (modoEdicao) {
         await editarApartamento(selecionado.id, dados);
-        mostrarMensagem("Apartamento atualizado com sucesso.");
+        mostrarMensagem(`Apartamento ${rotulo} atualizado.`);
       } else {
         await criarApartamento(dados);
-        mostrarMensagem("Apartamento cadastrado com sucesso.");
+        mostrarMensagem(`Apartamento ${rotulo} cadastrado.`);
       }
 
       setDialogOpen(false);
@@ -191,8 +193,8 @@ export default function Apartamentos() {
       setConfirmOpen(false);
       mostrarMensagem(
         selecionado.ativo
-          ? "Apartamento desativado."
-          : "Apartamento ativado."
+          ? `Apartamento ${[selecionado.bloco && `Bloco ${selecionado.bloco}`, `Apto ${selecionado.numero}`].filter(Boolean).join(" · ")} desativado.`
+          : `Apartamento ${[selecionado.bloco && `Bloco ${selecionado.bloco}`, `Apto ${selecionado.numero}`].filter(Boolean).join(" · ")} ativado.`
       );
 
       await carregar();

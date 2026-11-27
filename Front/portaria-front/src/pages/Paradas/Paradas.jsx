@@ -194,7 +194,9 @@ export default function Paradas() {
 
       await registrarAvisoEncomenda(encomenda.id);
 
-      mostrarMensagem("Aviso registrado.");
+      mostrarMensagem(
+        `Aviso enviado a ${encomenda.nomeMorador || "o morador"} e registrado no histórico.`
+      );
     } catch (error) {
       console.error(error);
       mostrarMensagem(

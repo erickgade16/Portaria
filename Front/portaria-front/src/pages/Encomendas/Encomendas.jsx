@@ -276,10 +276,14 @@ export default function Encomendas() {
 
       if (modoEdicao) {
         await editarEncomenda(selecionada.id, form);
-        mostrarMensagem("Encomenda atualizada com sucesso.");
+        mostrarMensagem(
+          `Encomenda${form.transportadora ? ` (${form.transportadora})` : ""} atualizada.`
+        );
       } else {
         criadaAgora = await criarEncomenda(form);
-        mostrarMensagem("Encomenda registrada com sucesso.");
+        mostrarMensagem(
+          `Encomenda${form.transportadora ? ` (${form.transportadora})` : ""} registrada.`
+        );
       }
 
       setDialogOpen(false);
@@ -329,7 +333,9 @@ export default function Encomendas() {
       await registrarAvisoChegadaEncomenda(aviso.encomenda.id);
 
       setAviso(null);
-      mostrarMensagem("Aviso registrado.");
+      mostrarMensagem(
+        `Aviso enviado a ${aviso.encomenda?.nomeMorador || "o morador"} e registrado no histórico.`
+      );
     } catch (error) {
       console.error(error);
       mostrarMensagem(
@@ -356,7 +362,11 @@ export default function Encomendas() {
       await registrarRetiradaEncomenda(selecionada.id);
 
       setConfirmOpen(false);
-      mostrarMensagem("Retirada registrada com sucesso.");
+      mostrarMensagem(
+        `Retirada registrada${
+          selecionada.nomeMorador ? ` para ${selecionada.nomeMorador}` : ""
+        }.`
+      );
 
       await carregar();
     } catch (error) {

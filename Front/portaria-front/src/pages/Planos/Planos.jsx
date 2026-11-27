@@ -263,7 +263,17 @@ export default function Planos() {
 
       atualizarItem(item);
       setPlanoAlvo(null);
-      mostrarMensagem("Plano salvo.");
+      const tipo = item.periodicidade === "Anual" ? "anual" : "mensal";
+      const nome = item.condominioNome || planoAlvo.condominioNome;
+      let texto = `Plano ${tipo} de ${dinheiro(item.valor)} salvo para ${nome}.`;
+
+      if (item.suspensa) {
+        texto += " Contrato suspenso: não gera cobrança.";
+      } else if (item.proximoVencimento) {
+        texto += ` Próximo vencimento: ${formatarData(item.proximoVencimento)}.`;
+      }
+
+      mostrarMensagem(texto);
     } catch (error) {
       mostrarMensagem(error.message || "Erro ao salvar o plano.", "error");
     } finally {
@@ -298,7 +308,20 @@ export default function Planos() {
 
       atualizarItem(item);
       setPagamentoAlvo(null);
-      mostrarMensagem("Pagamento registrado.");
+      const nome = item.condominioNome || pagamentoAlvo.condominioNome;
+      const periodo = rotuloCompetencia(
+        formPagamento.competencia,
+        item.periodicidade === "Anual"
+      );
+      let texto = `Pagamento de ${dinheiro(
+        Number(String(formPagamento.valor).replace(",", "."))
+      )} (${periodo}) registrado para ${nome}.`;
+
+      if (item.proximoVencimento) {
+        texto += ` Próximo vencimento: ${formatarData(item.proximoVencimento)}.`;
+      }
+
+      mostrarMensagem(texto);
 
       // Atualiza o "recebido no mês" dos cards.
       carregar();

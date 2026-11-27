@@ -91,9 +91,12 @@ export default function Solicitacoes() {
   async function aprovar() {
     try {
       setSalvando(true);
+      const nome = aprovando.nome;
       await aprovarSolicitacaoCadastro(aprovando.id);
       setAprovando(null);
-      mostrarMensagem("Cadastro aprovado. O morador já pode entrar no app.");
+      mostrarMensagem(
+        `Cadastro de ${nome} aprovado. Ele já pode entrar no app com o e-mail e a senha que escolheu.`
+      );
       await carregar();
     } catch (error) {
       mostrarMensagem(error.message || "Erro ao aprovar.", "error");
@@ -105,10 +108,11 @@ export default function Solicitacoes() {
   async function recusar() {
     try {
       setSalvando(true);
+      const nome = recusando.nome;
       await recusarSolicitacaoCadastro(recusando.id, motivo.trim());
       setRecusando(null);
       setMotivo("");
-      mostrarMensagem("Solicitação recusada.");
+      mostrarMensagem(`Solicitação de ${nome} recusada.`);
       await carregar();
     } catch (error) {
       mostrarMensagem(error.message || "Erro ao recusar.", "error");

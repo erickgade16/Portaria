@@ -239,10 +239,12 @@ export default function Usuarios() {
 
       if (modoEdicao) {
         await editarUsuario(usuarioSelecionado.id, dados);
-        mostrarMensagem("Usuário atualizado com sucesso.");
+        mostrarMensagem(`${form.nome.trim()} atualizado.`);
       } else {
         await criarUsuario(dados);
-        mostrarMensagem("Usuário criado com sucesso.");
+        mostrarMensagem(
+          `${form.nome.trim()} adicionado à equipe. Ele já pode entrar com o e-mail cadastrado.`
+        );
       }
 
       setDialogOpen(false);
@@ -274,8 +276,8 @@ export default function Usuarios() {
       setConfirmOpen(false);
       mostrarMensagem(
         usuarioSelecionado.ativo
-          ? "Usuário desativado."
-          : "Usuário ativado."
+          ? `${usuarioSelecionado.nome} foi desativado e não consegue mais entrar.`
+          : `${usuarioSelecionado.nome} foi ativado e já pode entrar.`
       );
 
       setUsuarioSelecionado(null);

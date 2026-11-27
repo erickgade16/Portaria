@@ -232,7 +232,9 @@ export default function Autorizacoes() {
 
       setItens((atual) => [nova, ...atual]);
       setModalAberto(false);
-      mostrarMensagem("Autorização registrada.");
+      mostrarMensagem(
+        `Autorização de ${nova.nomeVisitante || "visitante"} registrada.`
+      );
     } catch (error) {
       mostrarMensagem(error.message || "Erro ao registrar a autorização.", "error");
     } finally {
@@ -243,7 +245,12 @@ export default function Autorizacoes() {
   async function registrarEntrada(item) {
     try {
       atualizarItem(await registrarEntradaAutorizacao(item.id));
-      mostrarMensagem(`Entrada de ${item.nomeVisitante} registrada.`);
+      mostrarMensagem(
+        `Entrada de ${item.nomeVisitante} registrada às ${new Date().toLocaleTimeString(
+          "pt-BR",
+          { hour: "2-digit", minute: "2-digit" }
+        )}.`
+      );
     } catch (error) {
       mostrarMensagem(error.message || "Erro ao registrar a entrada.", "error");
     }
@@ -254,7 +261,9 @@ export default function Autorizacoes() {
 
     try {
       atualizarItem(await cancelarAutorizacao(item.id));
-      mostrarMensagem("Autorização cancelada.");
+      mostrarMensagem(
+        `Autorização de ${item.nomeVisitante || "visitante"} cancelada.`
+      );
     } catch (error) {
       mostrarMensagem(error.message || "Erro ao cancelar.", "error");
     } finally {

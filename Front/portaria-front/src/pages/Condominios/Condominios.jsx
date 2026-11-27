@@ -221,13 +221,13 @@ export default function Condominios() {
         );
 
         mostrarMensagem(
-          "Condomínio atualizado com sucesso."
+          `Condomínio ${formulario.nome.trim()} atualizado.`
         );
       } else {
         await criarCondominio(formulario);
 
         mostrarMensagem(
-          "Condomínio criado com sucesso."
+          `Condomínio ${formulario.nome.trim()} criado. Defina o plano dele em Planos e cobrança.`
         );
       }
 
@@ -283,11 +283,11 @@ export default function Condominios() {
       );
 
       mostrarMensagem(
-        `Condomínio ${
+        `Condomínio ${condominioStatus.nome} ${
           condominioStatus.ativo
             ? "desativado"
             : "ativado"
-        } com sucesso.`,
+        }.`,
         "success"
       );
 

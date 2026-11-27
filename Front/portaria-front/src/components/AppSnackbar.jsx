@@ -9,7 +9,7 @@ export default function AppSnackbar({
   return (
     <Snackbar
       open={open}
-      autoHideDuration={2000}
+      autoHideDuration={5000}
       onClose={onClose}
       anchorOrigin={{
         vertical: "top",
@@ -22,6 +22,9 @@ export default function AppSnackbar({
         variant="filled"
         sx={{
           width: "100%",
+          maxWidth: 560,
+          alignItems: "center",
+          fontWeight: 600,
         }}
       >
         {message}

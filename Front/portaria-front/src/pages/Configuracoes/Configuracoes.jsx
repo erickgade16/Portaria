@@ -344,7 +344,9 @@ export default function Configuracoes({ onNavegar }) {
       );
 
       mostrarMensagem(
-        ativo ? "Condomínio desativado." : "Condomínio ativado."
+        `Condomínio ${condominioAtual?.nome ?? ""} ${
+          ativo ? "desativado" : "ativado"
+        }.`.replace("  ", " ")
       );
     } catch (error) {
       console.error(error);
@@ -369,7 +371,9 @@ export default function Configuracoes({ onNavegar }) {
       );
 
       mostrarMensagem(
-        usuario.ativo ? "Usuário desativado." : "Usuário ativado."
+        usuario.ativo
+          ? `${usuario.nome} foi desativado e não consegue mais entrar.`
+          : `${usuario.nome} foi ativado e já pode entrar.`
       );
     } catch (error) {
       console.error(error);

@@ -301,8 +301,8 @@ export default function Administradores() {
 
       mostrarMensagem(
         modoEdicao
-          ? "Administrador atualizado com sucesso."
-          : "Administrador criado com sucesso."
+          ? `Administrador ${form.nome.trim()} atualizado.`
+          : `Administrador ${form.nome.trim()} criado. Ele já pode entrar com o e-mail cadastrado.`
       );
 
       await carregarAdministradores();
@@ -363,8 +363,8 @@ export default function Administradores() {
 
       mostrarMensagem(
         administradorSelecionado.ativo
-          ? "Administrador desativado."
-          : "Administrador ativado."
+          ? `${administradorSelecionado.nome} foi desativado e não consegue mais entrar no sistema.`
+          : `${administradorSelecionado.nome} foi ativado e já pode entrar no sistema.`
       );
 
       await carregarAdministradores();
