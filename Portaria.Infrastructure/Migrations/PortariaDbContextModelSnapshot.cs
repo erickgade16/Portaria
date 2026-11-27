@@ -335,6 +335,9 @@ namespace Portaria.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime?>("AlertaParadaEm")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("ApartamentoId")
                         .HasColumnType("int");
 

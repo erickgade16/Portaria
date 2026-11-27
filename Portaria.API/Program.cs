@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Portaria.API.Workers;
 using Portaria.Application.Interfaces;
 using Portaria.Application.Services;
 using Portaria.Infrastructure.Data;
@@ -96,6 +97,9 @@ builder.Services.AddScoped<AssinaturaService>();
 
 builder.Services.AddScoped<IAutorizacaoEntradaRepository, AutorizacaoEntradaRepository>();
 builder.Services.AddScoped<AutorizacaoEntradaService>();
+
+// Avisa o morador quando a encomenda passa 24 h parada na portaria.
+builder.Services.AddHostedService<EncomendaParadaWorker>();
 
 // App do morador
 builder.Services.AddScoped<MoradorAppService>();

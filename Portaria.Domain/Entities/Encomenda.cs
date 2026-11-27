@@ -32,6 +32,9 @@ public class Encomenda
 
     public DateTime? DataRetirada { get; set; }
 
+    // Quando o aviso de "encomenda parada" (24 h sem retirar) foi enviado.
+    public DateTime? AlertaParadaEm { get; set; }
+
     public DateTime CriadoEm { get; set; } = DateTime.UtcNow;
 
     public Condominio Condominio { get; set; } = null!;
