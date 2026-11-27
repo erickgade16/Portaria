@@ -22,6 +22,7 @@ public class UsuarioRepository : IUsuarioRepository
         var query = _context.Usuarios
             .AsNoTracking()
             .Include(x => x.Apartamento)
+            .Include(x => x.Condominio)
             .AsQueryable();
 
         if (condominioId.HasValue)
@@ -52,6 +53,7 @@ public class UsuarioRepository : IUsuarioRepository
         return await _context.Usuarios
             .AsNoTracking()
             .Include(x => x.Apartamento)
+            .Include(x => x.Condominio)
             .FirstOrDefaultAsync(x => x.Id == id);
     }
 

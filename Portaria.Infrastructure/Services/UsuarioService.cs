@@ -483,6 +483,7 @@ public class UsuarioService
             Id = usuario.Id,
 
             CondominioId = usuario.CondominioId,
+            NomeCondominio = usuario.Condominio?.Nome,
             ApartamentoId = usuario.ApartamentoId,
 
             Bloco = usuario.Apartamento?.Bloco,
