@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Portaria.Application.DTO.Encomendas;
 using Portaria.Domain.Entities;
 using Portaria.Infrastructure.Services;
@@ -115,7 +116,10 @@ public class EncomendasController : ControllerBase
     }
 
     [HttpPatch("{id:int}/retirada")]
-    public async Task<IActionResult> RegistrarRetirada(int id)
+    public async Task<IActionResult> RegistrarRetirada(
+        int id,
+        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)]
+        RegistrarRetiradaRequest? request)
     {
         var usuarioIdClaim =
             User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -132,7 +136,8 @@ public class EncomendasController : ControllerBase
         {
             await _service.RegistrarRetiradaAsync(
                 id,
-                usuarioId);
+                usuarioId,
+                request?.Codigo);
 
             return Ok(new
             {

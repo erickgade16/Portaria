@@ -172,6 +172,21 @@ export function formatarData(valor) {
   );
 }
 
+// "27 de novembro de 2026 às 04:00" (tela de detalhe do aviso).
+export function formatarDataCompleta(valor) {
+  if (!valor) return "";
+  const d = dataUtc(valor);
+  return (
+    d.toLocaleDateString("pt-BR", {
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+    }) +
+    " às " +
+    d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+  );
+}
+
 export function formatarDia(valor) {
   if (!valor) return "";
   return new Date(valor).toLocaleDateString("pt-BR", {

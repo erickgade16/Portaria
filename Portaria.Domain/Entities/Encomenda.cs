@@ -22,6 +22,10 @@ public class Encomenda
 
     public string? Observacao { get; set; }
 
+    // Código de 4 dígitos que o morador informa na retirada (como uma
+    // assinatura). Só o morador vê; encomendas antigas não têm.
+    public string? CodigoRetirada { get; set; }
+
     public StatusEncomenda Status { get; set; }
 
     public DateTime DataRecebimento { get; set; }

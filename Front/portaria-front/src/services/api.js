@@ -625,9 +625,10 @@ export async function registrarAvisoChegadaEncomenda(id) {
   });
 }
 
-export async function registrarRetiradaEncomenda(id) {
+export async function registrarRetiradaEncomenda(id, codigo) {
   return requisicao(`/Encomendas/${id}/retirada`, {
     method: "PATCH",
+    body: { codigo: String(codigo ?? "").trim() || null },
     mensagemErro: "Não foi possível registrar a retirada.",
   });
 }

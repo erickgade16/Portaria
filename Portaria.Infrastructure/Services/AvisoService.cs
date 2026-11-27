@@ -12,17 +12,20 @@ public class AvisoService
     private readonly IApartamentoRepository _apartamentos;
     private readonly IUsuarioRepository _usuarios;
     private readonly IUsuarioLogado _usuarioLogado;
+    private readonly IPushSender _push;
 
     public AvisoService(
         IAvisoRepository repository,
         IApartamentoRepository apartamentos,
         IUsuarioRepository usuarios,
-        IUsuarioLogado usuarioLogado)
+        IUsuarioLogado usuarioLogado,
+        IPushSender push)
     {
         _repository = repository;
         _apartamentos = apartamentos;
         _usuarios = usuarios;
         _usuarioLogado = usuarioLogado;
+        _push = push;
     }
 
     private bool EhSuperAdmin =>
@@ -129,8 +132,31 @@ public class AvisoService
                 "Não foi possível consultar o aviso criado.");
         }
 
+        await _push.EnviarAsync(
+            new[] { morador.Id },
+            TituloPush(aviso.Tipo),
+            descricao ?? TextoPadraoPush(aviso.Tipo),
+            new { aba = "avisos" });
+
         return Mapear(criado);
     }
+
+    private static string TituloPush(TipoAviso tipo) => tipo switch
+    {
+        TipoAviso.Motoboy => "Motoboy na portaria",
+        TipoAviso.IFood => "Entrega na portaria",
+        TipoAviso.Visita => "Visita na portaria",
+        TipoAviso.Comunicado => "Comunicado da portaria",
+        _ => "Aviso da portaria"
+    };
+
+    private static string TextoPadraoPush(TipoAviso tipo) => tipo switch
+    {
+        TipoAviso.Motoboy => "Um motoboy está esperando por você na portaria.",
+        TipoAviso.IFood => "Sua entrega chegou na portaria.",
+        TipoAviso.Visita => "Você tem uma visita na portaria.",
+        _ => "A portaria enviou um aviso para você."
+    };
 
     private static AvisoResponse Mapear(AvisoMorador aviso)
     {

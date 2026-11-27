@@ -50,6 +50,9 @@ public class MoradorEncomendaResponse
 
     public string? Observacao { get; set; }
 
+    // Código que o morador informa na portaria ao retirar (só enquanto aguarda).
+    public string? CodigoRetirada { get; set; }
+
     // Aguardando, Retirada ou Contestada.
     public string Status { get; set; } = string.Empty;
 
@@ -69,7 +72,18 @@ public class MoradorAvisoResponse
 
     public string? Descricao { get; set; }
 
+    // Texto completo (comunicados); no aviso rápido é o mesmo da Descricao.
+    public string? Mensagem { get; set; }
+
+    // Quem da portaria enviou; vazio nos avisos automáticos de encomenda.
+    public string? NomeEnviadoPor { get; set; }
+
     public DateTime DataEnvio { get; set; }
+}
+
+public class RegistrarPushRequest
+{
+    public string Token { get; set; } = string.Empty;
 }
 
 public class AtualizarDadosMoradorRequest

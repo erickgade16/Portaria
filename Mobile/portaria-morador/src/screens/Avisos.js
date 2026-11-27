@@ -1,7 +1,26 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { FlatList, RefreshControl, Text, View } from "react-native";
+import {
+  FlatList,
+  Modal,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { buscarAvisos } from "../api";
-import { Erro, IconeRedondo, Vazio, cores, estilos, formatarData } from "../ui";
+import {
+  Botao,
+  Erro,
+  IconeRedondo,
+  Linha,
+  Vazio,
+  cores,
+  estilos,
+  formatarData,
+  formatarDataCompleta,
+} from "../ui";
 
 const TIPOS = {
   Motoboy: { texto: "Motoboy", icone: "bicycle" },
@@ -12,10 +31,15 @@ const TIPOS = {
   Encomenda: { texto: "Encomenda", icone: "cube" },
 };
 
+function tipoDe(item) {
+  return TIPOS[item.tipo] || { texto: item.tipo, icone: "notifications" };
+}
+
 export default function Avisos() {
   const [itens, setItens] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
+  const [aberto, setAberto] = useState(null);
 
   const carregar = useCallback(async () => {
     try {
@@ -32,44 +56,123 @@ export default function Avisos() {
     carregar();
   }, [carregar]);
 
-  return (
-    <FlatList
-      contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
-      data={itens}
-      keyExtractor={(i) => String(i.id)}
-      refreshControl={
-        <RefreshControl refreshing={carregando} onRefresh={carregar} />
-      }
-      ListHeaderComponent={<Erro texto={erro} />}
-      ListEmptyComponent={
-        carregando ? null : (
-          <Vazio icone="notifications-off-outline" texto="Nenhum aviso recebido." />
-        )
-      }
-      renderItem={({ item }) => {
-        const t = TIPOS[item.tipo] || { texto: item.tipo, icone: "notifications" };
+  const t = aberto ? tipoDe(aberto) : null;
+  const texto = aberto ? aberto.mensagem || aberto.descricao : "";
 
-        return (
-          <View style={estilos.card}>
-            <View style={estilos.linha}>
-              <IconeRedondo
-                nome={t.icone}
-                cor={cores.primaria}
-                fundo={cores.primariaClara}
-              />
-              <View style={{ flex: 1 }}>
-                <Text style={estilos.titulo}>{t.texto}</Text>
-                <Text style={estilos.suave}>{formatarData(item.dataEnvio)}</Text>
+  return (
+    <>
+      <FlatList
+        contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
+        data={itens}
+        keyExtractor={(i) => String(i.id)}
+        refreshControl={
+          <RefreshControl refreshing={carregando} onRefresh={carregar} />
+        }
+        ListHeaderComponent={<Erro texto={erro} />}
+        ListEmptyComponent={
+          carregando ? null : (
+            <Vazio icone="notifications-off-outline" texto="Nenhum aviso recebido." />
+          )
+        }
+        renderItem={({ item }) => {
+          const tipo = tipoDe(item);
+
+          return (
+            <Pressable
+              onPress={() => setAberto(item)}
+              style={({ pressed }) => [estilos.card, pressed && { opacity: 0.8 }]}
+            >
+              <View style={estilos.linha}>
+                <IconeRedondo
+                  nome={tipo.icone}
+                  cor={cores.primaria}
+                  fundo={cores.primariaClara}
+                />
+                <View style={{ flex: 1 }}>
+                  <Text style={estilos.titulo}>{tipo.texto}</Text>
+                  <Text style={estilos.suave}>{formatarData(item.dataEnvio)}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={cores.suave} />
               </View>
-            </View>
-            {!!item.descricao && (
-              <Text style={{ marginTop: 12, color: cores.texto, lineHeight: 20 }}>
-                {item.descricao}
-              </Text>
-            )}
-          </View>
-        );
-      }}
-    />
+              {!!item.descricao && (
+                <Text
+                  numberOfLines={3}
+                  style={{ marginTop: 12, color: cores.texto, lineHeight: 20 }}
+                >
+                  {item.descricao}
+                </Text>
+              )}
+            </Pressable>
+          );
+        }}
+      />
+
+      <Modal
+        visible={!!aberto}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setAberto(null)}
+      >
+        <Pressable
+          onPress={() => setAberto(null)}
+          style={{
+            flex: 1,
+            backgroundColor: "rgba(15,23,42,0.5)",
+            justifyContent: "flex-end",
+          }}
+        >
+          {aberto && (
+            <Pressable
+              onPress={() => {}}
+              style={{
+                backgroundColor: "#fff",
+                borderTopLeftRadius: 20,
+                borderTopRightRadius: 20,
+                padding: 20,
+                paddingBottom: 28,
+                maxHeight: "85%",
+                width: "100%",
+                maxWidth: 720,
+                alignSelf: "center",
+              }}
+            >
+              <View style={[estilos.linha, { marginBottom: 16 }]}>
+                <IconeRedondo
+                  nome={t.icone}
+                  cor={cores.primaria}
+                  fundo={cores.primariaClara}
+                />
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 18, fontWeight: "700", color: cores.texto }}>
+                    {t.texto}
+                  </Text>
+                  <Text style={estilos.suave}>{formatarData(aberto.dataEnvio)}</Text>
+                </View>
+              </View>
+
+              <ScrollView style={{ flexGrow: 0, marginBottom: 12 }}>
+                <Text style={{ color: cores.texto, fontSize: 15, lineHeight: 22 }}>
+                  {texto || "Sem mensagem adicional."}
+                </Text>
+              </ScrollView>
+
+              <Linha rotulo="Recebido em" valor={formatarDataCompleta(aberto.dataEnvio)} />
+              <Linha
+                rotulo="Enviado por"
+                valor={
+                  aberto.nomeEnviadoPor
+                    ? `${aberto.nomeEnviadoPor} (portaria)`
+                    : "Portaria"
+                }
+              />
+
+              <View style={{ marginTop: 20 }}>
+                <Botao titulo="Fechar" secundario onPress={() => setAberto(null)} />
+              </View>
+            </Pressable>
+          )}
+        </Pressable>
+      </Modal>
+    </>
   );
 }

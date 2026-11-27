@@ -69,6 +69,18 @@ export const criarAutorizacao = (dados) =>
 export const cancelarAutorizacao = (id) =>
   requisicao(`/Morador/autorizacoes/${id}/cancelar`, { method: "POST" });
 
+export const registrarPush = (token) =>
+  requisicao("/Morador/push-token", {
+    method: "PUT",
+    body: JSON.stringify({ token }),
+  });
+
+export const removerPush = (token) =>
+  requisicao("/Morador/push-token/remover", {
+    method: "POST",
+    body: JSON.stringify({ token }),
+  });
+
 export const atualizarDados = (dados) =>
   requisicao("/Morador/perfil", {
     method: "PUT",

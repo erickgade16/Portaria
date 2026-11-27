@@ -184,6 +184,10 @@ namespace Portaria.Infrastructure.Migrations
                     b.Property<int>("EnviadoPorId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Mensagem")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
                     b.Property<int>("MoradorId")
                         .HasColumnType("int");
 
@@ -294,6 +298,35 @@ namespace Portaria.Infrastructure.Migrations
                     b.ToTable("ConfiguracoesCondominio", (string)null);
                 });
 
+            modelBuilder.Entity("Portaria.Domain.Entities.DispositivoPush", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("DataAtualizacao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Token")
+                        .IsUnique();
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("DispositivosPush", (string)null);
+                });
+
             modelBuilder.Entity("Portaria.Domain.Entities.Encomenda", b =>
                 {
                     b.Property<int>("Id")
@@ -308,6 +341,10 @@ namespace Portaria.Infrastructure.Migrations
                     b.Property<string>("CodigoRastreio")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("CodigoRetirada")
+                        .HasMaxLength(4)
+                        .HasColumnType("nvarchar(4)");
 
                     b.Property<int>("CondominioId")
                         .HasColumnType("int");
@@ -648,6 +685,17 @@ namespace Portaria.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Condominio");
+                });
+
+            modelBuilder.Entity("Portaria.Domain.Entities.DispositivoPush", b =>
+                {
+                    b.HasOne("Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
                 });
 
             modelBuilder.Entity("Portaria.Domain.Entities.Encomenda", b =>

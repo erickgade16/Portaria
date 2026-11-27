@@ -12,17 +12,20 @@ public class ComunicadoService
     private const int MaximoMoradores = 500;
 
     private readonly IWhatsAppSender _whatsApp;
+    private readonly IPushSender _push;
     private readonly IAvisoRepository _avisos;
     private readonly IUsuarioRepository _usuarios;
     private readonly IUsuarioLogado _usuarioLogado;
 
     public ComunicadoService(
         IWhatsAppSender whatsApp,
+        IPushSender push,
         IAvisoRepository avisos,
         IUsuarioRepository usuarios,
         IUsuarioLogado usuarioLogado)
     {
         _whatsApp = whatsApp;
+        _push = push;
         _avisos = avisos;
         _usuarios = usuarios;
         _usuarioLogado = usuarioLogado;
@@ -81,6 +84,8 @@ public class ComunicadoService
             resumo = resumo[..TamanhoMaximoResumo];
         }
 
+        var enviadosIds = new List<int>();
+
         var resposta = new EnviarComunicadoResponse
         {
             Simulado = _whatsApp.Simulado,
@@ -92,6 +97,20 @@ public class ComunicadoService
             var resultado = await EnviarParaMoradorAsync(id, mensagem, resumo);
 
             resposta.Resultados.Add(resultado);
+
+            if (resultado.Sucesso)
+            {
+                enviadosIds.Add(id);
+            }
+        }
+
+        if (enviadosIds.Count > 0)
+        {
+            await _push.EnviarAsync(
+                enviadosIds,
+                "Comunicado da portaria",
+                resumo.Length > 120 ? resumo[..120] + "…" : resumo,
+                new { aba = "avisos" });
         }
 
         resposta.Enviados = resposta.Resultados.Count(r => r.Sucesso);
@@ -158,6 +177,7 @@ public class ComunicadoService
             EnviadoPorId = _usuarioLogado.UsuarioId,
             Tipo = TipoAviso.Comunicado,
             Descricao = resumo,
+            Mensagem = texto,
             DataEnvio = DateTime.UtcNow
         });
 

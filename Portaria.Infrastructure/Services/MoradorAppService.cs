@@ -140,6 +140,65 @@ public class MoradorAppService
         await _context.SaveChangesAsync();
     }
 
+    public async Task RegistrarPushAsync(string? token)
+    {
+        token = token?.Trim();
+
+        if (string.IsNullOrEmpty(token) ||
+            token.Length > 200 ||
+            !(token.StartsWith("ExponentPushToken[") ||
+              token.StartsWith("ExpoPushToken[")))
+        {
+            throw new ArgumentException("Token de notificação inválido.");
+        }
+
+        var morador = await ObterMoradorAsync();
+
+        var existente = await _context.DispositivosPush
+            .FirstOrDefaultAsync(x => x.Token == token);
+
+        if (existente == null)
+        {
+            _context.DispositivosPush.Add(new DispositivoPush
+            {
+                UsuarioId = morador.Id,
+                Token = token,
+                DataAtualizacao = DateTime.UtcNow
+            });
+        }
+        else
+        {
+            // O aparelho trocou de conta: o token passa para quem entrou.
+            existente.UsuarioId = morador.Id;
+            existente.DataAtualizacao = DateTime.UtcNow;
+        }
+
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task RemoverPushAsync(string? token)
+    {
+        token = token?.Trim();
+
+        if (string.IsNullOrEmpty(token))
+        {
+            return;
+        }
+
+        var morador = await ObterMoradorAsync();
+
+        var existente = await _context.DispositivosPush
+            .FirstOrDefaultAsync(x =>
+                x.Token == token && x.UsuarioId == morador.Id);
+
+        if (existente != null)
+        {
+            _context.DispositivosPush.Remove(existente);
+
+            await _context.SaveChangesAsync();
+        }
+    }
+
     // Guarda só os dígitos (DDD + número), sem o 55 do país.
     private static string? NormalizarWhatsApp(string? valor)
     {
@@ -172,6 +231,7 @@ public class MoradorAppService
                 x.Transportadora,
                 x.CodigoRastreio,
                 x.Observacao,
+                x.CodigoRetirada,
                 x.Status,
                 NomeMorador = x.Morador.Nome,
                 x.DataRecebimento,
@@ -186,6 +246,9 @@ public class MoradorAppService
                 Transportadora = x.Transportadora,
                 CodigoRastreio = x.CodigoRastreio,
                 Observacao = x.Observacao,
+                CodigoRetirada = x.Status == StatusEncomenda.AguardandoRetirada
+                    ? x.CodigoRetirada
+                    : null,
                 Status = x.Status switch
                 {
                     StatusEncomenda.Retirada => "Retirada",
@@ -210,7 +273,15 @@ public class MoradorAppService
             .Where(x => x.MoradorId == morador.Id)
             .OrderByDescending(x => x.DataEnvio)
             .Take(50)
-            .Select(x => new { x.Id, x.Tipo, x.Descricao, x.DataEnvio })
+            .Select(x => new
+            {
+                x.Id,
+                x.Tipo,
+                x.Descricao,
+                x.Mensagem,
+                NomeEnviadoPor = x.EnviadoPor.Nome,
+                x.DataEnvio
+            })
             .ToListAsync();
 
         var avisos = itens
@@ -219,6 +290,8 @@ public class MoradorAppService
                 Id = x.Id,
                 Tipo = x.Tipo.ToString(),
                 Descricao = LimparSaudacao(x.Descricao),
+                Mensagem = LimparSaudacao(x.Mensagem ?? x.Descricao),
+                NomeEnviadoPor = x.NomeEnviadoPor,
                 DataEnvio = x.DataEnvio
             })
             .ToList();

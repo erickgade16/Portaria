@@ -26,7 +26,6 @@ import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 
 import PageTable from "../../components/PageTable";
 import FormDialog from "../../components/FormDialog";
-import ConfirmDialog from "../../components/ConfirmDialog";
 import AppSnackbar from "../../components/AppSnackbar";
 import StatusEncomendaChip from "../../components/StatusEncomendaChip";
 import HistoricoEncomenda from "../../components/HistoricoEncomenda";
@@ -99,7 +98,7 @@ function Indicador({ titulo, valor, cor }) {
 }
 
 export default function Encomendas() {
-  const { isSuperAdmin } = useAuth();
+  const { isSuperAdmin, isPorteiro } = useAuth();
   const config = useConfiguracao();
 
   const [encomendas, setEncomendas] = useState([]);
@@ -121,6 +120,10 @@ export default function Encomendas() {
 
   const [form, setForm] = useState(formularioInicial);
   const [erro, setErro] = useState("");
+
+  // Retirada: o morador informa o código de 4 dígitos que vê no aplicativo.
+  const [codigoRetirada, setCodigoRetirada] = useState("");
+  const [erroRetirada, setErroRetirada] = useState("");
 
   // Aviso ao morador no WhatsApp: { encomenda, nova, mensagem } ou null.
   const [aviso, setAviso] = useState(null);
@@ -350,16 +353,24 @@ export default function Encomendas() {
 
   function solicitarRetirada(encomenda) {
     setSelecionada(encomenda);
+    setCodigoRetirada("");
+    setErroRetirada("");
     setConfirmOpen(true);
   }
 
   async function confirmarRetirada() {
     if (!selecionada) return;
 
+    if (selecionada.exigeCodigo && isPorteiro && codigoRetirada.length !== 4) {
+      setErroRetirada("Peça ao morador o código de 4 dígitos que aparece no aplicativo.");
+      return;
+    }
+
     try {
       setRetiradaLoading(true);
+      setErroRetirada("");
 
-      await registrarRetiradaEncomenda(selecionada.id);
+      await registrarRetiradaEncomenda(selecionada.id, codigoRetirada);
 
       setConfirmOpen(false);
       mostrarMensagem(
@@ -371,10 +382,7 @@ export default function Encomendas() {
       await carregar();
     } catch (error) {
       console.error(error);
-      mostrarMensagem(
-        error?.message || "Erro ao registrar retirada.",
-        "error"
-      );
+      setErroRetirada(error?.message || "Erro ao registrar retirada.");
     } finally {
       setRetiradaLoading(false);
     }
@@ -663,18 +671,85 @@ export default function Encomendas() {
         </Box>
       </FormDialog>
 
-      <ConfirmDialog
+      <Dialog
         open={confirmOpen}
-        title="Registrar retirada?"
-        message={
-          selecionada
-            ? `Confirme que ${selecionada.nomeMorador} (${selecionada.apartamento}) retirou a encomenda.`
-            : ""
-        }
-        onClose={() => setConfirmOpen(false)}
-        onConfirm={confirmarRetirada}
-        loading={retiradaLoading}
-      />
+        onClose={() => !retiradaLoading && setConfirmOpen(false)}
+        fullWidth
+        maxWidth="xs"
+        PaperProps={{ sx: { borderRadius: 3 } }}
+      >
+        <DialogTitle sx={{ fontWeight: 700, color: "#0F172A" }}>
+          Registrar retirada
+        </DialogTitle>
+
+        <DialogContent>
+          {selecionada && (
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+              <Typography sx={{ color: "#475569" }}>
+                Confirme que {selecionada.nomeMorador} (
+                {formatarApartamento(
+                  selecionada.bloco,
+                  selecionada.numeroApartamento
+                )}
+                ) retirou a encomenda.
+              </Typography>
+
+              {selecionada.exigeCodigo && (
+                <TextField
+                  label="Código de retirada"
+                  value={codigoRetirada}
+                  onChange={(e) =>
+                    setCodigoRetirada(
+                      e.target.value.replace(/\D/g, "").slice(0, 4)
+                    )
+                  }
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") confirmarRetirada();
+                  }}
+                  autoFocus
+                  fullWidth
+                  placeholder="0000"
+                  inputProps={{
+                    inputMode: "numeric",
+                    maxLength: 4,
+                    style: { letterSpacing: 8, fontSize: 22, textAlign: "center" },
+                  }}
+                  helperText={
+                    isPorteiro
+                      ? "O morador vê este código no aplicativo, na encomenda."
+                      : "O morador vê este código no aplicativo. Deixe em branco para confirmar sem ele."
+                  }
+                />
+              )}
+
+              {erroRetirada && (
+                <Typography sx={{ color: "#DC2626", fontSize: 14 }}>
+                  {erroRetirada}
+                </Typography>
+              )}
+            </Box>
+          )}
+        </DialogContent>
+
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button
+            onClick={() => setConfirmOpen(false)}
+            disabled={retiradaLoading}
+            sx={{ textTransform: "none" }}
+          >
+            Cancelar
+          </Button>
+
+          <Button
+            variant="contained"
+            onClick={confirmarRetirada}
+            disabled={retiradaLoading}
+            sx={{ textTransform: "none", fontWeight: 600 }}
+          >
+            {retiradaLoading ? "Registrando..." : "Confirmar retirada"}
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       <Dialog
         open={visualizarOpen}

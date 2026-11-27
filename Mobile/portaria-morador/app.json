@@ -21,7 +21,14 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-secure-store"
-    ]
+      "expo-secure-store",
+      "expo-notifications"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "2fa72425-53c3-4dbd-b2f2-76c3b962954b"
+      }
+    },
+    "owner": "erickgade16"
   }
 }

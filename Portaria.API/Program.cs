@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Portaria.Application.Interfaces;
@@ -87,6 +88,7 @@ builder.Services.AddScoped<HistoricoAvisosService>();
 
 // Troque por a implementação da Cloud API da Meta quando ela existir.
 builder.Services.AddScoped<IWhatsAppSender, WhatsAppSenderSimulado>();
+builder.Services.AddHttpClient<IPushSender, ExpoPushSender>();
 builder.Services.AddScoped<ComunicadoService>();
 
 builder.Services.AddScoped<IAssinaturaRepository, AssinaturaRepository>();
@@ -131,6 +133,15 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+// Atrás do ngrok (teste no celular) o pedido chega à API em http. Com o
+// cabeçalho X-Forwarded-Proto a API sabe que o original era https e não
+// redireciona para uma porta inexistente.
+app.UseForwardedHeaders(new ForwardedHeadersOptions
+{
+    ForwardedHeaders =
+        ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+});
 
 app.UseHttpsRedirection();
 

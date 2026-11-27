@@ -28,6 +28,38 @@ const STATUS = {
   Contestada: { texto: "Contestada", cor: cores.erro, fundo: cores.erroClaro, icone: "alert-circle" },
 };
 
+// Código de 4 dígitos que o morador diz na portaria ao retirar.
+function CodigoRetirada({ codigo, grande }) {
+  return (
+    <View
+      style={{
+        backgroundColor: cores.primariaClara,
+        borderColor: "#BFDBFE",
+        borderWidth: 1,
+        borderRadius: 10,
+        padding: grande ? 16 : 10,
+        alignItems: "center",
+        marginTop: grande ? 16 : 12,
+      }}
+    >
+      <Text style={{ color: cores.suave, fontSize: 12 }}>
+        Código de retirada
+      </Text>
+      <Text
+        style={{
+          color: cores.primariaEscura,
+          fontSize: grande ? 40 : 26,
+          fontWeight: "800",
+          letterSpacing: grande ? 12 : 8,
+          marginTop: 2,
+        }}
+      >
+        {codigo}
+      </Text>
+    </View>
+  );
+}
+
 const PADRAO = { texto: "", cor: cores.suave, fundo: cores.neutroClaro, icone: "cube" };
 
 export default function Encomendas() {
@@ -153,6 +185,10 @@ export default function Encomendas() {
                 <Text style={estilos.suave}>{item.observacao}</Text>
               )}
             </View>
+
+            {!!item.codigoRetirada && (
+              <CodigoRetirada codigo={item.codigoRetirada} />
+            )}
           </Pressable>
         );
       }}
@@ -212,9 +248,15 @@ export default function Encomendas() {
               />
               <Linha rotulo="Observação" valor={detalhe.observacao} />
 
+              {!!detalhe.codigoRetirada && (
+                <CodigoRetirada codigo={detalhe.codigoRetirada} grande />
+              )}
+
               {sd.texto === "Na portaria" && (
                 <Text style={[estilos.suave, { marginTop: 14 }]}>
-                  Retire na portaria com um documento.
+                  {detalhe.codigoRetirada
+                    ? "Diga este código ao porteiro na hora de retirar. Ele funciona como a sua assinatura."
+                    : "Retire na portaria com um documento."}
                 </Text>
               )}
             </ScrollView>

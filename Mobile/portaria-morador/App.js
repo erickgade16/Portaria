@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { definirAoExpirar, definirToken } from "./src/api";
+import { ativarPush, desativarPush, ouvirToque } from "./src/push";
 import { limparSessao, lerSessao, salvarSessao } from "./src/storage";
 import { cores } from "./src/ui";
 import Login from "./src/screens/Login";
@@ -45,6 +46,22 @@ export default function App() {
     await limparSessao();
     setSessao(null);
   }
+
+  // Sair pelo botão: avisa o servidor para parar de mandar notificações.
+  async function sairManual() {
+    await desativarPush();
+    await sair();
+  }
+
+  // Com o morador logado: pede permissão, registra o aparelho e abre a aba
+  // de avisos quando ele toca na notificação.
+  useEffect(() => {
+    if (!sessao?.token) return undefined;
+
+    ativarPush();
+
+    return ouvirToque(setAba);
+  }, [sessao?.token]);
 
   useEffect(() => {
     definirAoExpirar(sair);
@@ -94,7 +111,10 @@ export default function App() {
       <View
         style={{
           backgroundColor: cores.menu,
-          paddingTop: (StatusBar.currentHeight || 0) + 14,
+          // iPhone: StatusBar.currentHeight não existe; reserva o espaço da
+          // barra de status/Dynamic Island para o cabeçalho não ficar por baixo.
+          paddingTop:
+            Platform.OS === "ios" ? 58 : (StatusBar.currentHeight || 0) + 14,
           paddingHorizontal: 16,
           paddingBottom: 14,
         }}
@@ -170,7 +190,7 @@ export default function App() {
         {aba === "encomendas" && <Encomendas />}
         {aba === "autorizacoes" && <Autorizacoes sessao={sessao} />}
         {aba === "avisos" && <Avisos />}
-        {aba === "perfil" && <Perfil sessao={sessao} sair={sair} />}
+        {aba === "perfil" && <Perfil sessao={sessao} sair={sairManual} />}
       </View>
 
       <View style={{ backgroundColor: "#fff", paddingBottom: Platform.OS === "ios" ? 20 : 0 }}>

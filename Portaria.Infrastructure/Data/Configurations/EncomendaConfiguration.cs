@@ -21,6 +21,9 @@ public class EncomendaConfiguration : IEntityTypeConfiguration<Encomenda>
         builder.Property(x => x.Observacao)
             .HasMaxLength(500);
 
+        builder.Property(x => x.CodigoRetirada)
+            .HasMaxLength(4);
+
         builder.Property(x => x.Status)
             .IsRequired();
 

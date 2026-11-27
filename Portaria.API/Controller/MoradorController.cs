@@ -50,6 +50,32 @@ public class MoradorController : ControllerBase
         });
     }
 
+    // O aplicativo envia o token do aparelho para receber notificações.
+    [HttpPut("push-token")]
+    public async Task<IActionResult> RegistrarPush(
+        [FromBody] RegistrarPushRequest request)
+    {
+        return await Executar(async () =>
+        {
+            await _app.RegistrarPushAsync(request.Token);
+
+            return NoContent();
+        });
+    }
+
+    // Chamado ao sair da conta para o aparelho parar de receber avisos.
+    [HttpPost("push-token/remover")]
+    public async Task<IActionResult> RemoverPush(
+        [FromBody] RegistrarPushRequest request)
+    {
+        return await Executar(async () =>
+        {
+            await _app.RemoverPushAsync(request.Token);
+
+            return NoContent();
+        });
+    }
+
     [HttpGet("encomendas")]
     public async Task<IActionResult> Encomendas()
     {

@@ -18,6 +18,9 @@ public class AvisoMoradorConfiguration : IEntityTypeConfiguration<AvisoMorador>
         builder.Property(x => x.Descricao)
             .HasMaxLength(200);
 
+        builder.Property(x => x.Mensagem)
+            .HasMaxLength(1000);
+
         builder.Property(x => x.DataEnvio)
             .IsRequired();
 

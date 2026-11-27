@@ -10,17 +10,20 @@ public class EncomendaService
     private readonly IApartamentoRepository _apartamentos;
     private readonly IUsuarioRepository _usuarios;
     private readonly IUsuarioLogado _usuarioLogado;
+    private readonly IPushSender _push;
 
     public EncomendaService(
         IEncomendaRepository repository,
         IApartamentoRepository apartamentos,
         IUsuarioRepository usuarios,
-        IUsuarioLogado usuarioLogado)
+        IUsuarioLogado usuarioLogado,
+        IPushSender push)
     {
         _repository = repository;
         _apartamentos = apartamentos;
         _usuarios = usuarios;
         _usuarioLogado = usuarioLogado;
+        _push = push;
     }
 
     private bool EhSuperAdmin =>
@@ -149,6 +152,7 @@ public class EncomendaService
             Transportadora = request.Transportadora?.Trim(),
             CodigoRastreio = request.CodigoRastreio?.Trim(),
             Observacao = request.Observacao?.Trim(),
+            CodigoRetirada = GerarCodigoRetirada(),
 
             Status = StatusEncomenda.AguardandoRetirada,
 
@@ -176,6 +180,18 @@ public class EncomendaService
             throw new InvalidOperationException(
                 "Não foi possível consultar a encomenda criada.");
         }
+
+        // Notificação no celular assim que a encomenda é registrada. O código
+        // de retirada fica só no aplicativo, nunca na notificação.
+        var origem = string.IsNullOrWhiteSpace(criada.Transportadora)
+            ? string.Empty
+            : $" ({criada.Transportadora.Trim()})";
+
+        await _push.EnviarAsync(
+            new[] { criada.MoradorId },
+            "Encomenda na portaria",
+            $"Chegou uma encomenda{origem} para você. Veja o código de retirada no aplicativo.",
+            new { aba = "encomendas" });
 
         return Mapear(criada);
     }
@@ -221,7 +237,8 @@ public class EncomendaService
 
     public async Task RegistrarRetiradaAsync(
         int id,
-        int retiradaPorId)
+        int retiradaPorId,
+        string? codigo = null)
     {
         var encomenda = await _repository.ObterPorIdAsync(id);
 
@@ -244,6 +261,8 @@ public class EncomendaService
                 "Usuário responsável pela retirada inválido.");
         }
 
+        ValidarCodigoRetirada(encomenda, codigo);
+
         encomenda.Status = StatusEncomenda.Retirada;
         encomenda.DataRetirada = DateTime.UtcNow;
         encomenda.RetiradaPorId = retiradaPorId;
@@ -258,6 +277,39 @@ public class EncomendaService
 
         await _repository.AtualizarAsync(encomenda);
     }
+
+    // O morador recebe o código no aplicativo e o diz na portaria ao retirar.
+    // Encomendas antigas não têm código. Administrador pode confirmar sem
+    // ele (morador sem o celular); o porteiro sempre precisa.
+    private void ValidarCodigoRetirada(Encomenda encomenda, string? codigo)
+    {
+        if (string.IsNullOrEmpty(encomenda.CodigoRetirada))
+        {
+            return;
+        }
+
+        var informado = new string(
+            (codigo ?? string.Empty).Where(char.IsDigit).ToArray());
+
+        if (informado.Length == 0 &&
+            _usuarioLogado.Perfil != nameof(PerfilUsuario.Porteiro))
+        {
+            return;
+        }
+
+        if (informado != encomenda.CodigoRetirada)
+        {
+            throw new ArgumentException(
+                informado.Length == 0
+                    ? "Informe o código de retirada do morador."
+                    : "Código de retirada incorreto.");
+        }
+    }
+
+    private static string GerarCodigoRetirada() =>
+        System.Security.Cryptography.RandomNumberGenerator
+            .GetInt32(0, 10000)
+            .ToString("D4");
 
     // Registra que o porteiro avisou de novo o morador (lembrete).
     public async Task RegistrarAvisoAsync(int id)
@@ -285,6 +337,8 @@ public class EncomendaService
             Status = StatusNotificacao.Enviada,
             DataEnvio = DateTime.UtcNow
         });
+
+        await AvisarPushAsync(encomenda, lembrete: true);
     }
 
     // Registra que o porteiro avisou o morador da chegada (botão "Avisar no
@@ -317,6 +371,7 @@ public class EncomendaService
             pendente.Status = StatusNotificacao.Enviada;
             pendente.DataEnvio = DateTime.UtcNow;
 
+            // O celular já foi avisado quando a encomenda foi registrada.
             await _repository.AtualizarNotificacaoAsync(pendente);
 
             return;
@@ -330,6 +385,24 @@ public class EncomendaService
             Status = StatusNotificacao.Enviada,
             DataEnvio = DateTime.UtcNow
         });
+
+        await AvisarPushAsync(encomenda, lembrete: false);
+    }
+
+    // Notificação no celular do morador (mesmo texto da lista de avisos).
+    private Task AvisarPushAsync(Encomenda encomenda, bool lembrete)
+    {
+        var origem = string.IsNullOrWhiteSpace(encomenda.Transportadora)
+            ? string.Empty
+            : $" ({encomenda.Transportadora.Trim()})";
+
+        return _push.EnviarAsync(
+            new[] { encomenda.MoradorId },
+            lembrete ? "Lembrete de encomenda" : "Encomenda na portaria",
+            lembrete
+                ? $"Sua encomenda{origem} continua aguardando retirada na portaria."
+                : $"Chegou uma encomenda{origem} para você na portaria.",
+            new { aba = "avisos" });
     }
 
     private static EncomendaResponse Mapear(
@@ -360,6 +433,8 @@ public class EncomendaService
             Observacao = encomenda.Observacao,
 
             WhatsAppMorador = encomenda.Morador.WhatsApp,
+
+            ExigeCodigo = !string.IsNullOrEmpty(encomenda.CodigoRetirada),
 
             Status = encomenda.Status,
 

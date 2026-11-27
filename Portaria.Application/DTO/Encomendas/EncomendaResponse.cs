@@ -36,6 +36,9 @@ public class EncomendaResponse
 
     public string? WhatsAppMorador { get; set; }
 
+    // Só avisa que a retirada pede código; o código em si fica só com o morador.
+    public bool ExigeCodigo { get; set; }
+
     public StatusEncomenda Status { get; set; }
 
     public DateTime DataRecebimento { get; set; }
