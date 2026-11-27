@@ -18,7 +18,8 @@ public class CriarUsuarioRequest
 
     public string? WhatsApp { get; set; } 
 
-    public string Senha { get; set; } = string.Empty;
+    // Morador pode ficar sem senha (sem acesso ao aplicativo).
+    public string? Senha { get; set; }
 
     public PerfilUsuario Perfil { get; set; }
 }
