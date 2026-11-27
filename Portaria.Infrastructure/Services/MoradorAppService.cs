@@ -199,7 +199,8 @@ public class MoradorAppService
             .ToList();
     }
 
-    // Avisos e comunicados que a portaria enviou para este morador.
+    // Avisos e comunicados que a portaria enviou para este morador, mais os
+    // avisos de encomenda (chegada e lembrete) feitos em Encomendas/Paradas.
     public async Task<List<MoradorAvisoResponse>> ListarAvisosAsync()
     {
         var morador = await ObterMoradorAsync();
@@ -212,7 +213,7 @@ public class MoradorAppService
             .Select(x => new { x.Id, x.Tipo, x.Descricao, x.DataEnvio })
             .ToListAsync();
 
-        return itens
+        var avisos = itens
             .Select(x => new MoradorAvisoResponse
             {
                 Id = x.Id,
@@ -220,6 +221,50 @@ public class MoradorAppService
                 Descricao = LimparSaudacao(x.Descricao),
                 DataEnvio = x.DataEnvio
             })
+            .ToList();
+
+        var notificacoes = await _context.Notificacoes
+            .AsNoTracking()
+            .Where(n =>
+                n.MoradorId == morador.Id &&
+                n.DataEnvio != null &&
+                (n.Status == StatusNotificacao.Enviada ||
+                 n.Status == StatusNotificacao.Confirmada) &&
+                (n.Tipo == TipoNotificacao.EncomendaRecebida ||
+                 n.Tipo == TipoNotificacao.Lembrete) &&
+                n.Encomenda.CondominioId == morador.CondominioId)
+            .OrderByDescending(n => n.DataEnvio)
+            .Take(50)
+            .Select(n => new
+            {
+                n.Id,
+                n.Tipo,
+                n.DataEnvio,
+                n.Encomenda.Transportadora
+            })
+            .ToListAsync();
+
+        avisos.AddRange(notificacoes.Select(n =>
+        {
+            var origem = string.IsNullOrWhiteSpace(n.Transportadora)
+                ? string.Empty
+                : $" ({n.Transportadora.Trim()})";
+
+            return new MoradorAvisoResponse
+            {
+                // Negativo para não colidir com o id dos avisos rápidos.
+                Id = -n.Id,
+                Tipo = "Encomenda",
+                Descricao = n.Tipo == TipoNotificacao.Lembrete
+                    ? $"Lembrete: sua encomenda{origem} continua aguardando retirada na portaria."
+                    : $"Chegou uma encomenda{origem} para você na portaria.",
+                DataEnvio = n.DataEnvio!.Value
+            };
+        }));
+
+        return avisos
+            .OrderByDescending(x => x.DataEnvio)
+            .Take(50)
             .ToList();
     }
 

@@ -9,6 +9,7 @@ const TIPOS = {
   Visita: { texto: "Visita", icone: "people" },
   Outro: { texto: "Aviso", icone: "notifications" },
   Comunicado: { texto: "Comunicado", icone: "megaphone" },
+  Encomenda: { texto: "Encomenda", icone: "cube" },
 };
 
 export default function Avisos() {

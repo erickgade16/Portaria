@@ -153,9 +153,18 @@ export function Erro({ texto }) {
   );
 }
 
+// A API manda datas em UTC, mas sem o "Z" no final ("2026-11-27T07:00:00").
+// Sem o "Z" o aparelho entende como horário local e mostra 3 horas a mais.
+function dataUtc(valor) {
+  const texto = String(valor);
+  const temFuso = /(Z|[+-]\d{2}:?\d{2})$/.test(texto);
+
+  return new Date(temFuso || !texto.includes("T") ? texto : `${texto}Z`);
+}
+
 export function formatarData(valor) {
   if (!valor) return "";
-  const d = new Date(valor);
+  const d = dataUtc(valor);
   return (
     d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }) +
     " · " +
