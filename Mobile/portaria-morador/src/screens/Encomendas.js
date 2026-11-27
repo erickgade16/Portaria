@@ -11,7 +11,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { buscarEncomendas } from "../api";
 import {
-  Erro,
+  Falha,
   IconeRedondo,
   Linha,
   Selo,
@@ -102,7 +102,7 @@ export default function Encomendas() {
       }
       ListHeaderComponent={
         <View>
-          <Erro texto={erro} />
+          <Falha texto={erro} aoTentar={carregar} />
           {itens.length > 0 && (
             <View
               style={[
@@ -137,7 +137,7 @@ export default function Encomendas() {
         </View>
       }
       ListEmptyComponent={
-        carregando ? null : (
+        carregando || erro ? null : (
           <Vazio icone="cube-outline" texto="Nenhuma encomenda por aqui." />
         )
       }

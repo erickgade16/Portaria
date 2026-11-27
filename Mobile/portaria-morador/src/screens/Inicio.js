@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { buscarAutorizacoes, buscarAvisos, buscarEncomendas } from "../api";
-import { Botao, Erro, IconeRedondo, cores, estilos, formatarData } from "../ui";
+import { Botao, Falha, IconeRedondo, cores, estilos, formatarData } from "../ui";
 
 function ehHoje(a) {
   if (a.situacao !== "Aguardando") return false;
@@ -88,7 +88,7 @@ export default function Inicio({ sessao, irPara }) {
         <RefreshControl refreshing={carregando} onRefresh={carregar} />
       }
     >
-      <Erro texto={erro} />
+      <Falha texto={erro} aoTentar={carregar} />
 
       <Text style={[estilos.titulo, { fontSize: 18, marginBottom: 12 }]}>
         {saudacao}, {sessao.nome.split(" ")[0]}!

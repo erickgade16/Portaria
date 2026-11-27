@@ -1,12 +1,13 @@
 import React, { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { entrar } from "../api";
 import { Botao, Erro, cores, estilos } from "../ui";
 import AcessoCard, { Rotulo } from "./AcessoCard";
 import Cadastro from "./Cadastro";
 import EsqueciSenha from "./EsqueciSenha";
 
-export default function Login({ aoEntrar }) {
+export default function Login({ aoEntrar, aviso }) {
   const [tela, setTela] = useState("login");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
@@ -50,6 +51,33 @@ export default function Login({ aoEntrar }) {
       titulo="Portaria"
       subtitulo="Entre com seus dados para continuar."
     >
+      {!!aviso && (
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            backgroundColor: cores.avisoClaro,
+            borderWidth: 1,
+            borderColor: "#FDE68A",
+            borderRadius: 8,
+            padding: 12,
+            marginBottom: 12,
+          }}
+        >
+          <Ionicons name="time-outline" size={20} color={cores.aviso} />
+          <Text
+            style={{
+              color: cores.aviso,
+              fontWeight: "600",
+              marginLeft: 8,
+              flex: 1,
+            }}
+          >
+            {aviso}
+          </Text>
+        </View>
+      )}
+
       <Erro texto={erro} />
 
       <Rotulo texto="E-mail" />

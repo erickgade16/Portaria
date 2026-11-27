@@ -40,11 +40,19 @@ export default function App() {
   const [sessao, setSessao] = useState(null);
   const [iniciando, setIniciando] = useState(true);
   const [aba, setAba] = useState("inicio");
+  const [avisoLogin, setAvisoLogin] = useState("");
 
   async function sair() {
+    setAvisoLogin("");
     definirToken(null);
     await limparSessao();
     setSessao(null);
+  }
+
+  // Sessão vencida (a API respondeu 401): volta ao login explicando o motivo.
+  async function expirou() {
+    await sair();
+    setAvisoLogin("Sua sessão expirou. Entre novamente para continuar.");
   }
 
   // Sair pelo botão: avisa o servidor para parar de mandar notificações.
@@ -64,7 +72,7 @@ export default function App() {
   }, [sessao?.token]);
 
   useEffect(() => {
-    definirAoExpirar(sair);
+    definirAoExpirar(expirou);
 
     (async () => {
       const salva = await lerSessao();
@@ -82,6 +90,7 @@ export default function App() {
     definirToken(nova.token);
     await salvarSessao(nova);
     setAba("inicio");
+    setAvisoLogin("");
     setSessao(nova);
   }
 
@@ -94,7 +103,7 @@ export default function App() {
   }
 
   if (!sessao) {
-    return <Login aoEntrar={aoEntrar} />;
+    return <Login aoEntrar={aoEntrar} aviso={avisoLogin} />;
   }
 
   const apto = [

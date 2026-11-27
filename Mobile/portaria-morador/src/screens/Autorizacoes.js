@@ -20,6 +20,7 @@ import {
 import {
   Botao,
   Erro,
+  Falha,
   IconeRedondo,
   Selo,
   Vazio,
@@ -187,7 +188,7 @@ export default function Autorizacoes({ sessao }) {
         }
         ListHeaderComponent={
           <View>
-            <Erro texto={erro} />
+            <Falha texto={erro} aoTentar={carregar} />
 
             {itens.length > 0 && (
               <View style={{ marginBottom: 4 }}>
@@ -220,7 +221,7 @@ export default function Autorizacoes({ sessao }) {
           </View>
         }
         ListEmptyComponent={
-          carregando ? null : (
+          carregando || erro ? null : (
             <Vazio
               icone="people-outline"
               texto={

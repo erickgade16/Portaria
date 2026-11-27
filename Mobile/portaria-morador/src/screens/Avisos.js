@@ -12,7 +12,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { buscarAvisos } from "../api";
 import {
   Botao,
-  Erro,
+  Falha,
   IconeRedondo,
   Linha,
   Vazio,
@@ -68,9 +68,9 @@ export default function Avisos() {
         refreshControl={
           <RefreshControl refreshing={carregando} onRefresh={carregar} />
         }
-        ListHeaderComponent={<Erro texto={erro} />}
+        ListHeaderComponent={<Falha texto={erro} aoTentar={carregar} />}
         ListEmptyComponent={
-          carregando ? null : (
+          carregando || erro ? null : (
             <Vazio icone="notifications-off-outline" texto="Nenhum aviso recebido." />
           )
         }

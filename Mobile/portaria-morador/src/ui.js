@@ -7,6 +7,7 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { MSG_SEM_CONEXAO } from "./api";
 
 export const cores = {
   fundo: "#F8FAFC",
@@ -149,6 +150,66 @@ export function Erro({ texto }) {
       }}
     >
       <Text style={{ color: cores.erro, fontWeight: "600" }}>{texto}</Text>
+    </View>
+  );
+}
+
+// Falha ao carregar uma tela: "Sem conexão" quando o servidor não responde,
+// ou o motivo do erro, sempre com o botão de tentar de novo.
+export function Falha({ texto, aoTentar }) {
+  if (!texto) return null;
+
+  const semRede = texto === MSG_SEM_CONEXAO;
+
+  return (
+    <View
+      style={{
+        alignItems: "center",
+        paddingVertical: 32,
+        paddingHorizontal: 12,
+      }}
+    >
+      <View
+        style={[
+          estilos.icone,
+          {
+            width: 64,
+            height: 64,
+            borderRadius: 16,
+            marginRight: 0,
+            backgroundColor: semRede ? cores.avisoClaro : cores.erroClaro,
+          },
+        ]}
+      >
+        <Ionicons
+          name={semRede ? "cloud-offline-outline" : "alert-circle-outline"}
+          size={30}
+          color={semRede ? cores.aviso : cores.erro}
+        />
+      </View>
+
+      <Text style={[estilos.titulo, { marginTop: 14, fontSize: 18 }]}>
+        {semRede ? "Sem conexão" : "Algo deu errado"}
+      </Text>
+
+      <Text
+        style={{
+          color: cores.suave,
+          textAlign: "center",
+          marginTop: 6,
+          lineHeight: 20,
+        }}
+      >
+        {semRede
+          ? "Não conseguimos falar com o servidor. Verifique sua internet e tente de novo."
+          : texto}
+      </Text>
+
+      {!!aoTentar && (
+        <View style={{ marginTop: 18, alignSelf: "stretch" }}>
+          <Botao titulo="Tentar de novo" icone="refresh" onPress={aoTentar} />
+        </View>
+      )}
     </View>
   );
 }

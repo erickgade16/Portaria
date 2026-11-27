@@ -1,5 +1,8 @@
 import { API_URL } from "./config";
 
+// Texto usado quando o servidor não responde (as telas mostram "Sem conexão").
+export const MSG_SEM_CONEXAO = "Não foi possível conectar ao servidor.";
+
 let token = null;
 let aoExpirar = null;
 
@@ -14,16 +17,23 @@ export function definirAoExpirar(funcao) {
 async function requisicao(caminho, opcoes = {}, comToken = true) {
   let resposta;
 
+  // Sem resposta em 20 s conta como sem conexão (em vez de ficar girando).
+  const controle = new AbortController();
+  const prazo = setTimeout(() => controle.abort(), 20000);
+
   try {
     resposta = await fetch(`${API_URL}${caminho}`, {
       ...opcoes,
+      signal: controle.signal,
       headers: {
         "Content-Type": "application/json",
         ...(comToken && token ? { Authorization: `Bearer ${token}` } : {}),
       },
     });
   } catch {
-    throw new Error("Não foi possível conectar ao servidor.");
+    throw new Error(MSG_SEM_CONEXAO);
+  } finally {
+    clearTimeout(prazo);
   }
 
   const texto = await resposta.text();
