@@ -23,6 +23,7 @@ import Solicitacoes from "./pages/Solicitacoes/Solicitacoes";
 import Configuracoes from "./pages/Configuracoes/Configuracoes";
 import Relatorios from "./pages/Relatorios/Relatorios";
 import Perfil from "./pages/Perfil/Perfil";
+import Auditoria from "./pages/Auditoria/Auditoria";
 
 import { useAuth } from "./context/AuthContext";
 import { obterPaginasDoPerfil } from "./config/paginas";
@@ -44,6 +45,7 @@ const COMPONENTES = {
   apartamentos: Apartamentos,
   usuarios: Usuarios,
   administradores: Administradores,
+  auditoria: Auditoria,
   perfil: Perfil,
 };
 

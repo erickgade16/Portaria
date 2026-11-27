@@ -14,6 +14,7 @@ import PaymentsRoundedIcon from "@mui/icons-material/PaymentsRounded";
 import HowToRegRoundedIcon from "@mui/icons-material/HowToRegRounded";
 import PersonAddRoundedIcon from "@mui/icons-material/PersonAddRounded";
 import AdminPanelSettingsRoundedIcon from "@mui/icons-material/AdminPanelSettingsRounded";
+import ManageSearchRoundedIcon from "@mui/icons-material/ManageSearchRounded";
 
 import { PERFIL_TEXTO } from "../utils/perfis";
 
@@ -128,6 +129,13 @@ export const PAGINAS = [
     nome: "Planos e cobrança",
     grupo: "Administração",
     icone: <PaymentsRoundedIcon />,
+    perfis: [SUPER_ADMIN],
+  },
+  {
+    chave: "auditoria",
+    nome: "Auditoria",
+    grupo: "Administração",
+    icone: <ManageSearchRoundedIcon />,
     perfis: [SUPER_ADMIN],
   },
   {

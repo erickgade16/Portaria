@@ -1,4 +1,5 @@
-﻿using System.Text.RegularExpressions;
+﻿using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -36,6 +37,16 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     public async Task<IActionResult> Login(
         [FromBody] LoginRequest request)
+    {
+        var resultado = await LoginEquipeAsync(request);
+
+        await RegistrarLoginAsync(request.Email, "Site", resultado);
+
+        return resultado;
+    }
+
+    private async Task<IActionResult> LoginEquipeAsync(
+        LoginRequest request)
     {
         var email = request.Email?.Trim();
 
@@ -95,6 +106,16 @@ public class AuthController : ControllerBase
     [HttpPost("login-morador")]
     public async Task<IActionResult> LoginMorador(
         [FromBody] LoginRequest request)
+    {
+        var resultado = await LoginMoradorAsync(request);
+
+        await RegistrarLoginAsync(request.Email, "App do morador", resultado);
+
+        return resultado;
+    }
+
+    private async Task<IActionResult> LoginMoradorAsync(
+        LoginRequest request)
     {
         var email = request.Email?.Trim();
 
@@ -499,6 +520,68 @@ public class AuthController : ControllerBase
         {
             message = "Senha redefinida com sucesso."
         });
+    }
+
+    // Auditoria dos logins: quem entrou e as tentativas que falharam
+    // (a senha digitada nunca é gravada).
+    private async Task RegistrarLoginAsync(
+        string? email,
+        string origem,
+        IActionResult resultado)
+    {
+        var log = new AuditoriaLog
+        {
+            DataHora = DateTime.UtcNow,
+            Entidade = "Sessao",
+            Ip = HttpContext.Connection.RemoteIpAddress?.ToString()
+        };
+
+        if (resultado is OkObjectResult { Value: LoginResponse equipe })
+        {
+            log.Acao = "Login";
+            log.UsuarioId = equipe.UsuarioId;
+            log.UsuarioNome = equipe.Nome;
+            log.Perfil = equipe.Perfil;
+            log.CondominioId = equipe.CondominioId;
+            log.EntidadeId = equipe.UsuarioId.ToString();
+            log.Detalhes = JsonSerializer.Serialize(new { origem });
+        }
+        else if (resultado is OkObjectResult { Value: MoradorLoginResponse morador })
+        {
+            log.Acao = "Login";
+            log.UsuarioId = morador.UsuarioId;
+            log.UsuarioNome = morador.Nome;
+            log.Perfil = morador.Perfil;
+            log.CondominioId = morador.CondominioId;
+            log.EntidadeId = morador.UsuarioId.ToString();
+            log.Detalhes = JsonSerializer.Serialize(new { origem });
+        }
+        else
+        {
+            var valor = (resultado as ObjectResult)?.Value;
+
+            var motivo = valor?
+                .GetType()
+                .GetProperty("message")?
+                .GetValue(valor) as string;
+
+            log.Acao = "LoginFalhou";
+            log.UsuarioNome = string.IsNullOrWhiteSpace(email)
+                ? "Desconhecido"
+                : email.Trim();
+            log.Detalhes = JsonSerializer.Serialize(new { origem, motivo });
+        }
+
+        try
+        {
+            _context.AuditoriaLogs.Add(log);
+            await _context.SaveChangesAsync();
+        }
+        catch
+        {
+            // A auditoria nunca pode impedir o login.
+            _context.Entry(log).State = EntityState.Detached;
+        }
     }
 
     private IActionResult CredenciaisInvalidas()

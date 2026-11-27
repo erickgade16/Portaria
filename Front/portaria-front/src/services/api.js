@@ -632,3 +632,21 @@ export async function registrarRetiradaEncomenda(id, codigo) {
     mensagemErro: "Não foi possível registrar a retirada.",
   });
 }
+
+// ---------------------------------------------------------------
+// Auditoria (SuperAdmin)
+// ---------------------------------------------------------------
+
+// filtros: inicio/fim (instantes ISO, fim exclusivo), usuario, acao,
+// entidade, condominioId, busca, pagina e tamanhoPagina.
+export async function buscarAuditoria(filtros = {}) {
+  return requisicao(`/Auditoria${montarQuery(filtros)}`, {
+    mensagemErro: "Não foi possível buscar a auditoria.",
+  });
+}
+
+export async function buscarOpcoesAuditoria() {
+  return requisicao("/Auditoria/opcoes", {
+    mensagemErro: "Não foi possível buscar as opções da auditoria.",
+  });
+}

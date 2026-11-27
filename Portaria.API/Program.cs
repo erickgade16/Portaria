@@ -33,9 +33,16 @@ builder.Services.AddCors(options =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddDbContext<PortariaDbContext>(options =>
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection")));
+// Auditoria: o interceptor registra tudo que for criado, alterado ou
+// excluído em qualquer tela (quem, quando e o que mudou).
+builder.Services.AddSingleton<AuditoriaInterceptor>();
+
+builder.Services.AddDbContext<PortariaDbContext>((provider, options) =>
+    options
+        .UseSqlServer(
+            builder.Configuration.GetConnectionString("DefaultConnection"))
+        .AddInterceptors(
+            provider.GetRequiredService<AuditoriaInterceptor>()));
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -86,6 +93,7 @@ builder.Services.AddScoped<IConfiguracaoCondominioRepository, ConfiguracaoCondom
 builder.Services.AddScoped<ConfiguracaoCondominioService>();
 builder.Services.AddScoped<RelatorioService>();
 builder.Services.AddScoped<HistoricoAvisosService>();
+builder.Services.AddScoped<AuditoriaService>();
 
 // Troque por a implementação da Cloud API da Meta quando ela existir.
 builder.Services.AddScoped<IWhatsAppSender, WhatsAppSenderSimulado>();

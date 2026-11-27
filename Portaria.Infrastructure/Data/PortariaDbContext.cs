@@ -25,6 +25,8 @@ public class PortariaDbContext : DbContext
 
     public DbSet<DispositivoPush> DispositivosPush => Set<DispositivoPush>();
 
+    public DbSet<AuditoriaLog> AuditoriaLogs => Set<AuditoriaLog>();
+
     public DbSet<ConfiguracaoCondominio> ConfiguracoesCondominio =>
         Set<ConfiguracaoCondominio>();
 
