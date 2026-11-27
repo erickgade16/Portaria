@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { tipoUnidade } from "./src/unidade";
 import {
   ActivityIndicator,
   Platform,
@@ -107,8 +108,10 @@ export default function App() {
   }
 
   const apto = [
-    sessao.bloco ? `Bloco ${sessao.bloco}` : null,
-    sessao.numeroApartamento ? `Apto ${sessao.numeroApartamento}` : null,
+    sessao.bloco ? `${tipoUnidade(sessao.tipoUnidade).bloco} ${sessao.bloco}` : null,
+    sessao.numeroApartamento
+      ? `${tipoUnidade(sessao.tipoUnidade).abrev} ${sessao.numeroApartamento}`
+      : null,
   ]
     .filter(Boolean)
     .join(" · ");

@@ -5,6 +5,7 @@ import { Box, IconButton, Paper, Tooltip, Typography } from "@mui/material";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 
 import PageTable from "../../components/PageTable";
+import { filtrosLocalizacao } from "../../utils/filtrosLocalizacao";
 import AppSnackbar from "../../components/AppSnackbar";
 
 import { useAuth } from "../../context/AuthContext";
@@ -167,7 +168,7 @@ export default function Paradas() {
             ...e,
             dias,
             faixa: obterFaixa(dias, DIAS_ALERTA, DIAS_CRITICO),
-            apartamento: formatarApartamento(e.bloco, e.numeroApartamento),
+            apartamento: formatarApartamento(e.bloco, e.numeroApartamento, e.tipoUnidade),
           };
         })
         .sort((a, b) => b.dias - a.dias),
@@ -240,7 +241,7 @@ export default function Paradas() {
       label: "Recebida em",
       render: (row) => formatarDataHora(row.dataRecebimento),
     },
-    { field: "apartamento", label: "Apartamento" },
+    { field: "apartamento", label: "Unidade" },
     { field: "nomeMorador", label: "Morador" },
     {
       field: "transportadora",
@@ -325,6 +326,7 @@ export default function Paradas() {
           fields: ["nomeMorador", "apartamento", "transportadora"],
         }}
         filters={[
+          ...filtrosLocalizacao(rows, { superAdmin: isSuperAdmin }),
           {
             field: "faixa",
             label: "Tempo parada",
@@ -342,7 +344,7 @@ export default function Paradas() {
         sortOptions={[
           { field: "dias", label: "Dias parada" },
           { field: "nomeMorador", label: "Morador" },
-          { field: "apartamento", label: "Apartamento" },
+          { field: "apartamento", label: "Unidade" },
         ]}
       />
 

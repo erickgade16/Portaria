@@ -16,6 +16,7 @@ import LoginRoundedIcon from "@mui/icons-material/LoginRounded";
 import BlockRoundedIcon from "@mui/icons-material/BlockRounded";
 
 import PageTable from "../../components/PageTable";
+import { filtrosLocalizacao } from "../../utils/filtrosLocalizacao";
 import FormDialog from "../../components/FormDialog";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import AppSnackbar from "../../components/AppSnackbar";
@@ -167,7 +168,7 @@ export default function Autorizacoes() {
         .filter((m) => m.apartamentoId)
         .map((m) => ({
           ...m,
-          rotulo: `${formatarApartamento(m.bloco, m.numeroApartamento)} — ${m.nome}`,
+          rotulo: `${formatarApartamento(m.bloco, m.numeroApartamento, m.tipoUnidade)} — ${m.nome}`,
         }))
         .sort((a, b) =>
           a.rotulo.localeCompare(b.rotulo, "pt-BR", { numeric: true })
@@ -179,7 +180,7 @@ export default function Autorizacoes() {
     () =>
       itens.map((x) => ({
         ...x,
-        apartamento: formatarApartamento(x.bloco, x.numeroApartamento),
+        apartamento: formatarApartamento(x.bloco, x.numeroApartamento, x.tipoUnidade),
         tipoTexto: nomeDoTipo(x.tipo),
         validade: formatarValidade(x),
       })),
@@ -274,7 +275,7 @@ export default function Autorizacoes() {
   const columns = [
     { field: "nomeVisitante", label: "Visitante" },
     { field: "tipoTexto", label: "Tipo" },
-    { field: "apartamento", label: "Apartamento" },
+    { field: "apartamento", label: "Unidade" },
     { field: "nomeMorador", label: "Autorizado por" },
     { field: "validade", label: "Válida em" },
     ...(isSuperAdmin
@@ -381,6 +382,7 @@ export default function Autorizacoes() {
           fields: ["nomeVisitante", "nomeMorador", "apartamento"],
         }}
         filters={[
+          ...filtrosLocalizacao(rows, { superAdmin: isSuperAdmin, condominio: "condominioNome" }),
           {
             field: "situacao",
             label: "Situação",

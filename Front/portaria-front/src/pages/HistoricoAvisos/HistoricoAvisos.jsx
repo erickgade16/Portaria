@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Box, Paper, Typography } from "@mui/material";
 
 import PageTable from "../../components/PageTable";
+import { filtrosLocalizacao } from "../../utils/filtrosLocalizacao";
 import AppSnackbar from "../../components/AppSnackbar";
 import StatusNotificacaoChip from "../../components/StatusNotificacaoChip";
 
@@ -101,7 +102,7 @@ export default function HistoricoAvisos() {
       itens.map((i) => ({
         ...i,
         id: i.chave,
-        apartamento: formatarApartamento(i.bloco, i.apartamento),
+        apartamento: formatarApartamento(i.bloco, i.apartamento, i.tipoUnidade),
         statusNumero: STATUS_NUMERO[i.status] ?? 0,
       })),
     [itens]
@@ -124,7 +125,7 @@ export default function HistoricoAvisos() {
     },
     { field: "tipo", label: "Tipo" },
     { field: "morador", label: "Morador" },
-    { field: "apartamento", label: "Apartamento" },
+    { field: "apartamento", label: "Unidade" },
     {
       field: "whatsApp",
       label: "WhatsApp",
@@ -194,6 +195,7 @@ export default function HistoricoAvisos() {
           ],
         }}
         filters={[
+          ...filtrosLocalizacao(rows, { superAdmin: isSuperAdmin, condominio: "condominio" }),
           {
             field: "origem",
             label: "Origem",
@@ -227,7 +229,7 @@ export default function HistoricoAvisos() {
         sortOptions={[
           { field: "data", label: "Data" },
           { field: "morador", label: "Morador" },
-          { field: "apartamento", label: "Apartamento" },
+          { field: "apartamento", label: "Unidade" },
         ]}
       />
 

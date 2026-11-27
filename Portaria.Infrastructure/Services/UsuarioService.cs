@@ -116,7 +116,8 @@ public class UsuarioService
             condominioId,
             request.ApartamentoId,
             request.Bloco,
-            request.NumeroApartamento);
+            request.NumeroApartamento,
+            request.TipoUnidade);
 
         if (!string.IsNullOrWhiteSpace(request.Email))
         {
@@ -227,7 +228,8 @@ public class UsuarioService
             condominioId,
             request.ApartamentoId,
             request.Bloco,
-            request.NumeroApartamento);
+            request.NumeroApartamento,
+            request.TipoUnidade);
 
         if (!string.IsNullOrWhiteSpace(request.Email))
         {
@@ -313,7 +315,8 @@ public class UsuarioService
         int? condominioId,
         int? apartamentoId,
         string? bloco = null,
-        string? numeroApartamento = null)
+        string? numeroApartamento = null,
+        TipoUnidade? tipoUnidade = null)
     {
         if (perfil == PerfilUsuario.SuperAdmin)
         {
@@ -370,6 +373,7 @@ public class UsuarioService
                 CondominioId = condominioId.Value,
                 Bloco = blocoLimpo,
                 Numero = numero,
+                Tipo = tipoUnidade ?? TipoUnidade.Apartamento,
                 Ativo = true
             };
 
@@ -489,6 +493,7 @@ public class UsuarioService
             Bloco = usuario.Apartamento?.Bloco,
             NumeroApartamento =
                 usuario.Apartamento?.Numero,
+            TipoUnidade = usuario.Apartamento?.Tipo,
 
             Nome = usuario.Nome,
             Email = usuario.Email,

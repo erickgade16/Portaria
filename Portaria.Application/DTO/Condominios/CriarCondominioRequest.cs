@@ -13,4 +13,6 @@ public class CriarCondominioRequest
     public string? Cidade { get; set; }
 
     public string? Estado { get; set; }
+
+    public TipoCondominio Tipo { get; set; } = TipoCondominio.Residencial;
 }

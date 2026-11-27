@@ -168,6 +168,7 @@ public class AvisoService
             ApartamentoId = aviso.ApartamentoId,
             Bloco = aviso.Apartamento.Bloco,
             NumeroApartamento = aviso.Apartamento.Numero,
+            TipoUnidade = aviso.Apartamento.Tipo,
 
             MoradorId = aviso.MoradorId,
             NomeMorador = aviso.Morador.Nome,

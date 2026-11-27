@@ -213,7 +213,8 @@ public class AuthController : ControllerBase
             NomeCondominio = usuario.Condominio?.Nome,
             ApartamentoId = usuario.ApartamentoId,
             Bloco = usuario.Apartamento?.Bloco,
-            NumeroApartamento = usuario.Apartamento?.Numero
+            NumeroApartamento = usuario.Apartamento?.Numero,
+            TipoUnidade = usuario.Apartamento?.Tipo
         });
     }
 

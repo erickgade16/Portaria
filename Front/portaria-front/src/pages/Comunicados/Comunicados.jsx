@@ -149,7 +149,7 @@ export default function Comunicados() {
         .filter((m) => m.apartamentoId)
         .map((m) => ({
           ...m,
-          apartamento: formatarApartamento(m.bloco, m.numeroApartamento),
+          apartamento: formatarApartamento(m.bloco, m.numeroApartamento, m.tipoUnidade),
           blocoNome: m.bloco || "Sem bloco",
           temWhatsApp: Boolean(somenteDigitos(m.whatsApp)),
         })),
@@ -287,7 +287,7 @@ export default function Comunicados() {
       ),
     },
     { field: "nome", label: "Morador" },
-    { field: "apartamento", label: "Apartamento" },
+    { field: "apartamento", label: "Unidade" },
     {
       field: "whatsApp",
       label: "WhatsApp",

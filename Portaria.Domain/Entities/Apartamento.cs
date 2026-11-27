@@ -10,6 +10,8 @@ public class Apartamento
 
     public string Numero { get; set; } = string.Empty;
 
+    public TipoUnidade Tipo { get; set; } = TipoUnidade.Apartamento;
+
     public bool Ativo { get; set; } = true;
 
     public Condominio Condominio { get; set; } = null!;

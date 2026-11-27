@@ -312,6 +312,8 @@ public class SolicitacaoCadastroService
             CondominioId = solicitacao.CondominioId,
             Bloco = solicitacao.Bloco,
             Numero = solicitacao.NumeroApartamento,
+            Tipo = (solicitacao.Condominio?.Tipo ?? TipoCondominio.Residencial)
+                .UnidadePadrao(),
             Ativo = true
         };
 
@@ -396,6 +398,8 @@ public class SolicitacaoCadastroService
         WhatsApp = x.WhatsApp,
         Bloco = x.Bloco,
         NumeroApartamento = x.NumeroApartamento,
+        TipoUnidade = (x.Condominio?.Tipo ?? TipoCondominio.Residencial)
+            .UnidadePadrao(),
         Status = x.Status.ToString(),
         DataSolicitacao = x.DataSolicitacao,
         DataResposta = x.DataResposta,

@@ -16,6 +16,8 @@ public class CondominioResponse
 
     public string? Estado { get; set; }
 
+    public TipoCondominio Tipo { get; set; }
+
     public bool Ativo { get; set; }
 
     public DateTime DataCadastro { get; set; }

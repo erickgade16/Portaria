@@ -43,6 +43,8 @@ public class RelatorioEncomendaItem
 
     public string Apartamento { get; set; } = string.Empty;
 
+    public TipoUnidade TipoUnidade { get; set; } = TipoUnidade.Apartamento;
+
     public string Morador { get; set; } = string.Empty;
 
     public string? WhatsApp { get; set; }

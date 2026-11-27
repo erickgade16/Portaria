@@ -1,4 +1,5 @@
-﻿const API_URL = "https://localhost:7232/api";
+﻿// Em desenvolvimento pode apontar para o proxy do Vite (VITE_API_URL=/api).
+const API_URL = import.meta.env.VITE_API_URL ?? "https://localhost:7232/api";
 
 function obterHeaders() {
   const token = sessionStorage.getItem("token");
@@ -235,6 +236,7 @@ export async function criarUsuario(usuario) {
       apartamentoId: numeroOuNull(usuario.apartamentoId),
       bloco: textoOuNull(usuario.bloco),
       numeroApartamento: textoOuNull(usuario.numeroApartamento),
+      tipoUnidade: usuario.tipoUnidade ? Number(usuario.tipoUnidade) : null,
     },
     mensagemErro: "Não foi possível criar o usuário.",
   });
@@ -253,6 +255,7 @@ export async function editarUsuario(id, usuario) {
       apartamentoId: numeroOuNull(usuario.apartamentoId),
       bloco: textoOuNull(usuario.bloco),
       numeroApartamento: textoOuNull(usuario.numeroApartamento),
+      tipoUnidade: usuario.tipoUnidade ? Number(usuario.tipoUnidade) : null,
     },
     mensagemErro: "Não foi possível editar o usuário.",
   });
@@ -367,6 +370,7 @@ export async function criarApartamento(apartamento) {
       condominioId: numeroOuNull(apartamento.condominioId),
       bloco: textoOuNull(apartamento.bloco),
       numero: apartamento.numero?.trim(),
+      tipo: Number(apartamento.tipo) || 1,
     },
     mensagemErro: "Não foi possível criar o apartamento.",
   });
@@ -379,6 +383,7 @@ export async function editarApartamento(id, apartamento) {
       condominioId: numeroOuNull(apartamento.condominioId),
       bloco: textoOuNull(apartamento.bloco),
       numero: apartamento.numero?.trim(),
+      tipo: Number(apartamento.tipo) || 1,
     },
     mensagemErro: "Não foi possível editar o apartamento.",
   });

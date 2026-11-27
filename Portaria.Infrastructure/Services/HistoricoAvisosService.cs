@@ -68,6 +68,7 @@ public class HistoricoAvisosService
                 WhatsApp = n.Morador.WhatsApp,
                 Bloco = n.Encomenda.Apartamento.Bloco,
                 Numero = n.Encomenda.Apartamento.Numero,
+                TipoUnidade = n.Encomenda.Apartamento.Tipo,
                 n.Encomenda.Transportadora
             })
             .ToListAsync();
@@ -90,6 +91,7 @@ public class HistoricoAvisosService
                 WhatsApp = a.Morador.WhatsApp,
                 Bloco = a.Apartamento.Bloco,
                 Numero = a.Apartamento.Numero,
+                TipoUnidade = a.Apartamento.Tipo,
                 EnviadoPor = a.EnviadoPor.Nome
             })
             .ToListAsync();
@@ -109,6 +111,7 @@ public class HistoricoAvisosService
             WhatsApp = n.WhatsApp,
             Bloco = n.Bloco,
             Apartamento = n.Numero,
+            TipoUnidade = n.TipoUnidade,
             Detalhe = n.Transportadora
         }));
 
@@ -124,6 +127,7 @@ public class HistoricoAvisosService
             WhatsApp = a.WhatsApp,
             Bloco = a.Bloco,
             Apartamento = a.Numero,
+            TipoUnidade = a.TipoUnidade,
             Detalhe = a.Descricao,
             EnviadoPor = a.EnviadoPor
         }));

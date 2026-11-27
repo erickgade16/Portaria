@@ -1,8 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import {
+  Autocomplete,
   Box,
   Button,
+  Chip,
+  Collapse,
   FormControl,
+  FormHelperText,
   IconButton,
   InputAdornment,
   InputLabel,
@@ -18,12 +22,18 @@ import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import ArrowUpwardRoundedIcon from "@mui/icons-material/ArrowUpwardRounded";
 import ArrowDownwardRoundedIcon from "@mui/icons-material/ArrowDownwardRounded";
+import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
+import ExpandLessRoundedIcon from "@mui/icons-material/ExpandLessRounded";
+import FilterListRoundedIcon from "@mui/icons-material/FilterListRounded";
 import FilterAltOffRoundedIcon from "@mui/icons-material/FilterAltOffRounded";
 
 import PageHeader from "./PageHeader";
 import DataTable from "./DataTable";
 
 const OPCOES_POR_PAGINA = [10, 25, 50];
+
+// Filtro com mais opções que isso vira uma lista com busca (digitar para achar).
+const OPCOES_ATE_LISTA_SIMPLES = 6;
 
 function obterValor(objeto, caminho) {
   return caminho
@@ -63,6 +73,12 @@ export default function PageTable({
     linhasPorPaginaInicial
   );
 
+  const [filtrosAbertos, setFiltrosAbertos] = useState(false);
+
+  function filtroEstaAtivo(valor) {
+    return valor !== undefined && valor !== "" && valor !== "todos";
+  }
+
   function alterarBusca(valor) {
     setBusca(valor);
     setPagina(0);
@@ -100,6 +116,233 @@ export default function PageTable({
     setBusca("");
     setFiltros({});
     setPagina(0);
+  }
+
+  // Quantos registros cada opção traria, respeitando a busca e os OUTROS
+  // filtros (assim o número já mostra o efeito de combinar filtros).
+  const contagens = useMemo(() => {
+    if (!filtrosAbertos) return {};
+
+    let base = [...rows];
+
+    if (search?.enabled && busca.trim()) {
+      const palavras = normalizar(busca).split(/\s+/).filter(Boolean);
+
+      base = base.filter((item) => {
+        const texto = normalizar(
+          (search.fields ?? [])
+            .map((field) => obterValor(item, field))
+            .join(" ")
+        );
+
+        return palavras.every((palavra) => texto.includes(palavra));
+      });
+    }
+
+    const casa = (item, filtro, valorFiltro) => {
+      const opcao = filtro.options.find(
+        (o) => String(o.value) === String(valorFiltro)
+      );
+      const valorItem = obterValor(item, filtro.field);
+
+      return opcao?.test
+        ? opcao.test(valorItem)
+        : String(valorItem) === String(valorFiltro);
+    };
+
+    const resultado = {};
+
+    filters.forEach((filtro) => {
+      const demais = base.filter((item) =>
+        filters.every((outro) => {
+          const valor = filtros[outro.field];
+
+          return (
+            outro.field === filtro.field ||
+            !filtroEstaAtivo(valor) ||
+            casa(item, outro, valor)
+          );
+        })
+      );
+
+      resultado[filtro.field] = {};
+
+      filtro.options
+        .filter((o) => o.value !== "todos")
+        .forEach((o) => {
+          resultado[filtro.field][String(o.value)] = demais.filter((item) =>
+            casa(item, filtro, o.value)
+          ).length;
+        });
+
+      resultado[filtro.field].__todos = demais.length;
+    });
+
+    return resultado;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filtrosAbertos, rows, busca, filtros, filters, search]);
+
+  // Um campo de filtro (usado no painel que abre abaixo da barra).
+  function renderFiltro(filtro, valor, aoAlterar) {
+    const ativo =
+      valor !== undefined && valor !== "" && valor !== "todos";
+
+    const opcoesFiltro = filtro.options.filter(
+      (o) => o.value !== "todos"
+    );
+
+    const contagem = contagens[filtro.field] ?? {};
+    const opcaoAtual = opcoesFiltro.find(
+      (o) => String(o.value) === String(valor)
+    );
+    const textoAjuda = ativo
+      ? `Filtrando por: ${opcaoAtual?.label ?? valor}`
+      : `${opcoesFiltro.length} ${
+          opcoesFiltro.length === 1 ? "opção" : "opções"
+        } disponíve${opcoesFiltro.length === 1 ? "l" : "is"}`;
+
+    // Muitos blocos, condomínios, apartamentos...: lista com busca.
+    if (
+      filtro.searchable ||
+      opcoesFiltro.length > OPCOES_ATE_LISTA_SIMPLES
+    ) {
+      return (
+        <Autocomplete
+          key={filtro.field}
+          size="small"
+          fullWidth
+          options={opcoesFiltro}
+          value={
+            ativo
+              ? (opcoesFiltro.find(
+                  (o) =>
+                    String(o.value) === String(valor)
+                ) ?? null)
+              : null
+          }
+          onChange={(_, opcao) =>
+            aoAlterar(opcao ? opcao.value : "todos")
+          }
+          getOptionLabel={(o) => String(o.label ?? "")}
+          isOptionEqualToValue={(o, v) =>
+            String(o.value) === String(v.value)
+          }
+          getOptionKey={(o) => String(o.value)}
+          filterOptions={(opcoes, { inputValue }) => {
+            const palavras = normalizar(inputValue)
+              .split(/\s+/)
+              .filter(Boolean);
+
+            return opcoes.filter((o) => {
+              const texto = normalizar(o.label);
+
+              return palavras.every((p) => texto.includes(p));
+            });
+          }}
+          renderOption={(props, o) => {
+            const { key, ...demais } = props;
+            const qtd = contagem[String(o.value)];
+
+            return (
+              <li key={key} {...demais}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    width: "100%",
+                    gap: 2,
+                    opacity: qtd === 0 ? 0.5 : 1,
+                  }}
+                >
+                  <span>{o.label}</span>
+                  <span style={{ color: "#64748B" }}>{qtd ?? ""}</span>
+                </Box>
+              </li>
+            );
+          }}
+          noOptionsText="Nada encontrado"
+          clearText="Limpar"
+          openText="Abrir"
+          closeText="Fechar"
+          renderInput={(params) => (
+            <TextField
+              {...params}
+              label={filtro.label}
+              placeholder="Todos"
+              helperText={textoAjuda}
+              sx={
+                ativo
+                  ? {
+                      "& .MuiOutlinedInput-root": {
+                        backgroundColor: "#EFF6FF",
+                      },
+                      "& .MuiOutlinedInput-notchedOutline": {
+                        borderColor: "#2563EB",
+                      },
+                    }
+                  : undefined
+              }
+            />
+          )}
+        />
+      );
+    }
+
+    return (
+      <FormControl
+        key={filtro.field}
+        size="small"
+        fullWidth
+      >
+        <InputLabel>{filtro.label}</InputLabel>
+
+        <Select
+          value={valor ?? "todos"}
+          label={filtro.label}
+          onChange={(event) =>
+            aoAlterar(event.target.value)
+          }
+          sx={
+            ativo
+              ? {
+                  backgroundColor: "#EFF6FF",
+                  "& .MuiOutlinedInput-notchedOutline": {
+                    borderColor: "#2563EB",
+                  },
+                }
+              : undefined
+          }
+        >
+          {filtro.options.map((option) => {
+            const qtd =
+              option.value === "todos"
+                ? contagem.__todos
+                : contagem[String(option.value)];
+
+            return (
+              <MenuItem
+                key={String(option.value)}
+                value={option.value}
+                sx={{ opacity: qtd === 0 ? 0.5 : 1 }}
+              >
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    width: "100%",
+                    gap: 2,
+                  }}
+                >
+                  <span>{option.label}</span>
+                  <span style={{ color: "#64748B" }}>{qtd ?? ""}</span>
+                </Box>
+              </MenuItem>
+            );
+          })}
+        </Select>
+        <FormHelperText>{textoAjuda}</FormHelperText>
+      </FormControl>
+    );
   }
 
   const rowsProcessadas = useMemo(() => {
@@ -263,49 +506,23 @@ export default function PageTable({
             />
           )}
 
-          {filters.map((filtro) => {
-            const ativo =
-              filtros[filtro.field] !== undefined &&
-              filtros[filtro.field] !== "" &&
-              filtros[filtro.field] !== "todos";
-
-            return (
-              <FormControl
-                key={filtro.field}
-                size="small"
-                sx={{ minWidth: 150 }}
-              >
-                <InputLabel>{filtro.label}</InputLabel>
-
-                <Select
-                  value={filtros[filtro.field] ?? "todos"}
-                  label={filtro.label}
-                  onChange={(event) =>
-                    alterarFiltro(filtro.field, event.target.value)
-                  }
-                  sx={
-                    ativo
-                      ? {
-                          backgroundColor: "#EFF6FF",
-                          "& .MuiOutlinedInput-notchedOutline": {
-                            borderColor: "#2563EB",
-                          },
-                        }
-                      : undefined
-                  }
-                >
-                  {filtro.options.map((option) => (
-                    <MenuItem
-                      key={String(option.value)}
-                      value={option.value}
-                    >
-                      {option.label}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            );
-          })}
+          {filters.length > 0 && (
+            <Button
+              variant={filtrosAtivos > 0 ? "contained" : "outlined"}
+              onClick={() => setFiltrosAbertos((aberto) => !aberto)}
+              startIcon={<FilterListRoundedIcon />}
+              endIcon={
+                filtrosAbertos ? (
+                  <ExpandLessRoundedIcon />
+                ) : (
+                  <ExpandMoreRoundedIcon />
+                )
+              }
+              sx={{ textTransform: "none", whiteSpace: "nowrap" }}
+            >
+              Filtros{filtrosAtivos > 0 ? ` (${filtrosAtivos})` : ""}
+            </Button>
+          )}
 
           {sortOptions.length > 0 && (
             <Box sx={{ display: "flex", alignItems: "center" }}>
@@ -362,6 +579,117 @@ export default function PageTable({
               Limpar
             </Button>
           )}
+        </Box>
+      )}
+
+      <Collapse in={filtrosAbertos} unmountOnExit>
+        <Box
+          sx={{
+            p: 2,
+            backgroundColor: "#F8FAFC",
+            borderBottom: "1px solid #E2E8F0",
+          }}
+        >
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              flexWrap: "wrap",
+              gap: 1,
+              mb: 2,
+            }}
+          >
+            <Box>
+              <Typography sx={{ fontWeight: 700, fontSize: 14 }}>
+                Filtrar por
+              </Typography>
+
+              <Typography sx={{ color: "#64748B", fontSize: 12 }}>
+                Os números mostram quantos registros cada opção traz,
+                combinando com a busca e com os outros filtros.
+              </Typography>
+            </Box>
+
+            <Typography sx={{ color: "#0F172A", fontSize: 13 }}>
+              Mostrando <strong>{total}</strong> de {rows.length} registros
+            </Typography>
+          </Box>
+
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: {
+                xs: "1fr",
+                sm: "1fr 1fr",
+                lg: "1fr 1fr 1fr",
+              },
+              gap: 2,
+            }}
+          >
+            {filters.map((filtro) => (
+              <Box key={filtro.field}>
+                {renderFiltro(filtro, filtros[filtro.field], (valor) =>
+                  alterarFiltro(filtro.field, valor)
+                )}
+              </Box>
+            ))}
+          </Box>
+
+          <Box
+            sx={{ display: "flex", justifyContent: "flex-end", gap: 1, mt: 2 }}
+          >
+            <Button
+              size="small"
+              disabled={filtrosAtivos === 0}
+              onClick={() => {
+                setFiltros({});
+                setPagina(0);
+              }}
+              startIcon={<FilterAltOffRoundedIcon />}
+              sx={{ textTransform: "none" }}
+            >
+              Limpar filtros
+            </Button>
+
+            <Button
+              size="small"
+              onClick={() => setFiltrosAbertos(false)}
+              sx={{ textTransform: "none" }}
+            >
+              Fechar
+            </Button>
+          </Box>
+        </Box>
+      </Collapse>
+
+      {filtrosAtivos > 0 && !filtrosAbertos && (
+        <Box
+          sx={{
+            display: "flex",
+            gap: 1,
+            flexWrap: "wrap",
+            px: 1.5,
+            py: 1,
+            borderBottom: "1px solid #E2E8F0",
+          }}
+        >
+          {filters
+            .filter((f) => filtroEstaAtivo(filtros[f.field]))
+            .map((f) => {
+              const opcao = f.options.find(
+                (o) => String(o.value) === String(filtros[f.field])
+              );
+
+              return (
+                <Chip
+                  key={f.field}
+                  size="small"
+                  label={`${f.label}: ${opcao?.label ?? filtros[f.field]}`}
+                  onDelete={() => alterarFiltro(f.field, "todos")}
+                />
+              );
+            })}
         </Box>
       )}
 

@@ -27,7 +27,8 @@ import StatusSwitch from "../../components/StatusSwitch";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import AppSnackbar from "../../components/AppSnackbar";
 
-const API_URL = "https://localhost:7232/api";
+// Em desenvolvimento pode apontar para o proxy do Vite (VITE_API_URL=/api).
+const API_URL = import.meta.env.VITE_API_URL ?? "https://localhost:7232/api";
 
 export default function Administradores() {
   const [administradores, setAdministradores] = useState([]);

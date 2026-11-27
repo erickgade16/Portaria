@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import {
+  Autocomplete,
   Box,
   Button,
   FormControl,
@@ -17,6 +18,7 @@ import {
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 
 import PageTable from "../../components/PageTable";
+import { filtrosLocalizacao } from "../../utils/filtrosLocalizacao";
 import AppSnackbar from "../../components/AppSnackbar";
 
 import { useAuth } from "../../context/AuthContext";
@@ -45,6 +47,15 @@ const TIPOS = [
 ];
 
 const TIPO_OUTRO = 4;
+
+// "Água  Azul" -> "agua azul": a busca ignora acento e maiúscula.
+function normalizar(valor) {
+  return String(valor ?? "")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .trim();
+}
 
 function nomeDoTipo(tipo) {
   // Enviado pela tela de Comunicados.
@@ -113,7 +124,7 @@ export default function Avisos() {
       setAvisos(
         (Array.isArray(data) ? data : []).map((a) => ({
           ...a,
-          apartamento: formatarApartamento(a.bloco, a.numeroApartamento),
+          apartamento: formatarApartamento(a.bloco, a.numeroApartamento, a.tipoUnidade),
           tipoNome: nomeDoTipo(a.tipo),
         }))
       );
@@ -248,7 +259,7 @@ export default function Avisos() {
       label: "Enviado em",
       render: (row) => formatarDataHora(row.dataEnvio),
     },
-    { field: "apartamento", label: "Apartamento" },
+    { field: "apartamento", label: "Unidade" },
     { field: "nomeMorador", label: "Morador" },
     { field: "tipoNome", label: "Tipo" },
     {
@@ -281,30 +292,58 @@ export default function Avisos() {
 
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
           <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
-            <FormControl sx={{ flex: 1, minWidth: 220 }}>
-              <InputLabel>Apartamento</InputLabel>
+            <Autocomplete
+              sx={{ flex: 1, minWidth: 220 }}
+              options={apartamentosAtivos}
+              value={
+                apartamentosAtivos.find((a) => a.id === form.apartamentoId) ??
+                null
+              }
+              onChange={(_, apartamento) =>
+                alterarApartamento(apartamento?.id ?? "")
+              }
+              getOptionLabel={(a) =>
+                `${formatarApartamento(a.bloco, a.numero, a.tipo)}${
+                  isSuperAdmin && a.nomeCondominio
+                    ? ` — ${a.nomeCondominio}`
+                    : ""
+                }`
+              }
+              isOptionEqualToValue={(a, valor) => a.id === valor.id}
+              // Digitar "B 12", "bloco b" ou o condomínio já filtra a lista.
+              filterOptions={(opcoes, { inputValue }) => {
+                const palavras = normalizar(inputValue)
+                  .split(/\s+/)
+                  .filter(Boolean);
 
-              <Select
-                value={form.apartamentoId}
-                label="Apartamento"
-                onChange={(e) => alterarApartamento(e.target.value)}
-              >
-                {apartamentosAtivos.length === 0 && (
-                  <MenuItem value="" disabled>
-                    Nenhum apartamento cadastrado
-                  </MenuItem>
-                )}
+                if (palavras.length === 0) return opcoes;
 
-                {apartamentosAtivos.map((a) => (
-                  <MenuItem key={a.id} value={a.id}>
-                    {formatarApartamento(a.bloco, a.numero)}
-                    {isSuperAdmin && a.nomeCondominio
-                      ? ` — ${a.nomeCondominio}`
-                      : ""}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+                return opcoes.filter((a) => {
+                  const texto = normalizar(
+                    `${formatarApartamento(a.bloco, a.numero, a.tipo)} ${a.bloco ?? ""} ${
+                      a.numero ?? ""
+                    } ${a.nomeCondominio ?? ""}`
+                  );
+
+                  return palavras.every((palavra) => texto.includes(palavra));
+                });
+              }}
+              noOptionsText={
+                apartamentosAtivos.length === 0
+                  ? "Nenhum apartamento cadastrado"
+                  : "Nenhum apartamento encontrado"
+              }
+              clearText="Limpar"
+              openText="Abrir"
+              closeText="Fechar"
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label="Apartamento"
+                  placeholder="Digite o bloco ou o número..."
+                />
+              )}
+            />
 
             <FormControl
               sx={{ flex: 1, minWidth: 220 }}
@@ -419,6 +458,7 @@ export default function Avisos() {
           fields: ["nomeMorador", "apartamento", "tipoNome", "descricao"],
         }}
         filters={[
+          ...filtrosLocalizacao(avisos, { superAdmin: isSuperAdmin, condominio: "nomeCondominio" }),
           {
             field: "tipoNome",
             label: "Tipo",
@@ -436,7 +476,7 @@ export default function Avisos() {
         sortOptions={[
           { field: "dataEnvio", label: "Data" },
           { field: "nomeMorador", label: "Morador" },
-          { field: "apartamento", label: "Apartamento" },
+          { field: "apartamento", label: "Unidade" },
         ]}
       />
 

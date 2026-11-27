@@ -16,6 +16,8 @@ public class UsuarioResponse
 
     public string? NumeroApartamento { get; set; }
 
+    public TipoUnidade? TipoUnidade { get; set; }
+
     public string Nome { get; set; } = string.Empty;
 
     public string? Email { get; set; }

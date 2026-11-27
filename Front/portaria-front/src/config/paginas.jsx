@@ -91,7 +91,7 @@ export const PAGINAS = [
   },
   {
     chave: "apartamentos",
-    nome: "Apartamentos",
+    nome: "Unidades",
     grupo: "Cadastros",
     icone: <ApartmentRoundedIcon />,
     perfis: [SUPER_ADMIN, ADMINISTRADOR, PORTEIRO],

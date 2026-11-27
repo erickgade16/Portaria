@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { tipoUnidade } from "../unidade";
 import { ScrollView, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { alterarEmail, alterarSenha, atualizarDados, buscarPerfil } from "../api";
@@ -232,8 +233,11 @@ export default function Perfil({ sessao, sair }) {
           <Linha rotulo="E-mail de login" valor={perfil?.email} />
           <Linha rotulo="WhatsApp" valor={formatarTelefone(perfil?.whatsApp)} />
           <Linha rotulo="Condomínio" valor={perfil?.nomeCondominio} />
-          <Linha rotulo="Bloco" valor={perfil?.bloco} />
-          <Linha rotulo="Apartamento" valor={perfil?.numeroApartamento} />
+          <Linha rotulo={tipoUnidade(perfil?.tipoUnidade).bloco} valor={perfil?.bloco} />
+          <Linha
+            rotulo={tipoUnidade(perfil?.tipoUnidade).nome}
+            valor={perfil?.numeroApartamento}
+          />
 
           {modo === null && !!perfil && (
             <View style={{ marginTop: 12 }}>

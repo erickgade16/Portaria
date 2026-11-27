@@ -47,6 +47,8 @@ import {
   preencherMensagem,
 } from "../../utils/configuracao";
 
+import { TIPOS_CONDOMINIO } from "../../utils/unidades";
+
 const ABAS = ["Resumo", "Dados", "Equipe", "Regras", "Mensagens"];
 
 const cartao = {
@@ -109,6 +111,7 @@ const dadosVazios = {
   numero: "",
   cidade: "",
   estado: "",
+  tipo: 1,
 };
 
 export default function Configuracoes({ onNavegar }) {
@@ -185,6 +188,7 @@ export default function Configuracoes({ onNavegar }) {
         numero: condominio.numero ?? "",
         cidade: condominio.cidade ?? "",
         estado: condominio.estado ?? "",
+        tipo: condominio.tipo ?? 1,
       });
       setAtivo(Boolean(condominio.ativo));
 
@@ -562,7 +566,7 @@ export default function Configuracoes({ onNavegar }) {
 
                   <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
                     <Indicador
-                      titulo="Apartamentos"
+                      titulo="Unidades"
                       valor={resumo.apartamentosAtivos}
                       detalhe={`${resumo.totalApartamentos} cadastrados`}
                     />
@@ -610,6 +614,20 @@ export default function Configuracoes({ onNavegar }) {
                       required
                       sx={{ gridColumn: { md: "1 / -1" } }}
                     />
+                    <TextField
+                      select
+                      label="Tipo de condomínio"
+                      value={dados.tipo}
+                      onChange={(e) => alterarDado("tipo", e.target.value)}
+                      helperText="Define como as unidades aparecem: apartamento, casa, sala ou loja."
+                      sx={{ gridColumn: { md: "1 / -1" } }}
+                    >
+                      {TIPOS_CONDOMINIO.map((x) => (
+                        <MenuItem key={x.valor} value={x.valor}>
+                          {x.nome}
+                        </MenuItem>
+                      ))}
+                    </TextField>
                     <TextField
                       label="CNPJ"
                       value={dados.cnpj}

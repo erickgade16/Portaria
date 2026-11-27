@@ -19,6 +19,10 @@ public class ApartamentoConfiguration : IEntityTypeConfiguration<Apartamento>
             .IsRequired()
             .HasMaxLength(20);
 
+        builder.Property(x => x.Tipo)
+            .IsRequired()
+            .HasDefaultValue(TipoUnidade.Apartamento);
+
         builder.Property(x => x.Ativo)
             .IsRequired();
 

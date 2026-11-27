@@ -20,6 +20,10 @@ import {
 import VisibilityRoundedIcon from "@mui/icons-material/VisibilityRounded";
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
 
+import {
+  TIPOS_CONDOMINIO,
+  nomeTipoCondominio,
+} from "../../utils/unidades";
 import PageTable from "../../components/PageTable";
 import FormDialog from "../../components/FormDialog";
 import ConfirmDialog from "../../components/ConfirmDialog";
@@ -72,6 +76,7 @@ const formularioInicial = {
   numero: "",
   cidade: "",
   estado: "",
+  tipo: 1,
 };
 
 export default function Condominios() {
@@ -152,6 +157,7 @@ export default function Condominios() {
       numero: condominio.numero ?? "",
       cidade: condominio.cidade ?? "",
       estado: condominio.estado ?? "",
+      tipo: condominio.tipo ?? 1,
     });
 
     setModalAberto(true);
@@ -330,6 +336,11 @@ export default function Condominios() {
         `${row.endereco}, ${row.numero}`,
     },
     {
+      field: "tipo",
+      label: "Tipo",
+      render: (row) => nomeTipoCondominio(row.tipo),
+    },
+    {
       field: "cidade",
       label: "Cidade",
     },
@@ -426,6 +437,17 @@ export default function Condominios() {
         }}
         filters={[
           {
+            field: "tipo",
+            label: "Tipo",
+            options: [
+              { value: "todos", label: "Todos" },
+              ...TIPOS_CONDOMINIO.map((x) => ({
+                value: x.valor,
+                label: x.nome,
+              })),
+            ],
+          },
+          {
             field: "ativo",
             label: "Status",
             options: [
@@ -493,6 +515,27 @@ export default function Condominios() {
                 required
                 autoFocus
               />
+
+              <FormControl fullWidth required>
+                <InputLabel id="tipo-condominio-label">
+                  Tipo de condomínio
+                </InputLabel>
+
+                <Select
+                  labelId="tipo-condominio-label"
+                  value={formulario.tipo}
+                  label="Tipo de condomínio"
+                  onChange={(event) =>
+                    alterarCampo("tipo", event.target.value)
+                  }
+                >
+                  {TIPOS_CONDOMINIO.map((x) => (
+                    <MenuItem key={x.valor} value={x.valor}>
+                      {x.nome}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
 
               <TextField
                 label="CNPJ"
@@ -634,6 +677,11 @@ export default function Condominios() {
               <Typography>
                 <strong>Nome:</strong>{" "}
                 {condominioSelecionado.nome}
+              </Typography>
+
+              <Typography>
+                <strong>Tipo:</strong>{" "}
+                {nomeTipoCondominio(condominioSelecionado.tipo)}
               </Typography>
 
               <Typography>

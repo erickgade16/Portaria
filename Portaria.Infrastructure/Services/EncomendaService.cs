@@ -418,6 +418,7 @@ public class EncomendaService
             ApartamentoId = encomenda.ApartamentoId,
             Bloco = encomenda.Apartamento.Bloco,
             NumeroApartamento = encomenda.Apartamento.Numero,
+            TipoUnidade = encomenda.Apartamento.Tipo,
 
             MoradorId = encomenda.MoradorId,
             NomeMorador = encomenda.Morador.Nome,

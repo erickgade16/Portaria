@@ -1,3 +1,5 @@
+import { formatarUnidade } from "./unidades";
+
 // Mesmos valores do enum PerfilUsuario da API.
 export const PERFIL = {
   SEM_PERFIL: 0,
@@ -61,12 +63,10 @@ export function obterNomeStatusEncomenda(status) {
   }
 }
 
-export function formatarApartamento(bloco, numero) {
-  if (!numero) {
-    return "Não informado";
-  }
-
-  return bloco ? `Bloco ${bloco} - Apto ${numero}` : `Apto ${numero}`;
+// Texto da unidade conforme o tipo: "Bloco A - Apto 12", "Casa 12", "Sala 304".
+// Sem o tipo, assume apartamento.
+export function formatarApartamento(bloco, numero, tipo) {
+  return formatarUnidade(bloco, numero, tipo);
 }
 
 /**

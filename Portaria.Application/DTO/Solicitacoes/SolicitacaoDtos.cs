@@ -68,6 +68,8 @@ public class SolicitacaoResponse
 
     public string NumeroApartamento { get; set; } = string.Empty;
 
+    public TipoUnidade TipoUnidade { get; set; } = TipoUnidade.Apartamento;
+
     // Pendente, Aprovada ou Recusada.
     public string Status { get; set; } = string.Empty;
 

@@ -62,6 +62,7 @@ public class ApartamentoService
             CondominioId = condominioId,
             Bloco = bloco,
             Numero = numero,
+            Tipo = TipoValido(request.Tipo),
             Ativo = true
         };
 
@@ -133,6 +134,7 @@ public class ApartamentoService
         apartamento.CondominioId = condominioId;
         apartamento.Bloco = bloco;
         apartamento.Numero = numero;
+        apartamento.Tipo = TipoValido(request.Tipo);
 
         await _repository.AtualizarAsync(apartamento);
     }
@@ -153,6 +155,16 @@ public class ApartamentoService
         await _repository.AtualizarAsync(apartamento);
     }
 
+    private static TipoUnidade TipoValido(TipoUnidade tipo)
+    {
+        if (!Enum.IsDefined(tipo))
+        {
+            throw new ArgumentException("Tipo de unidade inválido.");
+        }
+
+        return tipo;
+    }
+
     private static ApartamentoResponse Mapear(
         Apartamento apartamento)
     {
@@ -162,6 +174,7 @@ public class ApartamentoService
             CondominioId = apartamento.CondominioId,
             Bloco = apartamento.Bloco,
             Numero = apartamento.Numero,
+            Tipo = apartamento.Tipo,
             Ativo = apartamento.Ativo,
             NomeCondominio = apartamento.Condominio?.Nome,
             QuantidadeMoradores = apartamento.Moradores.Count(x =>

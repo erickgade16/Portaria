@@ -13,6 +13,7 @@ import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 
 import PageTable from "../../components/PageTable";
+import { filtrosLocalizacao } from "../../utils/filtrosLocalizacao";
 import FormDialog from "../../components/FormDialog";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import AppSnackbar from "../../components/AppSnackbar";
@@ -80,7 +81,7 @@ export default function Solicitacoes() {
     () =>
       itens.map((x) => ({
         ...x,
-        apartamento: formatarApartamento(x.bloco, x.numeroApartamento),
+        apartamento: formatarApartamento(x.bloco, x.numeroApartamento, x.tipoUnidade),
         whatsAppFormatado: formatarTelefone(x.whatsApp),
         dataTexto: formatarDataHora(x.dataSolicitacao),
         statusTexto: STATUS[x.status]?.texto ?? x.status,
@@ -123,7 +124,7 @@ export default function Solicitacoes() {
 
   const columns = [
     { field: "nome", label: "Nome" },
-    { field: "apartamento", label: "Apartamento" },
+    { field: "apartamento", label: "Unidade" },
     { field: "whatsAppFormatado", label: "WhatsApp" },
     { field: "email", label: "E-mail" },
     ...(isSuperAdmin
@@ -208,6 +209,7 @@ export default function Solicitacoes() {
           fields: ["nome", "email", "apartamento"],
         }}
         filters={[
+          ...filtrosLocalizacao(rows, { superAdmin: isSuperAdmin, condominio: "condominioNome" }),
           {
             field: "status",
             label: "Situação",

@@ -19,6 +19,8 @@ public class MoradorLoginResponse
     public string? Bloco { get; set; }
 
     public string? NumeroApartamento { get; set; }
+
+    public TipoUnidade? TipoUnidade { get; set; }
 }
 
 public class MoradorPerfilResponse
@@ -36,6 +38,8 @@ public class MoradorPerfilResponse
     public string? Bloco { get; set; }
 
     public string? NumeroApartamento { get; set; }
+
+    public TipoUnidade? TipoUnidade { get; set; }
 
     public string? HorarioAbertura { get; set; }
 

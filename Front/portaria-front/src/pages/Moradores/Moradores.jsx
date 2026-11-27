@@ -45,6 +45,13 @@ import {
   somenteDigitos,
   telefoneValido,
 } from "../../utils/perfis";
+import {
+  TIPOS_UNIDADE,
+  nomeTipoUnidade,
+  obterTipoUnidade,
+  tipoUnidadeMaisComum,
+  tipoUnidadePadraoDoCondominio,
+} from "../../utils/unidades";
 
 const formularioInicial = {
   nome: "",
@@ -54,6 +61,7 @@ const formularioInicial = {
   condominioId: "",
   bloco: "",
   numeroApartamento: "",
+  tipoUnidade: 1,
 };
 
 function Detalhe({ titulo, children }) {
@@ -118,7 +126,7 @@ export default function Moradores() {
       setMoradores(
         (Array.isArray(data) ? data : []).map((m) => ({
           ...m,
-          apartamento: formatarApartamento(m.bloco, m.numeroApartamento),
+          apartamento: formatarApartamento(m.bloco, m.numeroApartamento, m.tipoUnidade),
           whatsAppFormatado: formatarTelefone(m.whatsApp),
         }))
       );
@@ -194,29 +202,33 @@ export default function Moradores() {
     }
 
     if (apartamentoDigitado === undefined) {
-      return "Se o apartamento ainda não existir, ele será cadastrado automaticamente.";
+      return "Se a unidade ainda não existir, ele será cadastrado automaticamente.";
     }
 
     if (apartamentoDigitado === null) {
-      return "Apartamento novo: será cadastrado junto com o morador.";
+      return "Unidade nova: será cadastrado junto com o morador.";
     }
 
     if (!apartamentoDigitado.ativo) {
-      return "Este apartamento está inativo. Ative-o na tela de Apartamentos.";
+      return "Esta unidade está inativa. Ative-a na tela de Unidades.";
     }
 
     const qtd = apartamentoDigitado.quantidadeMoradores ?? 0;
 
     return qtd === 0
-      ? "Apartamento já cadastrado, ainda sem moradores."
-      : `Apartamento já cadastrado (${qtd} morador${qtd > 1 ? "es" : ""}).`;
+      ? "Unidade já cadastrada, ainda sem moradores."
+      : `Unidade já cadastrada (${qtd} morador${qtd > 1 ? "es" : ""}).`;
   }
 
   function abrirNovo() {
     setModoEdicao(false);
     setSelecionado(null);
     setErro("");
-    setForm(formularioInicial);
+    setForm({
+      ...formularioInicial,
+      // Sugere o tipo mais comum das unidades já cadastradas.
+      tipoUnidade: tipoUnidadeMaisComum(apartamentos),
+    });
     setDialogOpen(true);
   }
 
@@ -232,6 +244,7 @@ export default function Moradores() {
       condominioId: morador.condominioId ?? "",
       bloco: morador.bloco || "",
       numeroApartamento: morador.numeroApartamento || "",
+      tipoUnidade: morador.tipoUnidade ?? 1,
     });
     setDialogOpen(true);
   }
@@ -271,7 +284,7 @@ export default function Moradores() {
     }
 
     if (!form.numeroApartamento.trim()) {
-      return "Informe o apartamento do morador.";
+      return "Informe a unidade do morador.";
     }
 
     return null;
@@ -296,6 +309,7 @@ export default function Moradores() {
       senha: form.senha || null,
       condominioId: isSuperAdmin ? form.condominioId : null,
       apartamentoId: null,
+      tipoUnidade: Number(form.tipoUnidade) || 1,
     };
 
     try {
@@ -356,7 +370,7 @@ export default function Moradores() {
   }
 
   const columns = [
-    { field: "apartamento", label: "Apartamento" },
+    { field: "apartamento", label: "Unidade" },
     { field: "nome", label: "Nome" },
     {
       field: "whatsAppFormatado",
@@ -435,6 +449,26 @@ export default function Moradores() {
     ...new Set(moradores.map((m) => m.bloco).filter(Boolean)),
   ].sort();
 
+  // Apartamentos que têm morador, para o filtro (com o condomínio quando
+  // o SuperAdmin vê vários).
+  const apartamentosFiltro = [
+    ...new Map(
+      moradores
+        .filter((m) => m.apartamentoId)
+        .map((m) => [
+          m.apartamentoId,
+          {
+            value: m.apartamentoId,
+            label: `${m.apartamento}${
+              isSuperAdmin && m.nomeCondominio ? ` — ${m.nomeCondominio}` : ""
+            }`,
+          },
+        ])
+    ).values(),
+  ].sort((a, b) =>
+    a.label.localeCompare(b.label, "pt-BR", { numeric: true })
+  );
+
   const camposApartamentoBloqueados = isSuperAdmin && !form.condominioId;
 
   return (
@@ -443,8 +477,8 @@ export default function Moradores() {
         titulo="Moradores"
         descricao={
           podeEditar
-            ? "Cadastre os moradores e o apartamento de cada um."
-            : "Consulte quem mora em cada apartamento."
+            ? "Cadastre os moradores e a unidade de cada um."
+            : "Consulte quem mora em cada unidade."
         }
         textoBotao={podeEditar ? "Novo morador" : undefined}
         onClick={abrirNovo}
@@ -464,11 +498,33 @@ export default function Moradores() {
           ],
         }}
         filters={[
+          ...(apartamentosFiltro.length > 0
+            ? [
+                {
+                  field: "apartamentoId",
+                  label: "Unidade",
+                  searchable: true,
+                  largura: 200,
+                  options: [
+                    { value: "todos", label: "Todos" },
+                    ...apartamentosFiltro,
+                  ],
+                },
+              ]
+            : []),
+          {
+            field: "tipoUnidade",
+            label: "Tipo de unidade",
+            options: [
+              { value: "todos", label: "Todos" },
+              ...TIPOS_UNIDADE.map((t) => ({ value: t.valor, label: t.nome })),
+            ],
+          },
           ...(blocos.length > 0
             ? [
                 {
                   field: "bloco",
-                  label: "Bloco",
+                  label: "Bloco / quadra",
                   options: [
                     { value: "todos", label: "Todos" },
                     ...blocos.map((b) => ({ value: b, label: b })),
@@ -506,7 +562,7 @@ export default function Moradores() {
             : []),
         ]}
         sortOptions={[
-          { field: "apartamento", label: "Apartamento" },
+          { field: "apartamento", label: "Unidade" },
           { field: "nome", label: "Nome" },
         ]}
       />
@@ -527,7 +583,18 @@ export default function Moradores() {
               <Select
                 value={form.condominioId}
                 label="Condomínio"
-                onChange={(e) => alterarCampo("condominioId", e.target.value)}
+                onChange={(e) => {
+                  const id = e.target.value;
+                  const condominio = condominios.find((c) => c.id === id);
+
+                  setForm((anterior) => ({
+                    ...anterior,
+                    condominioId: id,
+                    tipoUnidade: tipoUnidadePadraoDoCondominio(
+                      condominio?.tipo
+                    ),
+                  }));
+                }}
               >
                 {condominios.map((c) => (
                   <MenuItem key={c.id} value={c.id}>
@@ -538,10 +605,30 @@ export default function Moradores() {
             </FormControl>
           )}
 
+          <FormControl fullWidth>
+            <InputLabel>Tipo de unidade</InputLabel>
+
+            <Select
+              value={form.tipoUnidade}
+              label="Tipo de unidade"
+              disabled={
+                camposApartamentoBloqueados ||
+                Boolean(apartamentoDigitado)
+              }
+              onChange={(e) => alterarCampo("tipoUnidade", e.target.value)}
+            >
+              {TIPOS_UNIDADE.map((t) => (
+                <MenuItem key={t.valor} value={t.valor}>
+                  {t.nome}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
           <Box>
             <Box sx={{ display: "flex", gap: 2 }}>
               <TextField
-                label="Bloco"
+                label={obterTipoUnidade(form.tipoUnidade).campoBloco}
                 sx={{ flex: 1 }}
                 placeholder="Opcional"
                 disabled={camposApartamentoBloqueados}
@@ -550,10 +637,10 @@ export default function Moradores() {
               />
 
               <TextField
-                label="Apartamento"
+                label={nomeTipoUnidade(form.tipoUnidade)}
                 required
                 sx={{ flex: 1 }}
-                placeholder="Ex.: 101"
+                placeholder={obterTipoUnidade(form.tipoUnidade).exemploNumero}
                 disabled={camposApartamentoBloqueados}
                 value={form.numeroApartamento}
                 onChange={(e) =>
@@ -666,7 +753,7 @@ export default function Moradores() {
           {selecionado && (
             <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
               <Detalhe titulo="Nome">{selecionado.nome}</Detalhe>
-              <Detalhe titulo="Apartamento">{selecionado.apartamento}</Detalhe>
+              <Detalhe titulo="Unidade">{selecionado.apartamento}</Detalhe>
               {isSuperAdmin && (
                 <Detalhe titulo="Condomínio">
                   {selecionado.nomeCondominio}

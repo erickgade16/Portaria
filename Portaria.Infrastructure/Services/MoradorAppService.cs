@@ -60,6 +60,7 @@ public class MoradorAppService
             NomeCondominio = morador.Condominio?.Nome,
             Bloco = morador.Apartamento?.Bloco,
             NumeroApartamento = morador.Apartamento?.Numero,
+            TipoUnidade = morador.Apartamento?.Tipo,
             HorarioAbertura = configuracao?.HorarioAbertura
                 ?? ConfiguracaoCondominio.HorarioAberturaPadrao,
             HorarioFechamento = configuracao?.HorarioFechamento

@@ -31,6 +31,10 @@ public class CondominioConfiguration : IEntityTypeConfiguration<Condominio>
         builder.Property(x => x.Estado)
             .HasMaxLength(2);
 
+        builder.Property(x => x.Tipo)
+            .IsRequired()
+            .HasDefaultValue(TipoCondominio.Residencial);
+
         builder.Property(x => x.Ativo)
             .IsRequired();
 

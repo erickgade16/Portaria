@@ -287,6 +287,7 @@ public class AutorizacaoEntradaService
             ApartamentoId = x.ApartamentoId,
             Bloco = x.Apartamento.Bloco,
             NumeroApartamento = x.Apartamento.Numero,
+            TipoUnidade = x.Apartamento.Tipo,
             MoradorId = x.MoradorId,
             NomeMorador = x.Morador.Nome,
             WhatsAppMorador = x.Morador.WhatsApp,

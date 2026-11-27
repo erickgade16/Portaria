@@ -12,6 +12,9 @@ public class AtualizarUsuarioRequest
 
     public string? NumeroApartamento { get; set; }
 
+    // Tipo da unidade nova (casa, sala...) quando ela ainda não existir.
+    public TipoUnidade? TipoUnidade { get; set; }
+
     public string Nome { get; set; } = string.Empty;
 
     public string? Email { get; set; }

@@ -25,6 +25,7 @@ import TaskAltRoundedIcon from "@mui/icons-material/TaskAltRounded";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 
 import PageTable from "../../components/PageTable";
+import { filtrosLocalizacao } from "../../utils/filtrosLocalizacao";
 import FormDialog from "../../components/FormDialog";
 import AppSnackbar from "../../components/AppSnackbar";
 import StatusEncomendaChip from "../../components/StatusEncomendaChip";
@@ -148,7 +149,7 @@ export default function Encomendas() {
       setEncomendas(
         (Array.isArray(data) ? data : []).map((e) => ({
           ...e,
-          apartamento: formatarApartamento(e.bloco, e.numeroApartamento),
+          apartamento: formatarApartamento(e.bloco, e.numeroApartamento, e.tipoUnidade),
         }))
       );
     } catch (error) {
@@ -306,10 +307,7 @@ export default function Encomendas() {
     setAviso({
       encomenda: {
         ...encomenda,
-        apartamento: formatarApartamento(
-          encomenda.bloco,
-          encomenda.numeroApartamento
-        ),
+        apartamento: formatarApartamento(encomenda.bloco, encomenda.numeroApartamento, encomenda.tipoUnidade),
       },
       nova,
       mensagem: montarMensagemChegada(encomenda, config),
@@ -394,7 +392,7 @@ export default function Encomendas() {
       label: "Recebida em",
       render: (row) => formatarDataHora(row.dataRecebimento),
     },
-    { field: "apartamento", label: "Apartamento" },
+    { field: "apartamento", label: "Unidade" },
     { field: "nomeMorador", label: "Morador" },
     {
       field: "transportadora",
@@ -546,6 +544,7 @@ export default function Encomendas() {
           ],
         }}
         filters={[
+          ...filtrosLocalizacao(encomendas, { superAdmin: isSuperAdmin }),
           {
             field: "status",
             label: "Status",
@@ -567,7 +566,7 @@ export default function Encomendas() {
         sortOptions={[
           { field: "dataRecebimento", label: "Data de recebimento" },
           { field: "nomeMorador", label: "Morador" },
-          { field: "apartamento", label: "Apartamento" },
+          { field: "apartamento", label: "Unidade" },
         ]}
       />
 
@@ -596,7 +595,7 @@ export default function Encomendas() {
 
               {apartamentosAtivos.map((a) => (
                 <MenuItem key={a.id} value={a.id}>
-                  {formatarApartamento(a.bloco, a.numero)}
+                  {formatarApartamento(a.bloco, a.numero, a.tipo)}
                   {isSuperAdmin && a.nomeCondominio
                     ? ` — ${a.nomeCondominio}`
                     : ""}
@@ -687,10 +686,7 @@ export default function Encomendas() {
             <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
               <Typography sx={{ color: "#475569" }}>
                 Confirme que {selecionada.nomeMorador} (
-                {formatarApartamento(
-                  selecionada.bloco,
-                  selecionada.numeroApartamento
-                )}
+                {formatarApartamento(selecionada.bloco, selecionada.numeroApartamento, selecionada.tipoUnidade)}
                 ) retirou a encomenda.
               </Typography>
 
@@ -772,7 +768,7 @@ export default function Encomendas() {
               </Box>
 
               <Detalhe titulo="Morador">{selecionada.nomeMorador}</Detalhe>
-              <Detalhe titulo="Apartamento">
+              <Detalhe titulo="Unidade">
                 {selecionada.apartamento}
               </Detalhe>
               {isSuperAdmin && (

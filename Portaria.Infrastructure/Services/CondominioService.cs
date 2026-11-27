@@ -25,6 +25,7 @@ public class CondominioService : ICondominioService
             Numero = request.Numero,
             Cidade = request.Cidade,
             Estado = request.Estado,
+            Tipo = TipoValido(request.Tipo),
             Ativo = true,
             DataCadastro = DateTime.UtcNow
         };
@@ -69,6 +70,7 @@ public class CondominioService : ICondominioService
         condominio.Numero = request.Numero;
         condominio.Cidade = request.Cidade;
         condominio.Estado = request.Estado;
+        condominio.Tipo = TipoValido(request.Tipo);
 
         await _repository.AtualizarAsync(condominio);
         await _repository.SalvarAsync();
@@ -91,6 +93,11 @@ public class CondominioService : ICondominioService
         return true;
     }
 
+    private static TipoCondominio TipoValido(TipoCondominio tipo)
+    {
+        return Enum.IsDefined(tipo) ? tipo : TipoCondominio.Residencial;
+    }
+
     private static CondominioResponse Mapear(
         Condominio condominio)
     {
@@ -103,6 +110,7 @@ public class CondominioService : ICondominioService
             Numero = condominio.Numero,
             Cidade = condominio.Cidade,
             Estado = condominio.Estado,
+            Tipo = condominio.Tipo,
             Ativo = condominio.Ativo,
             DataCadastro = condominio.DataCadastro
         };

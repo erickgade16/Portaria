@@ -26,6 +26,14 @@ import MoradoresApartamentoDialog from "../../components/MoradoresApartamentoDia
 
 import { useAuth } from "../../context/AuthContext";
 import {
+  TIPOS_UNIDADE,
+  formatarUnidade,
+  nomeTipoUnidade,
+  obterTipoUnidade,
+  tipoUnidadeMaisComum,
+  tipoUnidadePadraoDoCondominio,
+} from "../../utils/unidades";
+import {
   alterarStatusApartamento,
   buscarApartamentos,
   buscarCondominios,
@@ -37,6 +45,7 @@ const formularioInicial = {
   condominioId: "",
   bloco: "",
   numero: "",
+  tipo: 1,
 };
 
 export default function Apartamentos() {
@@ -82,7 +91,7 @@ export default function Apartamentos() {
     } catch (error) {
       console.error(error);
       mostrarMensagem(
-        error?.message || "Erro ao carregar apartamentos.",
+        error?.message || "Erro ao carregar unidades.",
         "error"
       );
     } finally {
@@ -111,7 +120,7 @@ export default function Apartamentos() {
     setModoEdicao(false);
     setSelecionado(null);
     setErro("");
-    setForm(formularioInicial);
+    setForm({ ...formularioInicial, tipo: tipoUnidadeMaisComum(apartamentos) });
     setDialogOpen(true);
   }
 
@@ -123,6 +132,7 @@ export default function Apartamentos() {
       condominioId: apartamento.condominioId ?? "",
       bloco: apartamento.bloco || "",
       numero: apartamento.numero || "",
+      tipo: apartamento.tipo ?? 1,
     });
     setDialogOpen(true);
   }
@@ -145,7 +155,7 @@ export default function Apartamentos() {
     }
 
     if (!form.numero.trim()) {
-      setErro("Informe o número do apartamento.");
+      setErro("Informe o número da unidade.");
       return;
     }
 
@@ -157,14 +167,18 @@ export default function Apartamentos() {
         condominioId: isSuperAdmin ? form.condominioId : null,
       };
 
-      const rotulo = [form.bloco?.trim() && `Bloco ${form.bloco.trim()}`, `Apto ${form.numero.trim()}`].filter(Boolean).join(" · ");
+      const rotulo = formatarUnidade(
+        form.bloco?.trim(),
+        form.numero.trim(),
+        form.tipo
+      );
 
       if (modoEdicao) {
         await editarApartamento(selecionado.id, dados);
-        mostrarMensagem(`Apartamento ${rotulo} atualizado.`);
+        mostrarMensagem(`${nomeTipoUnidade(form.tipo)} ${rotulo} atualizada.`);
       } else {
         await criarApartamento(dados);
-        mostrarMensagem(`Apartamento ${rotulo} cadastrado.`);
+        mostrarMensagem(`${nomeTipoUnidade(form.tipo)} ${rotulo} cadastrada.`);
       }
 
       setDialogOpen(false);
@@ -193,8 +207,8 @@ export default function Apartamentos() {
       setConfirmOpen(false);
       mostrarMensagem(
         selecionado.ativo
-          ? `Apartamento ${[selecionado.bloco && `Bloco ${selecionado.bloco}`, `Apto ${selecionado.numero}`].filter(Boolean).join(" · ")} desativado.`
-          : `Apartamento ${[selecionado.bloco && `Bloco ${selecionado.bloco}`, `Apto ${selecionado.numero}`].filter(Boolean).join(" · ")} ativado.`
+          ? `${formatarUnidade(selecionado.bloco, selecionado.numero, selecionado.tipo)} desativada.`
+          : `${formatarUnidade(selecionado.bloco, selecionado.numero, selecionado.tipo)} ativada.`
       );
 
       await carregar();
@@ -211,8 +225,13 @@ export default function Apartamentos() {
 
   const columns = [
     {
+      field: "tipo",
+      label: "Tipo",
+      render: (row) => nomeTipoUnidade(row.tipo),
+    },
+    {
       field: "bloco",
-      label: "Bloco",
+      label: "Bloco / quadra",
       render: (row) => row.bloco || "—",
     },
     { field: "numero", label: "Número" },
@@ -294,18 +313,18 @@ export default function Apartamentos() {
   return (
     <Box>
       <PageTable
-        titulo="Apartamentos"
+        titulo="Unidades"
         descricao={
           podeEditar
-            ? "Cadastre as unidades do condomínio."
+            ? "Cadastre as unidades (apartamentos, casas, salas, lojas)."
             : "Consulte as unidades do condomínio."
         }
-        textoBotao={podeEditar ? "Novo apartamento" : undefined}
+        textoBotao={podeEditar ? "Nova unidade" : undefined}
         onClick={abrirNovo}
         columns={columns}
         rows={apartamentos}
         loading={loading}
-        emptyMessage="Nenhum apartamento cadastrado."
+        emptyMessage="Nenhuma unidade cadastrada."
         search={{
           enabled: true,
           placeholder: "Buscar por bloco ou número...",
@@ -324,6 +343,14 @@ export default function Apartamentos() {
                 },
               ]
             : []),
+          {
+            field: "tipo",
+            label: "Tipo",
+            options: [
+              { value: "todos", label: "Todos" },
+              ...TIPOS_UNIDADE.map((x) => ({ value: x.valor, label: x.nome })),
+            ],
+          },
           {
             field: "ativo",
             label: "Status",
@@ -358,7 +385,7 @@ export default function Apartamentos() {
 
       <FormDialog
         open={dialogOpen}
-        title={modoEdicao ? "Editar apartamento" : "Novo apartamento"}
+        title={modoEdicao ? "Editar unidade" : "Nova unidade"}
         onClose={() => !saving && setDialogOpen(false)}
         onSubmit={salvar}
         loading={saving}
@@ -372,9 +399,16 @@ export default function Apartamentos() {
               <Select
                 value={form.condominioId}
                 label="Condomínio"
-                onChange={(e) =>
-                  alterarCampo("condominioId", e.target.value)
-                }
+                onChange={(e) => {
+                  const id = e.target.value;
+                  const condominio = condominios.find((c) => c.id === id);
+
+                  setForm((anterior) => ({
+                    ...anterior,
+                    condominioId: id,
+                    tipo: tipoUnidadePadraoDoCondominio(condominio?.tipo),
+                  }));
+                }}
               >
                 {condominios.map((c) => (
                   <MenuItem key={c.id} value={c.id}>
@@ -385,16 +419,33 @@ export default function Apartamentos() {
             </FormControl>
           )}
 
+          <FormControl fullWidth required>
+            <InputLabel>Tipo de unidade</InputLabel>
+
+            <Select
+              value={form.tipo}
+              label="Tipo de unidade"
+              onChange={(e) => alterarCampo("tipo", e.target.value)}
+            >
+              {TIPOS_UNIDADE.map((x) => (
+                <MenuItem key={x.valor} value={x.valor}>
+                  {x.nome}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
           <TextField
-            label="Bloco"
+            label={obterTipoUnidade(form.tipo).campoBloco}
             fullWidth
-            helperText="Opcional. Deixe em branco se o condomínio não tem blocos."
+            helperText="Opcional. Deixe em branco se não houver."
             value={form.bloco}
             onChange={(e) => alterarCampo("bloco", e.target.value)}
           />
 
           <TextField
             label="Número"
+            placeholder={obterTipoUnidade(form.tipo).exemploNumero}
             fullWidth
             required
             value={form.numero}
@@ -421,13 +472,13 @@ export default function Apartamentos() {
         open={confirmOpen}
         title={
           selecionado?.ativo
-            ? "Desativar apartamento?"
-            : "Ativar apartamento?"
+            ? "Desativar unidade?"
+            : "Ativar unidade?"
         }
         message={
           selecionado?.ativo
-            ? "Não será possível registrar novas encomendas nem cadastrar moradores neste apartamento."
-            : "O apartamento voltará a receber encomendas e moradores."
+            ? "Não será possível registrar novas encomendas nem cadastrar moradores nesta unidade."
+            : "A unidade voltará a receber encomendas e moradores."
         }
         onClose={() => setConfirmOpen(false)}
         onConfirm={alterarStatus}

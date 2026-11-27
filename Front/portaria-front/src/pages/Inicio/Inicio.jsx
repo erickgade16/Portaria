@@ -273,7 +273,7 @@ export default function Inicio({ onNavegar }) {
                   >
                     <Box sx={{ minWidth: 0 }}>
                       <Typography sx={{ fontWeight: 600 }} noWrap>
-                        {formatarApartamento(e.bloco, e.numeroApartamento)} —{" "}
+                        {formatarApartamento(e.bloco, e.numeroApartamento, e.tipoUnidade)} —{" "}
                         {e.nomeMorador || "Sem morador"}
                       </Typography>
 

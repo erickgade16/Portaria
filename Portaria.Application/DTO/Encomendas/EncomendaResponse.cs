@@ -16,6 +16,8 @@ public class EncomendaResponse
 
     public string NumeroApartamento { get; set; } = string.Empty;
 
+    public TipoUnidade TipoUnidade { get; set; } = TipoUnidade.Apartamento;
+
     public int MoradorId { get; set; }
 
     public string NomeMorador { get; set; } = string.Empty;
