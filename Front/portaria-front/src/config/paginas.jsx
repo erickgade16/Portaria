@@ -13,6 +13,7 @@ import CampaignRoundedIcon from "@mui/icons-material/CampaignRounded";
 import PaymentsRoundedIcon from "@mui/icons-material/PaymentsRounded";
 import HowToRegRoundedIcon from "@mui/icons-material/HowToRegRounded";
 import PersonAddRoundedIcon from "@mui/icons-material/PersonAddRounded";
+import AdminPanelSettingsRoundedIcon from "@mui/icons-material/AdminPanelSettingsRounded";
 
 import { PERFIL_TEXTO } from "../utils/perfis";
 
@@ -100,6 +101,13 @@ export const PAGINAS = [
     grupo: "Cadastros",
     icone: <PeopleRoundedIcon />,
     perfis: [SUPER_ADMIN, ADMINISTRADOR],
+  },
+  {
+    chave: "administradores",
+    nome: "Administradores",
+    grupo: "Cadastros",
+    icone: <AdminPanelSettingsRoundedIcon />,
+    perfis: [SUPER_ADMIN],
   },
   {
     chave: "relatorios",

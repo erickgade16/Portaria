@@ -8,6 +8,7 @@ import PaginaErro from "./components/PaginaErro";
 import Login from "./pages/Login/Login";
 import Condominios from "./pages/Condominios/Condominios";
 import Usuarios from "./pages/Usuarios/Usuarios";
+import Administradores from "./pages/Administradores/Administradores";
 import Moradores from "./pages/Moradores/Moradores";
 import Apartamentos from "./pages/Apartamentos/Apartamentos";
 import Encomendas from "./pages/Encomendas/Encomendas";
@@ -42,6 +43,7 @@ const COMPONENTES = {
   moradores: Moradores,
   apartamentos: Apartamentos,
   usuarios: Usuarios,
+  administradores: Administradores,
   perfil: Perfil,
 };
 
