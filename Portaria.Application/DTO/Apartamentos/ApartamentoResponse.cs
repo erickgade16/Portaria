@@ -11,4 +11,8 @@ public class ApartamentoResponse
     public string Numero { get; set; } = string.Empty;
 
     public bool Ativo { get; set; }
+
+    public string? NomeCondominio { get; set; }
+
+    public int QuantidadeMoradores { get; set; }
 }

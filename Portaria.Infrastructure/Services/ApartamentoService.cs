@@ -162,7 +162,10 @@ public class ApartamentoService
             CondominioId = apartamento.CondominioId,
             Bloco = apartamento.Bloco,
             Numero = apartamento.Numero,
-            Ativo = apartamento.Ativo
+            Ativo = apartamento.Ativo,
+            NomeCondominio = apartamento.Condominio?.Nome,
+            QuantidadeMoradores = apartamento.Moradores.Count(x =>
+                x.Perfil == PerfilUsuario.Morador && x.Ativo)
         };
     }
 }

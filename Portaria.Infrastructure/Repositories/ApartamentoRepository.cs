@@ -27,6 +27,8 @@ public class ApartamentoRepository : IApartamentoRepository
     {
         var query = _context.Apartamentos
             .AsNoTracking()
+            .Include(x => x.Condominio)
+            .Include(x => x.Moradores)
             .AsQueryable();
 
         if (condominioId.HasValue)

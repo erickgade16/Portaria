@@ -121,7 +121,7 @@ export default function Perfil({ sessao, sair }) {
       contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
       keyboardShouldPersistTaps="handled"
     >
-      <Erro texto={erro} />
+      {modo === null && <Erro texto={erro} />}
 
       {!!sucesso && (
         <View
@@ -186,6 +186,8 @@ export default function Perfil({ sessao, sair }) {
             O e-mail, o condomínio e o apartamento só a portaria pode alterar.
           </Text>
 
+          <Erro texto={erro} />
+
           <View style={{ gap: 10 }}>
             <Botao titulo="Salvar" onPress={salvarDados} carregando={salvando} />
             <Botao titulo="Cancelar" secundario onPress={cancelar} />
@@ -239,6 +241,8 @@ export default function Perfil({ sessao, sair }) {
             value={confirmar}
             onChangeText={setConfirmar}
           />
+
+          <Erro texto={erro} />
 
           <View style={{ gap: 10, marginTop: 4 }}>
             <Botao titulo="Salvar senha" onPress={salvarSenha} carregando={salvando} />
