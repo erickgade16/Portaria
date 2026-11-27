@@ -27,6 +27,8 @@ public class MoradorPerfilResponse
 
     public string Nome { get; set; } = string.Empty;
 
+    public string? Email { get; set; }
+
     public string? WhatsApp { get; set; }
 
     public string? NomeCondominio { get; set; }
@@ -91,6 +93,13 @@ public class AtualizarDadosMoradorRequest
     public string Nome { get; set; } = string.Empty;
 
     public string WhatsApp { get; set; } = string.Empty;
+}
+
+public class AlterarEmailMoradorRequest
+{
+    public string NovoEmail { get; set; } = string.Empty;
+
+    public string SenhaAtual { get; set; } = string.Empty;
 }
 
 public class AlterarSenhaMoradorRequest

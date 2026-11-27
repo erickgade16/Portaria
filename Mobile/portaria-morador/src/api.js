@@ -87,6 +87,12 @@ export const atualizarDados = (dados) =>
     body: JSON.stringify(dados),
   });
 
+export const alterarEmail = (dados) =>
+  requisicao("/Morador/email", {
+    method: "PUT",
+    body: JSON.stringify(dados),
+  });
+
 export const alterarSenha = (dados) =>
   requisicao("/Morador/senha", {
     method: "PUT",

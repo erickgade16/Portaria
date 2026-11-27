@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { ScrollView, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { alterarSenha, atualizarDados, buscarPerfil } from "../api";
+import { alterarEmail, alterarSenha, atualizarDados, buscarPerfil } from "../api";
 import {
   Botao,
   Erro,
@@ -28,12 +28,15 @@ export default function Perfil({ sessao, sair }) {
   const [erro, setErro] = useState("");
   const [sucesso, setSucesso] = useState("");
 
-  // null | "dados" | "senha"
+  // null | "dados" | "senha" | "email"
   const [modo, setModo] = useState(null);
   const [salvando, setSalvando] = useState(false);
 
   const [nome, setNome] = useState("");
   const [whatsApp, setWhatsApp] = useState("");
+
+  const [novoEmail, setNovoEmail] = useState("");
+  const [senhaEmail, setSenhaEmail] = useState("");
 
   const [senhaAtual, setSenhaAtual] = useState("");
   const [novaSenha, setNovaSenha] = useState("");
@@ -52,6 +55,9 @@ export default function Perfil({ sessao, sair }) {
     if (novoModo === "dados") {
       setNome(perfil?.nome || sessao.nome || "");
       setWhatsApp(mascararTelefone(perfil?.whatsApp));
+    } else if (novoModo === "email") {
+      setNovoEmail("");
+      setSenhaEmail("");
     } else {
       setSenhaAtual("");
       setNovaSenha("");
@@ -82,6 +88,33 @@ export default function Perfil({ sessao, sair }) {
       setPerfil(atualizado);
       setModo(null);
       setSucesso("Dados atualizados.");
+    } catch (e) {
+      setErro(e.message);
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  async function salvarEmail() {
+    setErro("");
+
+    const email = novoEmail.trim().toLowerCase();
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+      return setErro("Informe um e-mail válido.");
+    if (email === (perfil?.email || "").toLowerCase())
+      return setErro("O novo e-mail é igual ao atual.");
+    if (!senhaEmail) return setErro("Informe a senha atual para confirmar.");
+
+    try {
+      setSalvando(true);
+      const atualizado = await alterarEmail({
+        novoEmail: email,
+        senhaAtual: senhaEmail,
+      });
+      setPerfil(atualizado);
+      setModo(null);
+      setSucesso("E-mail de login alterado. Use o novo e-mail na próxima vez que entrar.");
     } catch (e) {
       setErro(e.message);
     } finally {
@@ -183,7 +216,7 @@ export default function Perfil({ sessao, sair }) {
           />
 
           <Text style={[estilos.suave, { marginBottom: 12 }]}>
-            O e-mail, o condomínio e o apartamento só a portaria pode alterar.
+            O condomínio e o apartamento só a portaria pode alterar.
           </Text>
 
           <Erro texto={erro} />
@@ -196,6 +229,7 @@ export default function Perfil({ sessao, sair }) {
       ) : (
         <View style={estilos.card}>
           <Text style={[estilos.titulo, { marginBottom: 4 }]}>Meus dados</Text>
+          <Linha rotulo="E-mail de login" valor={perfil?.email} />
           <Linha rotulo="WhatsApp" valor={formatarTelefone(perfil?.whatsApp)} />
           <Linha rotulo="Condomínio" valor={perfil?.nomeCondominio} />
           <Linha rotulo="Bloco" valor={perfil?.bloco} />
@@ -211,6 +245,41 @@ export default function Perfil({ sessao, sair }) {
               />
             </View>
           )}
+        </View>
+      )}
+
+      {modo === "email" && (
+        <View style={estilos.card}>
+          <Text style={[estilos.titulo, { marginBottom: 12 }]}>
+            Alterar e-mail de login
+          </Text>
+
+          <Rotulo texto="Novo e-mail" />
+          <TextInput
+            style={estilos.input}
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="email-address"
+            placeholder="seu@email.com"
+            placeholderTextColor={cores.suave}
+            value={novoEmail}
+            onChangeText={setNovoEmail}
+          />
+
+          <Rotulo texto="Senha atual" />
+          <TextInput
+            style={estilos.input}
+            secureTextEntry
+            value={senhaEmail}
+            onChangeText={setSenhaEmail}
+          />
+
+          <Erro texto={erro} />
+
+          <View style={{ gap: 10, marginTop: 4 }}>
+            <Botao titulo="Salvar e-mail" onPress={salvarEmail} carregando={salvando} />
+            <Botao titulo="Cancelar" secundario onPress={cancelar} />
+          </View>
         </View>
       )}
 
@@ -259,6 +328,14 @@ export default function Perfil({ sessao, sair }) {
       )}
 
       <View style={{ gap: 10 }}>
+        {modo === null && (
+          <Botao
+            titulo="Alterar e-mail de login"
+            icone="mail-outline"
+            secundario
+            onPress={() => abrir("email")}
+          />
+        )}
         {modo === null && (
           <Botao
             titulo="Alterar senha"

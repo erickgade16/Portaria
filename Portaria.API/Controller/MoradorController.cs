@@ -38,6 +38,15 @@ public class MoradorController : ControllerBase
             Ok(await _app.AtualizarDadosAsync(request)));
     }
 
+    // E-mail de login. Pede a senha atual para confirmar que é o morador.
+    [HttpPut("email")]
+    public async Task<IActionResult> AlterarEmail(
+        [FromBody] AlterarEmailMoradorRequest request)
+    {
+        return await Executar(async () =>
+            Ok(await _app.AlterarEmailAsync(request)));
+    }
+
     [HttpPut("senha")]
     public async Task<IActionResult> AlterarSenha(
         [FromBody] AlterarSenhaMoradorRequest request)

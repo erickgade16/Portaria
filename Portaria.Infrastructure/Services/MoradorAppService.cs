@@ -55,6 +55,7 @@ public class MoradorAppService
         {
             Id = morador.Id,
             Nome = morador.Nome,
+            Email = morador.Email,
             WhatsApp = morador.WhatsApp,
             NomeCondominio = morador.Condominio?.Nome,
             Bloco = morador.Apartamento?.Bloco,
@@ -106,6 +107,72 @@ public class MoradorAppService
 
         usuario.Nome = nome;
         usuario.WhatsApp = whatsApp;
+
+        await _context.SaveChangesAsync();
+
+        return await ObterPerfilAsync();
+    }
+
+    // O e-mail é o login do aplicativo. Troca só com a senha atual.
+    public async Task<MoradorPerfilResponse> AlterarEmailAsync(
+        AlterarEmailMoradorRequest request)
+    {
+        var novoEmail = request.NovoEmail?.Trim().ToLowerInvariant()
+            ?? string.Empty;
+
+        if (novoEmail.Length > 150 ||
+            !System.Text.RegularExpressions.Regex.IsMatch(
+                novoEmail,
+                @"^[^\s@]+@[^\s@]+\.[^\s@]+$"))
+        {
+            throw new ArgumentException("Informe um e-mail válido.");
+        }
+
+        var atual = await ObterMoradorAsync();
+
+        if (string.Equals(
+                atual.Email,
+                novoEmail,
+                StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException(
+                "O novo e-mail é igual ao atual.");
+        }
+
+        var usuario = await _context.Usuarios
+            .FirstAsync(x => x.Id == atual.Id);
+
+        var resultado = _hasher.VerifyHashedPassword(
+            usuario,
+            usuario.SenhaHash,
+            request.SenhaAtual ?? string.Empty);
+
+        if (resultado == PasswordVerificationResult.Failed)
+        {
+            throw new ArgumentException("A senha atual está incorreta.");
+        }
+
+        var emUso = await _context.Usuarios
+            .AnyAsync(x => x.Id != usuario.Id && x.Email == novoEmail);
+
+        if (emUso)
+        {
+            throw new InvalidOperationException(
+                "Este e-mail já está em uso por outra conta.");
+        }
+
+        var pedidoPendente = await _context.SolicitacoesCadastro
+            .AnyAsync(x =>
+                x.Email == novoEmail &&
+                x.Status == StatusSolicitacao.Pendente);
+
+        if (pedidoPendente)
+        {
+            throw new InvalidOperationException(
+                "Já existe um pedido de cadastro aguardando para este e-mail.");
+        }
+
+        usuario.Email = novoEmail;
 
         await _context.SaveChangesAsync();
 
