@@ -10,13 +10,13 @@ import {
   ListItemText,
   Typography,
   Avatar,
-  Button,
   IconButton,
   Tooltip,
 } from "@mui/material";
 
 import ApartmentRoundedIcon from "@mui/icons-material/ApartmentRounded";
 import ChevronLeftRoundedIcon from "@mui/icons-material/ChevronLeftRounded";
+import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
 
 import { useAuth } from "../context/AuthContext";
 import { obterNomePerfil } from "../utils/perfis";
@@ -55,10 +55,11 @@ export default function Menu({
 
       <Box
         sx={{
-          height: 72,
+          minHeight: 84,
           display: "flex",
           alignItems: "center",
           px: 3,
+          py: 2.5,
           gap: 1.5,
         }}
       >
@@ -225,58 +226,48 @@ export default function Menu({
 
       {/* USUÁRIO LOGADO */}
 
-      <Box sx={{ mt: "auto" }}>
-        <Divider
-          sx={{
-            borderColor: "#1E293B",
-          }}
-        />
-
+      <Box sx={{ mt: "auto", p: 2 }}>
         <Box
           sx={{
-            p: 2,
+            p: 1.5,
             display: "flex",
             alignItems: "center",
             gap: 1.5,
+            borderRadius: 3,
+            backgroundColor: "#111C33",
+            border: "1px solid #1E293B",
           }}
         >
           <Tooltip title="Meu perfil">
-          <Avatar
-            onClick={onAbrirPerfil}
-            sx={{
-              width: 38,
-              height: 38,
-              backgroundColor: "#2563EB",
-              fontSize: 14,
-              fontWeight: 600,
-              cursor: "pointer",
-              outline:
-                paginaAtual === "perfil" ? "2px solid #60A5FA" : "none",
-              outlineOffset: 2,
-              "&:hover": { backgroundColor: "#1D4ED8" },
-            }}
-          >
-            {usuario?.nome
-              ? usuario.nome
-                  .substring(0, 2)
-                  .toUpperCase()
-              : "US"}
-          </Avatar>
+            <Avatar
+              onClick={onAbrirPerfil}
+              sx={{
+                width: 36,
+                height: 36,
+                backgroundColor: "#2563EB",
+                fontSize: 13,
+                fontWeight: 600,
+                cursor: "pointer",
+                outline:
+                  paginaAtual === "perfil" ? "2px solid #60A5FA" : "none",
+                outlineOffset: 2,
+                "&:hover": { backgroundColor: "#1D4ED8" },
+              }}
+            >
+              {usuario?.nome
+                ? usuario.nome.substring(0, 2).toUpperCase()
+                : "US"}
+            </Avatar>
           </Tooltip>
 
-          <Box
-            sx={{
-              minWidth: 0,
-              flex: 1,
-            }}
-          >
+          <Box sx={{ minWidth: 0, flex: 1 }}>
             <Typography
               noWrap
               sx={{
-                fontSize: 14,
+                fontSize: 13.5,
                 fontWeight: 600,
                 color: "#FFFFFF",
-                mb: 0.5,
+                lineHeight: 1.3,
               }}
             >
               {usuario?.nome || "Usuário"}
@@ -284,48 +275,33 @@ export default function Menu({
 
             <Typography
               noWrap
+              title={usuario?.nomeCondominio || ""}
               sx={{
                 fontSize: 12,
                 color: "#94A3B8",
+                lineHeight: 1.3,
               }}
             >
               {obterNomePerfil(usuario?.perfil)}
+              {usuario?.nomeCondominio
+                ? ` · ${usuario.nomeCondominio}`
+                : ""}
             </Typography>
+          </Box>
 
-            {usuario?.nomeCondominio && (
-              <Typography
-                noWrap
-                title={usuario.nomeCondominio}
-                sx={{
-                  fontSize: 12,
-                  color: "#64748B",
-                }}
-              >
-                {usuario.nomeCondominio}
-              </Typography>
-            )}
-
-            <Button
-              fullWidth
-              variant="outlined"
+          <Tooltip title="Sair">
+            <IconButton
               onClick={logout}
+              aria-label="Sair"
+              size="small"
               sx={{
-                mt: 2,
-                color: "#CBD5E1",
-                borderColor: "#334155",
-                textTransform: "none",
-                fontWeight: 600,
-                borderRadius: 2,
-
-                "&:hover": {
-                  borderColor: "#60A5FA",
-                  backgroundColor: "#1E293B",
-                },
+                color: "#94A3B8",
+                "&:hover": { backgroundColor: "#1E293B", color: "#F87171" },
               }}
             >
-              Sair
-            </Button>
-          </Box>
+              <LogoutRoundedIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
         </Box>
       </Box>
     </Drawer>
