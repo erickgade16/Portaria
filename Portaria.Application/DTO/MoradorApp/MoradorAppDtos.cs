@@ -71,3 +71,17 @@ public class MoradorAvisoResponse
 
     public DateTime DataEnvio { get; set; }
 }
+
+public class AtualizarDadosMoradorRequest
+{
+    public string Nome { get; set; } = string.Empty;
+
+    public string WhatsApp { get; set; } = string.Empty;
+}
+
+public class AlterarSenhaMoradorRequest
+{
+    public string SenhaAtual { get; set; } = string.Empty;
+
+    public string NovaSenha { get; set; } = string.Empty;
+}

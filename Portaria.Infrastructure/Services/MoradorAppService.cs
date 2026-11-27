@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Portaria.Application.DTO.MoradorApp;
 using Portaria.Application.Interfaces;
@@ -12,6 +13,7 @@ public class MoradorAppService
 {
     private readonly PortariaDbContext _context;
     private readonly IUsuarioLogado _usuarioLogado;
+    private readonly PasswordHasher<Usuario> _hasher = new();
 
     public MoradorAppService(
         PortariaDbContext context,
@@ -62,6 +64,94 @@ public class MoradorAppService
             HorarioFechamento = configuracao?.HorarioFechamento
                 ?? ConfiguracaoCondominio.HorarioFechamentoPadrao
         };
+    }
+
+    // O morador altera só o próprio nome e WhatsApp. O e-mail é o login e
+    // o apartamento é definido pela portaria.
+    public async Task<MoradorPerfilResponse> AtualizarDadosAsync(
+        AtualizarDadosMoradorRequest request)
+    {
+        var nome = request.Nome?.Trim() ?? string.Empty;
+        var whatsApp = NormalizarWhatsApp(request.WhatsApp);
+
+        if (nome.Length < 3 || nome.Length > 100)
+        {
+            throw new ArgumentException("Informe seu nome completo.");
+        }
+
+        if (whatsApp == null)
+        {
+            throw new ArgumentException(
+                "WhatsApp inválido. Use DDD + número.");
+        }
+
+        var atual = await ObterMoradorAsync();
+
+        // Mesma regra do cadastro: o número pode repetir dentro do mesmo
+        // apartamento, mas não em outro apartamento ou na equipe.
+        var mesmoNumero = await _context.Usuarios
+            .AsNoTracking()
+            .Where(x => x.WhatsApp == whatsApp && x.Id != atual.Id)
+            .Select(x => x.ApartamentoId)
+            .ToListAsync();
+
+        if (mesmoNumero.Any(x => x != atual.ApartamentoId))
+        {
+            throw new InvalidOperationException(
+                "Este WhatsApp já pertence a outro apartamento ou à equipe.");
+        }
+
+        var usuario = await _context.Usuarios
+            .FirstAsync(x => x.Id == atual.Id);
+
+        usuario.Nome = nome;
+        usuario.WhatsApp = whatsApp;
+
+        await _context.SaveChangesAsync();
+
+        return await ObterPerfilAsync();
+    }
+
+    public async Task AlterarSenhaAsync(AlterarSenhaMoradorRequest request)
+    {
+        if ((request.NovaSenha ?? string.Empty).Length < 6)
+        {
+            throw new ArgumentException(
+                "A nova senha deve ter pelo menos 6 caracteres.");
+        }
+
+        var atual = await ObterMoradorAsync();
+
+        var usuario = await _context.Usuarios
+            .FirstAsync(x => x.Id == atual.Id);
+
+        var resultado = _hasher.VerifyHashedPassword(
+            usuario,
+            usuario.SenhaHash,
+            request.SenhaAtual ?? string.Empty);
+
+        if (resultado == PasswordVerificationResult.Failed)
+        {
+            throw new ArgumentException("A senha atual está incorreta.");
+        }
+
+        usuario.SenhaHash = _hasher.HashPassword(usuario, request.NovaSenha);
+
+        await _context.SaveChangesAsync();
+    }
+
+    // Guarda só os dígitos (DDD + número), sem o 55 do país.
+    private static string? NormalizarWhatsApp(string? valor)
+    {
+        var digitos = System.Text.RegularExpressions.Regex
+            .Replace(valor ?? string.Empty, @"\D", "");
+
+        if (digitos.StartsWith("55") && digitos.Length > 11)
+        {
+            digitos = digitos[2..];
+        }
+
+        return digitos.Length is 10 or 11 ? digitos : null;
     }
 
     // Encomendas do apartamento do morador (quem mora junto vê as mesmas).

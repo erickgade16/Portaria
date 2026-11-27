@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Portaria.Application.DTO.Autorizacoes;
+using Portaria.Application.DTO.MoradorApp;
 using Portaria.Infrastructure.Services;
 
 namespace Portaria.API.Controllers;
@@ -27,6 +28,26 @@ public class MoradorController : ControllerBase
     public async Task<IActionResult> Perfil()
     {
         return await Executar(async () => Ok(await _app.ObterPerfilAsync()));
+    }
+
+    [HttpPut("perfil")]
+    public async Task<IActionResult> AtualizarPerfil(
+        [FromBody] AtualizarDadosMoradorRequest request)
+    {
+        return await Executar(async () =>
+            Ok(await _app.AtualizarDadosAsync(request)));
+    }
+
+    [HttpPut("senha")]
+    public async Task<IActionResult> AlterarSenha(
+        [FromBody] AlterarSenhaMoradorRequest request)
+    {
+        return await Executar(async () =>
+        {
+            await _app.AlterarSenhaAsync(request);
+
+            return NoContent();
+        });
     }
 
     [HttpGet("encomendas")]
