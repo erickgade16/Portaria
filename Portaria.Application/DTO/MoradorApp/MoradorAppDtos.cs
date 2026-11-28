@@ -50,6 +50,9 @@ public class MoradorEncomendaResponse
 {
     public int Id { get; set; }
 
+    // Ex.: 2026-0042. Nulo em encomendas antigas ainda sem número.
+    public string? Numero { get; set; }
+
     public string? Transportadora { get; set; }
 
     public string? CodigoRastreio { get; set; }

@@ -33,6 +33,14 @@ public class AutorizacaoResponse
     public string NumeroApartamento { get; set; } = string.Empty;
 
     public TipoUnidade TipoUnidade { get; set; } = TipoUnidade.Apartamento;
+    public string? Andar { get; set; }
+
+    public string? Lote { get; set; }
+
+    public string? Ocupante { get; set; }
+
+    public string? NomeLoja { get; set; }
+
 
     public int MoradorId { get; set; }
 

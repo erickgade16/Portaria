@@ -72,8 +72,34 @@ public class EncomendaRepository : IEncomendaRepository
 
     public async Task AdicionarAsync(Encomenda encomenda)
     {
-        await _context.Encomendas.AddAsync(encomenda);
-        await _context.SaveChangesAsync();
+        // Número = ano + sequencial do condomínio (reinicia todo ano). Se
+        // duas encomendas pegarem o mesmo número ao mesmo tempo, o índice
+        // único recusa a segunda e tentamos de novo com o próximo.
+        for (var tentativa = 0; ; tentativa++)
+        {
+            // Ano no horário de Brasília (UTC-3).
+            var ano = encomenda.CriadoEm.AddHours(-3).Year;
+
+            var ultimo = await _context.Encomendas
+                .Where(x =>
+                    x.CondominioId == encomenda.CondominioId &&
+                    x.Ano == ano)
+                .MaxAsync(x => (int?)x.Sequencial) ?? 0;
+
+            encomenda.Ano = ano;
+            encomenda.Sequencial = ultimo + 1;
+
+            try
+            {
+                await _context.Encomendas.AddAsync(encomenda);
+                await _context.SaveChangesAsync();
+                return;
+            }
+            catch (DbUpdateException) when (tentativa < 4)
+            {
+                _context.ChangeTracker.Clear();
+            }
+        }
     }
 
     public async Task AtualizarAsync(Encomenda encomenda)

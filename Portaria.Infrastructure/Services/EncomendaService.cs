@@ -411,6 +411,7 @@ public class EncomendaService
         return new EncomendaResponse
         {
             Id = encomenda.Id,
+            Numero = encomenda.Numero,
 
             CondominioId = encomenda.CondominioId,
             NomeCondominio = encomenda.Condominio?.Nome,
@@ -419,6 +420,10 @@ public class EncomendaService
             Bloco = encomenda.Apartamento.Bloco,
             NumeroApartamento = encomenda.Apartamento.Numero,
             TipoUnidade = encomenda.Apartamento.Tipo,
+            Andar = encomenda.Apartamento.Andar,
+            Lote = encomenda.Apartamento.Lote,
+            Ocupante = encomenda.Apartamento.Ocupante,
+            NomeLoja = encomenda.Apartamento.NomeLoja,
 
             MoradorId = encomenda.MoradorId,
             NomeMorador = encomenda.Morador.Nome,

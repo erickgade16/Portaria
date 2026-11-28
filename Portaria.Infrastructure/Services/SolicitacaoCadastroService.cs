@@ -34,6 +34,9 @@ public class SolicitacaoCadastroService
 
     // ----- Público (sem login) -----
 
+    private static string? Limpar(string? valor) =>
+        string.IsNullOrWhiteSpace(valor) ? null : valor.Trim();
+
     // Confere se existe um condomínio ativo nesse endereço.
     public async Task<CondominioEncontradoResponse?> BuscarCondominioAsync(
         BuscarCondominioRequest request)
@@ -45,7 +48,11 @@ public class SolicitacaoCadastroService
 
         return condominio == null
             ? null
-            : new CondominioEncontradoResponse { Nome = condominio.Nome };
+            : new CondominioEncontradoResponse
+            {
+                Nome = condominio.Nome,
+                TipoUnidade = condominio.Tipo.UnidadePadrao()
+            };
     }
 
     private async Task<Condominio?> LocalizarCondominioAsync(
@@ -198,6 +205,10 @@ public class SolicitacaoCadastroService
             WhatsApp = whatsApp,
             Bloco = bloco,
             NumeroApartamento = numero,
+            Andar = Limpar(request.Andar),
+            Lote = Limpar(request.Lote),
+            Ocupante = Limpar(request.Ocupante),
+            NomeLoja = Limpar(request.NomeLoja),
             SenhaHash = _hasher.HashPassword(new Usuario(), request.Senha!),
             Status = StatusSolicitacao.Pendente,
             DataSolicitacao = DateTime.UtcNow
@@ -314,6 +325,10 @@ public class SolicitacaoCadastroService
             Numero = solicitacao.NumeroApartamento,
             Tipo = (solicitacao.Condominio?.Tipo ?? TipoCondominio.Residencial)
                 .UnidadePadrao(),
+            Andar = solicitacao.Andar,
+            Lote = solicitacao.Lote,
+            Ocupante = solicitacao.Ocupante,
+            NomeLoja = solicitacao.NomeLoja,
             Ativo = true
         };
 
@@ -398,6 +413,10 @@ public class SolicitacaoCadastroService
         WhatsApp = x.WhatsApp,
         Bloco = x.Bloco,
         NumeroApartamento = x.NumeroApartamento,
+        Andar = x.Andar,
+        Lote = x.Lote,
+        Ocupante = x.Ocupante,
+        NomeLoja = x.NomeLoja,
         TipoUnidade = (x.Condominio?.Tipo ?? TipoCondominio.Residencial)
             .UnidadePadrao(),
         Status = x.Status.ToString(),

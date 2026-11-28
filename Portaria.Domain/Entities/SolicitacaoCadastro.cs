@@ -19,6 +19,14 @@ public class SolicitacaoCadastro
 
     public string NumeroApartamento { get; set; } = string.Empty;
 
+    public string? Andar { get; set; }
+
+    public string? Lote { get; set; }
+
+    public string? Ocupante { get; set; }
+
+    public string? NomeLoja { get; set; }
+
     // Senha escolhida pelo morador, já protegida (hash).
     public string SenhaHash { get; set; } = string.Empty;
 

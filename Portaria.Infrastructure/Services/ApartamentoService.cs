@@ -63,6 +63,10 @@ public class ApartamentoService
             Bloco = bloco,
             Numero = numero,
             Tipo = TipoValido(request.Tipo),
+            Andar = Limpar(request.Andar),
+            Lote = Limpar(request.Lote),
+            Ocupante = Limpar(request.Ocupante),
+            NomeLoja = Limpar(request.NomeLoja),
             Ativo = true
         };
 
@@ -135,6 +139,10 @@ public class ApartamentoService
         apartamento.Bloco = bloco;
         apartamento.Numero = numero;
         apartamento.Tipo = TipoValido(request.Tipo);
+        apartamento.Andar = Limpar(request.Andar);
+        apartamento.Lote = Limpar(request.Lote);
+        apartamento.Ocupante = Limpar(request.Ocupante);
+        apartamento.NomeLoja = Limpar(request.NomeLoja);
 
         await _repository.AtualizarAsync(apartamento);
     }
@@ -165,6 +173,9 @@ public class ApartamentoService
         return tipo;
     }
 
+    private static string? Limpar(string? valor) =>
+        string.IsNullOrWhiteSpace(valor) ? null : valor.Trim();
+
     private static ApartamentoResponse Mapear(
         Apartamento apartamento)
     {
@@ -175,6 +186,10 @@ public class ApartamentoService
             Bloco = apartamento.Bloco,
             Numero = apartamento.Numero,
             Tipo = apartamento.Tipo,
+            Andar = apartamento.Andar,
+            Lote = apartamento.Lote,
+            Ocupante = apartamento.Ocupante,
+            NomeLoja = apartamento.NomeLoja,
             Ativo = apartamento.Ativo,
             NomeCondominio = apartamento.Condominio?.Nome,
             QuantidadeMoradores = apartamento.Moradores.Count(x =>

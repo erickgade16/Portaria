@@ -19,6 +19,14 @@ public class CriarSolicitacaoRequest
 
     public string NumeroApartamento { get; set; } = string.Empty;
 
+    public string? Andar { get; set; }
+
+    public string? Lote { get; set; }
+
+    public string? Ocupante { get; set; }
+
+    public string? NomeLoja { get; set; }
+
     public string Senha { get; set; } = string.Empty;
 }
 
@@ -48,6 +56,9 @@ public class BuscarCondominioRequest
 public class CondominioEncontradoResponse
 {
     public string Nome { get; set; } = string.Empty;
+
+    // Tipo de unidade padrão do condomínio (o app adapta os campos).
+    public TipoUnidade TipoUnidade { get; set; } = TipoUnidade.Apartamento;
 }
 
 public class SolicitacaoResponse
@@ -67,6 +78,14 @@ public class SolicitacaoResponse
     public string? Bloco { get; set; }
 
     public string NumeroApartamento { get; set; } = string.Empty;
+
+    public string? Andar { get; set; }
+
+    public string? Lote { get; set; }
+
+    public string? Ocupante { get; set; }
+
+    public string? NomeLoja { get; set; }
 
     public TipoUnidade TipoUnidade { get; set; } = TipoUnidade.Apartamento;
 

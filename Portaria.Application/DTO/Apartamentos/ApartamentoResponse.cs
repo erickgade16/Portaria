@@ -11,6 +11,14 @@ public class ApartamentoResponse
     public string Numero { get; set; } = string.Empty;
 
     public TipoUnidade Tipo { get; set; }
+    public string? Andar { get; set; }
+
+    public string? Lote { get; set; }
+
+    public string? Ocupante { get; set; }
+
+    public string? NomeLoja { get; set; }
+
 
     public bool Ativo { get; set; }
 

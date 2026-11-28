@@ -75,6 +75,8 @@ public class RelatorioService
             .Select(x => new
             {
                 x.Id,
+                x.Ano,
+                x.Sequencial,
                 x.DataRecebimento,
                 x.DataRetirada,
                 x.Status,
@@ -187,6 +189,9 @@ public class RelatorioService
                 .Select(x => new RelatorioEncomendaItem
                 {
                     Id = x.Id,
+                    Numero = x.Sequencial > 0
+                        ? $"{x.Ano}-{x.Sequencial:0000}"
+                        : null,
                     Condominio = x.NomeCondominio,
                     DataRecebimento = x.DataRecebimento,
                     DataRetirada = x.DataRetirada,

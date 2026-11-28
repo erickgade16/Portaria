@@ -45,6 +45,8 @@ import {
   somenteDigitos,
   telefoneValido,
 } from "../../utils/perfis";
+import { filtrosDetalheUnidade } from "../../utils/filtrosLocalizacao";
+import CamposUnidade from "../../components/CamposUnidade";
 import {
   TIPOS_UNIDADE,
   nomeTipoUnidade,
@@ -62,6 +64,10 @@ const formularioInicial = {
   bloco: "",
   numeroApartamento: "",
   tipoUnidade: 1,
+  andar: "",
+  lote: "",
+  ocupante: "",
+  nomeLoja: "",
 };
 
 function Detalhe({ titulo, children }) {
@@ -245,6 +251,10 @@ export default function Moradores() {
       bloco: morador.bloco || "",
       numeroApartamento: morador.numeroApartamento || "",
       tipoUnidade: morador.tipoUnidade ?? 1,
+      andar: morador.andar || "",
+      lote: morador.lote || "",
+      ocupante: morador.ocupante || "",
+      nomeLoja: morador.nomeLoja || "",
     });
     setDialogOpen(true);
   }
@@ -449,26 +459,6 @@ export default function Moradores() {
     ...new Set(moradores.map((m) => m.bloco).filter(Boolean)),
   ].sort();
 
-  // Apartamentos que têm morador, para o filtro (com o condomínio quando
-  // o SuperAdmin vê vários).
-  const apartamentosFiltro = [
-    ...new Map(
-      moradores
-        .filter((m) => m.apartamentoId)
-        .map((m) => [
-          m.apartamentoId,
-          {
-            value: m.apartamentoId,
-            label: `${m.apartamento}${
-              isSuperAdmin && m.nomeCondominio ? ` — ${m.nomeCondominio}` : ""
-            }`,
-          },
-        ])
-    ).values(),
-  ].sort((a, b) =>
-    a.label.localeCompare(b.label, "pt-BR", { numeric: true })
-  );
-
   const camposApartamentoBloqueados = isSuperAdmin && !form.condominioId;
 
   return (
@@ -498,20 +488,6 @@ export default function Moradores() {
           ],
         }}
         filters={[
-          ...(apartamentosFiltro.length > 0
-            ? [
-                {
-                  field: "apartamentoId",
-                  label: "Unidade",
-                  searchable: true,
-                  largura: 200,
-                  options: [
-                    { value: "todos", label: "Todos" },
-                    ...apartamentosFiltro,
-                  ],
-                },
-              ]
-            : []),
           {
             field: "tipoUnidade",
             label: "Tipo de unidade",
@@ -520,6 +496,11 @@ export default function Moradores() {
               ...TIPOS_UNIDADE.map((t) => ({ value: t.valor, label: t.nome })),
             ],
           },
+          ...filtrosDetalheUnidade({
+            numero: "numeroApartamento",
+            tipo: "tipoUnidade",
+            numeroSempre: true,
+          }),
           ...(blocos.length > 0
             ? [
                 {
@@ -663,6 +644,13 @@ export default function Moradores() {
               {textoAjudaApartamento()}
             </Typography>
           </Box>
+
+          <CamposUnidade
+            tipo={form.tipoUnidade}
+            form={form}
+            alterarCampo={alterarCampo}
+            disabled={camposApartamentoBloqueados}
+          />
 
           <Divider />
 

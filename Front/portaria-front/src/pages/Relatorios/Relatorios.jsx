@@ -165,7 +165,7 @@ function formatarWhatsApp(valor) {
 // negrito, colunas já com largura, filtro e primeira linha congelada.
 function baixarExcel({ itens, periodoTexto, mostrarCondominio }) {
   const colunas = [
-    { titulo: "Nº", largura: 7, tipo: "numero" },
+    { titulo: "Nº", largura: 12 },
     ...(mostrarCondominio ? [{ titulo: "Condomínio", largura: 24 }] : []),
     { titulo: "Recebida em", largura: 18 },
     { titulo: "Bloco", largura: 12 },
@@ -183,7 +183,7 @@ function baixarExcel({ itens, periodoTexto, mostrarCondominio }) {
   ];
 
   const linhas = itens.map((i) => [
-    i.id,
+    i.numero || String(i.id),
     ...(mostrarCondominio ? [i.condominio] : []),
     formatarDataHora(i.dataRecebimento),
     i.bloco || "",
@@ -243,7 +243,7 @@ function imprimirLivro({
   const linhas = itens
     .map(
       (i) => `<tr>
-        <td>${i.id}</td>
+        <td>${escaparHtml(i.numero || String(i.id))}</td>
         ${mostrarCondominio ? `<td>${escaparHtml(i.condominio)}</td>` : ""}
         <td>${formatarDataHora(i.dataRecebimento)}</td>
         <td>${escaparHtml(i.bloco || "—")}</td>
@@ -563,6 +563,7 @@ export default function Relatorios() {
       if (!termo) return true;
 
       return [
+        i.numero,
         i.morador,
         i.apartamento,
         i.bloco,
@@ -952,7 +953,7 @@ export default function Relatorios() {
 
                       return (
                         <TableRow key={i.id}>
-                          <TableCell>{i.id}</TableCell>
+                          <TableCell>{i.numero || i.id}</TableCell>
                           {mostrarCondominio && (
                             <TableCell>{i.condominio || "—"}</TableCell>
                           )}

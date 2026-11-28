@@ -50,6 +50,29 @@ function normalizar(valor) {
     .trim();
 }
 
+// Decide se uma linha atende a um filtro. Filtros de texto ("modo") comparam
+// o texto digitado: "exato" para números (101 não pega 1010) e "contem" para
+// nomes (sem diferenciar acento/maiúscula).
+function casaFiltro(item, filtro, valorFiltro) {
+  const valorItem = obterValor(item, filtro.field);
+
+  if (filtro.modo === "exato") {
+    return normalizar(valorItem ?? "") === normalizar(valorFiltro);
+  }
+
+  if (filtro.modo === "contem") {
+    return normalizar(valorItem ?? "").includes(normalizar(valorFiltro));
+  }
+
+  const opcao = (filtro.options ?? []).find(
+    (o) => String(o.value) === String(valorFiltro)
+  );
+
+  return opcao?.test
+    ? opcao.test(valorItem)
+    : String(valorItem) === String(valorFiltro);
+}
+
 export default function PageTable({
   titulo,
   descricao,
@@ -60,12 +83,22 @@ export default function PageTable({
   loading = false,
   emptyMessage = "Nenhum registro encontrado.",
   search,
-  filters = [],
+  filters: todosFiltros = [],
   sortOptions = [],
   rowsPerPage: linhasPorPaginaInicial = OPCOES_POR_PAGINA[0],
 }) {
   const [busca, setBusca] = useState("");
   const [filtros, setFiltros] = useState({});
+
+  // Filtros "dependentes" (ex.: Andar só aparece quando o tipo é Apartamento)
+  // declaram visivelQuando(filtros); os demais ficam sempre visíveis.
+  const filters = useMemo(
+    () =>
+      todosFiltros.filter(
+        (f) => !f.visivelQuando || f.visivelQuando(filtros)
+      ),
+    [todosFiltros, filtros]
+  );
   const [ordenacao, setOrdenacao] = useState("");
   const [direcao, setDirecao] = useState("asc");
   const [pagina, setPagina] = useState(0);
@@ -139,16 +172,7 @@ export default function PageTable({
       });
     }
 
-    const casa = (item, filtro, valorFiltro) => {
-      const opcao = filtro.options.find(
-        (o) => String(o.value) === String(valorFiltro)
-      );
-      const valorItem = obterValor(item, filtro.field);
-
-      return opcao?.test
-        ? opcao.test(valorItem)
-        : String(valorItem) === String(valorFiltro);
-    };
+    const casa = casaFiltro;
 
     const resultado = {};
 
@@ -167,7 +191,7 @@ export default function PageTable({
 
       resultado[filtro.field] = {};
 
-      filtro.options
+      (filtro.options ?? [])
         .filter((o) => o.value !== "todos")
         .forEach((o) => {
           resultado[filtro.field][String(o.value)] = demais.filter((item) =>
@@ -184,6 +208,42 @@ export default function PageTable({
 
   // Um campo de filtro (usado no painel que abre abaixo da barra).
   function renderFiltro(filtro, valor, aoAlterar) {
+    // Filtro de texto digitado (Número, Empresa, Nome da loja...).
+    if (filtro.modo) {
+      const preenchido = String(valor ?? "").trim() !== "";
+
+      return (
+        <TextField
+          key={filtro.field}
+          size="small"
+          fullWidth
+          label={filtro.label}
+          placeholder={filtro.placeholder}
+          value={valor ?? ""}
+          onChange={(event) => aoAlterar(event.target.value)}
+          helperText={
+            preenchido
+              ? `Filtrando por: ${valor}`
+              : filtro.modo === "exato"
+                ? "Digite o número exato"
+                : "Digite parte do nome"
+          }
+          sx={
+            preenchido
+              ? {
+                  "& .MuiOutlinedInput-root": {
+                    backgroundColor: "#EFF6FF",
+                  },
+                  "& .MuiOutlinedInput-notchedOutline": {
+                    borderColor: "#2563EB",
+                  },
+                }
+              : undefined
+          }
+        />
+      );
+    }
+
     const ativo =
       valor !== undefined && valor !== "" && valor !== "todos";
 
@@ -375,18 +435,9 @@ export default function PageTable({
         return;
       }
 
-      // Opção com "test" (ex.: períodos de data) decide por conta própria.
-      const opcao = filtro.options.find(
-        (o) => String(o.value) === String(valorFiltro)
+      resultado = resultado.filter((item) =>
+        casaFiltro(item, filtro, valorFiltro)
       );
-
-      resultado = resultado.filter((item) => {
-        const valorItem = obterValor(item, filtro.field);
-
-        return opcao?.test
-          ? opcao.test(valorItem)
-          : String(valorItem) === String(valorFiltro);
-      });
     });
 
     // ORDENAÇÃO (sem escolha, mantém a ordem que a tela já mandou)
@@ -677,7 +728,7 @@ export default function PageTable({
           {filters
             .filter((f) => filtroEstaAtivo(filtros[f.field]))
             .map((f) => {
-              const opcao = f.options.find(
+              const opcao = (f.options ?? []).find(
                 (o) => String(o.value) === String(filtros[f.field])
               );
 

@@ -3,6 +3,7 @@ import { Pressable, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { buscarCondominio, solicitarCadastro } from "../api";
 import { Botao, Erro, cores, estilos, mascararTelefone } from "../ui";
+import { tipoUnidade } from "../unidade";
 import AcessoCard, { Rotulo } from "./AcessoCard";
 
 export default function Cadastro({ voltar }) {
@@ -16,6 +17,12 @@ export default function Cadastro({ voltar }) {
   const [email, setEmail] = useState("");
   const [bloco, setBloco] = useState("");
   const [apto, setApto] = useState("");
+  const [tipo, setTipo] = useState(1);
+  const [andar, setAndar] = useState("");
+  const [lote, setLote] = useState("");
+  const [ocupante, setOcupante] = useState("");
+  const [nomeLoja, setNomeLoja] = useState("");
+  const unidade = tipoUnidade(tipo);
   const [senha, setSenha] = useState("");
   const [confirmar, setConfirmar] = useState("");
   const [erro, setErro] = useState("");
@@ -46,6 +53,7 @@ export default function Cadastro({ voltar }) {
         cidade: cidadeCond.trim(),
       });
       setCondominioNome(achado.nome);
+      setTipo(achado.tipoUnidade ?? 1);
     } catch (e) {
       setCondominioNome("");
       setErro(e.message);
@@ -63,7 +71,7 @@ export default function Cadastro({ voltar }) {
       return setErro("Informe um WhatsApp válido, com DDD.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
       return setErro("Informe um e-mail válido.");
-    if (!apto.trim()) return setErro("Informe o número do apartamento.");
+    if (!apto.trim()) return setErro(`Informe o número ${Number(tipo) === 1 ? "do apartamento" : Number(tipo) === 2 ? "da casa" : Number(tipo) === 3 ? "da sala" : "da loja"}.`);
     if (senha.length < 6)
       return setErro("A senha deve ter pelo menos 6 caracteres.");
     if (senha !== confirmar) return setErro("As senhas não conferem.");
@@ -79,6 +87,10 @@ export default function Cadastro({ voltar }) {
         email: email.trim(),
         bloco: bloco.trim() || null,
         numeroApartamento: apto.trim(),
+        andar: andar.trim() || null,
+        lote: lote.trim() || null,
+        ocupante: ocupante.trim() || null,
+        nomeLoja: nomeLoja.trim() || null,
         senha,
       });
       setEnviado(true);
@@ -193,14 +205,42 @@ export default function Cadastro({ voltar }) {
 
       <View style={{ flexDirection: "row", gap: 12 }}>
         <View style={{ flex: 1 }}>
-          <Rotulo texto="Bloco (opcional)" />
+          <Rotulo texto={`${unidade.bloco} (opcional)`} />
           <TextInput style={estilos.input} value={bloco} onChangeText={setBloco} />
         </View>
         <View style={{ flex: 1 }}>
-          <Rotulo texto="Apartamento" />
+          <Rotulo texto={unidade.nome} />
           <TextInput style={estilos.input} value={apto} onChangeText={setApto} />
         </View>
       </View>
+
+      {(Number(tipo) === 1 || Number(tipo) === 3) && (
+        <>
+          <Rotulo texto="Andar (opcional)" />
+          <TextInput style={estilos.input} value={andar} onChangeText={setAndar} />
+        </>
+      )}
+
+      {Number(tipo) === 2 && (
+        <>
+          <Rotulo texto="Lote (opcional)" />
+          <TextInput style={estilos.input} value={lote} onChangeText={setLote} />
+        </>
+      )}
+
+      {Number(tipo) === 3 && (
+        <>
+          <Rotulo texto="Empresa (opcional)" />
+          <TextInput style={estilos.input} value={ocupante} onChangeText={setOcupante} />
+        </>
+      )}
+
+      {Number(tipo) === 4 && (
+        <>
+          <Rotulo texto="Nome da loja (opcional)" />
+          <TextInput style={estilos.input} value={nomeLoja} onChangeText={setNomeLoja} />
+        </>
+      )}
 
       <Rotulo texto="Senha" />
       <TextInput

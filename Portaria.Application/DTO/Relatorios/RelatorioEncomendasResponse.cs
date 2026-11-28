@@ -33,6 +33,8 @@ public class RelatorioEncomendaItem
 {
     public int Id { get; set; }
 
+    public string? Numero { get; set; }
+
     public string? Condominio { get; set; }
 
     public DateTime DataRecebimento { get; set; }

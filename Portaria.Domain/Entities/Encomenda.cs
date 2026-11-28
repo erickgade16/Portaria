@@ -6,6 +6,15 @@ public class Encomenda
 
     public int CondominioId { get; set; }
 
+    // Número de identificação da encomenda: o sequencial reinicia a cada
+    // ano dentro do condomínio (ex.: 2026-0042). Zero = ainda sem número.
+    public int Ano { get; set; }
+
+    public int Sequencial { get; set; }
+
+    public string? Numero =>
+        Sequencial > 0 ? $"{Ano}-{Sequencial:0000}" : null;
+
     public int ApartamentoId { get; set; }
 
     public int MoradorId { get; set; }

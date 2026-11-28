@@ -14,6 +14,14 @@ public class AtualizarUsuarioRequest
 
     // Tipo da unidade nova (casa, sala...) quando ela ainda não existir.
     public TipoUnidade? TipoUnidade { get; set; }
+    public string? Andar { get; set; }
+
+    public string? Lote { get; set; }
+
+    public string? Ocupante { get; set; }
+
+    public string? NomeLoja { get; set; }
+
 
     public string Nome { get; set; } = string.Empty;
 

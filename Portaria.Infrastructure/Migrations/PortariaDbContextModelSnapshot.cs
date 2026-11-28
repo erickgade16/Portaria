@@ -409,6 +409,11 @@ namespace Portaria.Infrastructure.Migrations
                     b.Property<DateTime?>("AlertaParadaEm")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("Ano")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
                     b.Property<int>("ApartamentoId")
                         .HasColumnType("int");
 
@@ -445,6 +450,11 @@ namespace Portaria.Infrastructure.Migrations
                     b.Property<int?>("RetiradaPorId")
                         .HasColumnType("int");
 
+                    b.Property<int>("Sequencial")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
@@ -463,6 +473,10 @@ namespace Portaria.Infrastructure.Migrations
                     b.HasIndex("RetiradaPorId");
 
                     b.HasIndex("CondominioId", "CodigoRastreio");
+
+                    b.HasIndex("CondominioId", "Ano", "Sequencial")
+                        .IsUnique()
+                        .HasFilter("[Sequencial] > 0");
 
                     b.ToTable("Encomendas", (string)null);
                 });

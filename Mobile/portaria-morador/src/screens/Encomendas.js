@@ -155,6 +155,14 @@ export default function Encomendas() {
                 <Text style={estilos.titulo}>
                   {item.transportadora || "Encomenda"}
                 </Text>
+                <Text
+                  style={[
+                    estilos.suave,
+                    { fontWeight: "700", color: cores.texto },
+                  ]}
+                >
+                  Nº {item.numero || `#${item.id}`}
+                </Text>
                 <Text style={estilos.suave}>
                   Chegou em {formatarData(item.dataRecebimento)}
                 </Text>
@@ -237,6 +245,7 @@ export default function Encomendas() {
           {!!detalhe && (
             <ScrollView>
               <Linha rotulo="Para" valor={detalhe.nomeMorador} />
+              <Linha rotulo="Número" valor={detalhe.numero || `#${detalhe.id}`} />
               <Linha rotulo="Código de rastreio" valor={detalhe.codigoRastreio} />
               <Linha
                 rotulo="Chegou em"

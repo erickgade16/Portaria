@@ -15,7 +15,6 @@ import {
   Typography,
 } from "@mui/material";
 
-import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 
 import PageTable from "../../components/PageTable";
 import { filtrosLocalizacao } from "../../utils/filtrosLocalizacao";
@@ -32,11 +31,8 @@ import {
   formatarApartamento,
   formatarDataHora,
   formatarTelefone,
-  somenteDigitos,
 } from "../../utils/perfis";
-import { montarLinkWhatsApp } from "../../utils/whatsapp";
 import { OPCOES_PERIODO } from "../../utils/periodo";
-import { adicionarRodape, useConfiguracao } from "../../utils/configuracao";
 
 // Mesmos valores do enum TipoAviso da API.
 const TIPOS = [
@@ -64,26 +60,6 @@ function nomeDoTipo(tipo) {
   return TIPOS.find((t) => t.valor === Number(tipo))?.nome ?? "—";
 }
 
-function montarMensagem({ tipo, nomeMorador, descricao }) {
-  const nome = (nomeMorador ?? "").split(" ")[0];
-  const saudacao = `Olá${nome ? `, ${nome}` : ""}!`;
-  const detalhe = descricao ? ` (${descricao})` : "";
-
-  switch (Number(tipo)) {
-    case 1:
-      return `${saudacao} Há um motoboy na portaria${detalhe}. Você está esperando uma entrega?`;
-
-    case 2:
-      return `${saudacao} Há um entregador do iFood na portaria${detalhe}. Você está esperando um pedido?`;
-
-    case 3:
-      return `${saudacao} Há uma visita na portaria para você${detalhe}. Posso liberar a entrada?`;
-
-    default:
-      return `${saudacao} Aviso da portaria: ${descricao}`;
-  }
-}
-
 const formularioInicial = {
   apartamentoId: "",
   moradorId: "",
@@ -93,8 +69,6 @@ const formularioInicial = {
 
 export default function Avisos() {
   const { isSuperAdmin } = useAuth();
-  const config = useConfiguracao();
-
   const [apartamentos, setApartamentos] = useState([]);
   const [moradores, setMoradores] = useState([]);
   const [avisos, setAvisos] = useState([]);
@@ -206,31 +180,6 @@ export default function Avisos() {
       return;
     }
 
-    const telefone = somenteDigitos(morador.whatsApp);
-
-    if (!telefone) {
-      setErro("Este morador não tem WhatsApp cadastrado.");
-      return;
-    }
-
-    // Abre o WhatsApp com a mensagem pronta; a portaria só envia.
-    // (Antes de qualquer espera, para o navegador não bloquear a aba.)
-    window.open(
-      montarLinkWhatsApp(
-        telefone,
-        adicionarRodape(
-          montarMensagem({
-            tipo: form.tipo,
-            nomeMorador: morador.nome,
-            descricao,
-          }),
-          config.mensagemRodape
-        )
-      ),
-      "_blank",
-      "noopener,noreferrer"
-    );
-
     try {
       setEnviando(true);
 
@@ -245,8 +194,7 @@ export default function Avisos() {
     } catch (error) {
       console.error(error);
       setErro(
-        error?.message ||
-          "O WhatsApp abriu, mas não foi possível registrar o aviso."
+        error?.message || "Não foi possível enviar o aviso."
       );
     } finally {
       setEnviando(false);
@@ -286,8 +234,8 @@ export default function Avisos() {
         </Typography>
 
         <Typography sx={{ color: "#64748B", mb: 2.5 }}>
-          Escolha o apartamento e o tipo de aviso. O WhatsApp abre com a
-          mensagem pronta para enviar.
+          Escolha o apartamento e o tipo de aviso. O morador recebe a
+          notificação no aplicativo.
         </Typography>
 
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
@@ -422,7 +370,6 @@ export default function Avisos() {
           <Box>
             <Button
               variant="contained"
-              startIcon={<WhatsAppIcon />}
               onClick={enviar}
               disabled={enviando}
               sx={{
@@ -439,7 +386,7 @@ export default function Avisos() {
                 },
               }}
             >
-              {enviando ? "Registrando..." : "Avisar no WhatsApp"}
+              {enviando ? "Avisando..." : "Avisar"}
             </Button>
           </Box>
         </Box>
@@ -458,7 +405,7 @@ export default function Avisos() {
           fields: ["nomeMorador", "apartamento", "tipoNome", "descricao"],
         }}
         filters={[
-          ...filtrosLocalizacao(avisos, { superAdmin: isSuperAdmin, condominio: "nomeCondominio" }),
+          ...filtrosLocalizacao(avisos, { superAdmin: isSuperAdmin, condominio: "nomeCondominio", numeroSempre: true }),
           {
             field: "tipoNome",
             label: "Tipo",

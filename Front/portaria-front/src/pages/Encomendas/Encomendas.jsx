@@ -21,7 +21,6 @@ import {
 
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import EditIcon from "@mui/icons-material/Edit";
-import TaskAltRoundedIcon from "@mui/icons-material/TaskAltRounded";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 
 import PageTable from "../../components/PageTable";
@@ -388,6 +387,11 @@ export default function Encomendas() {
 
   const columns = [
     {
+      field: "numero",
+      label: "Nº",
+      render: (row) => row.numero || `#${row.id}`,
+    },
+    {
       field: "dataRecebimento",
       label: "Recebida em",
       render: (row) => formatarDataHora(row.dataRecebimento),
@@ -456,46 +460,20 @@ export default function Encomendas() {
                   </IconButton>
                 </Tooltip>
 
-                <Tooltip
-                  title={
-                    somenteDigitos(row.whatsAppMorador)
-                      ? "Avisar no WhatsApp"
-                      : "Morador sem WhatsApp cadastrado"
-                  }
+                <Button
+                  size="small"
+                  variant="contained"
+                  onClick={() => solicitarRetirada(row)}
+                  sx={{
+                    textTransform: "none",
+                    fontWeight: 600,
+                    whiteSpace: "nowrap",
+                    backgroundColor: "#16A34A",
+                    "&:hover": { backgroundColor: "#15803D" },
+                  }}
                 >
-                  <span>
-                    <IconButton
-                      size="small"
-                      disabled={!somenteDigitos(row.whatsAppMorador)}
-                      onClick={() => abrirAviso(row)}
-                      sx={{
-                        color: "#25D366",
-                        "&:hover": {
-                          backgroundColor: "#DCFCE7",
-                          color: "#128C7E",
-                        },
-                      }}
-                    >
-                      <WhatsAppIcon fontSize="small" />
-                    </IconButton>
-                  </span>
-                </Tooltip>
-
-                <Tooltip title="Registrar retirada">
-                  <IconButton
-                    size="small"
-                    onClick={() => solicitarRetirada(row)}
-                    sx={{
-                      color: "#16A34A",
-                      "&:hover": {
-                        backgroundColor: "#DCFCE7",
-                        color: "#15803D",
-                      },
-                    }}
-                  >
-                    <TaskAltRoundedIcon fontSize="small" />
-                  </IconButton>
-                </Tooltip>
+                  Entregar
+                </Button>
               </>
             )}
           </Box>
@@ -535,8 +513,9 @@ export default function Encomendas() {
         emptyMessage="Nenhuma encomenda registrada."
         search={{
           enabled: true,
-          placeholder: "Buscar por morador, apartamento ou rastreio...",
+          placeholder: "Buscar por nº, morador, unidade ou rastreio...",
           fields: [
+            "numero",
             "nomeMorador",
             "apartamento",
             "codigoRastreio",
@@ -544,7 +523,7 @@ export default function Encomendas() {
           ],
         }}
         filters={[
-          ...filtrosLocalizacao(encomendas, { superAdmin: isSuperAdmin }),
+          ...filtrosLocalizacao(encomendas, { superAdmin: isSuperAdmin, numeroSempre: true }),
           {
             field: "status",
             label: "Status",
@@ -565,6 +544,7 @@ export default function Encomendas() {
         ]}
         sortOptions={[
           { field: "dataRecebimento", label: "Data de recebimento" },
+          { field: "numero", label: "Número" },
           { field: "nomeMorador", label: "Morador" },
           { field: "apartamento", label: "Unidade" },
         ]}
@@ -767,6 +747,9 @@ export default function Encomendas() {
                 <StatusEncomendaChip status={selecionada.status} />
               </Box>
 
+              <Detalhe titulo="Número">
+                {selecionada.numero || `#${selecionada.id}`}
+              </Detalhe>
               <Detalhe titulo="Morador">{selecionada.nomeMorador}</Detalhe>
               <Detalhe titulo="Unidade">
                 {selecionada.apartamento}

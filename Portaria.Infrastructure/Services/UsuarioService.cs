@@ -117,7 +117,11 @@ public class UsuarioService
             request.ApartamentoId,
             request.Bloco,
             request.NumeroApartamento,
-            request.TipoUnidade);
+            request.TipoUnidade,
+            request.Andar,
+            request.Lote,
+            request.Ocupante,
+            request.NomeLoja);
 
         if (!string.IsNullOrWhiteSpace(request.Email))
         {
@@ -229,7 +233,11 @@ public class UsuarioService
             request.ApartamentoId,
             request.Bloco,
             request.NumeroApartamento,
-            request.TipoUnidade);
+            request.TipoUnidade,
+            request.Andar,
+            request.Lote,
+            request.Ocupante,
+            request.NomeLoja);
 
         if (!string.IsNullOrWhiteSpace(request.Email))
         {
@@ -316,7 +324,11 @@ public class UsuarioService
         int? apartamentoId,
         string? bloco = null,
         string? numeroApartamento = null,
-        TipoUnidade? tipoUnidade = null)
+        TipoUnidade? tipoUnidade = null,
+        string? andar = null,
+        string? lote = null,
+        string? ocupante = null,
+        string? nomeLoja = null)
     {
         if (perfil == PerfilUsuario.SuperAdmin)
         {
@@ -374,6 +386,14 @@ public class UsuarioService
                 Bloco = blocoLimpo,
                 Numero = numero,
                 Tipo = tipoUnidade ?? TipoUnidade.Apartamento,
+                Andar = string.IsNullOrWhiteSpace(andar) ? null : andar.Trim(),
+                Lote = string.IsNullOrWhiteSpace(lote) ? null : lote.Trim(),
+                Ocupante = string.IsNullOrWhiteSpace(ocupante)
+                    ? null
+                    : ocupante.Trim(),
+                NomeLoja = string.IsNullOrWhiteSpace(nomeLoja)
+                    ? null
+                    : nomeLoja.Trim(),
                 Ativo = true
             };
 
@@ -494,6 +514,10 @@ public class UsuarioService
             NumeroApartamento =
                 usuario.Apartamento?.Numero,
             TipoUnidade = usuario.Apartamento?.Tipo,
+            Andar = usuario.Apartamento?.Andar,
+            Lote = usuario.Apartamento?.Lote,
+            Ocupante = usuario.Apartamento?.Ocupante,
+            NomeLoja = usuario.Apartamento?.NomeLoja,
 
             Nome = usuario.Nome,
             Email = usuario.Email,

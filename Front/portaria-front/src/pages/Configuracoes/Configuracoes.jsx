@@ -894,7 +894,9 @@ export default function Configuracoes({ onNavegar }) {
                       borderRadius: 2,
                       backgroundColor: "#DCF8C6",
                       whiteSpace: "pre-wrap",
+                      fontFamily: (theme) => theme.typography.fontFamily,
                       fontSize: 14,
+                      lineHeight: 1.6,
                       color: "#0F172A",
                     }}
                   >

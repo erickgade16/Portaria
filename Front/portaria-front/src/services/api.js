@@ -237,6 +237,10 @@ export async function criarUsuario(usuario) {
       bloco: textoOuNull(usuario.bloco),
       numeroApartamento: textoOuNull(usuario.numeroApartamento),
       tipoUnidade: usuario.tipoUnidade ? Number(usuario.tipoUnidade) : null,
+      andar: textoOuNull(usuario.andar),
+      lote: textoOuNull(usuario.lote),
+      ocupante: textoOuNull(usuario.ocupante),
+      nomeLoja: textoOuNull(usuario.nomeLoja),
     },
     mensagemErro: "Não foi possível criar o usuário.",
   });
@@ -256,6 +260,10 @@ export async function editarUsuario(id, usuario) {
       bloco: textoOuNull(usuario.bloco),
       numeroApartamento: textoOuNull(usuario.numeroApartamento),
       tipoUnidade: usuario.tipoUnidade ? Number(usuario.tipoUnidade) : null,
+      andar: textoOuNull(usuario.andar),
+      lote: textoOuNull(usuario.lote),
+      ocupante: textoOuNull(usuario.ocupante),
+      nomeLoja: textoOuNull(usuario.nomeLoja),
     },
     mensagemErro: "Não foi possível editar o usuário.",
   });
@@ -371,6 +379,10 @@ export async function criarApartamento(apartamento) {
       bloco: textoOuNull(apartamento.bloco),
       numero: apartamento.numero?.trim(),
       tipo: Number(apartamento.tipo) || 1,
+      andar: textoOuNull(apartamento.andar),
+      lote: textoOuNull(apartamento.lote),
+      ocupante: textoOuNull(apartamento.ocupante),
+      nomeLoja: textoOuNull(apartamento.nomeLoja),
     },
     mensagemErro: "Não foi possível criar o apartamento.",
   });
@@ -384,6 +396,10 @@ export async function editarApartamento(id, apartamento) {
       bloco: textoOuNull(apartamento.bloco),
       numero: apartamento.numero?.trim(),
       tipo: Number(apartamento.tipo) || 1,
+      andar: textoOuNull(apartamento.andar),
+      lote: textoOuNull(apartamento.lote),
+      ocupante: textoOuNull(apartamento.ocupante),
+      nomeLoja: textoOuNull(apartamento.nomeLoja),
     },
     mensagemErro: "Não foi possível editar o apartamento.",
   });

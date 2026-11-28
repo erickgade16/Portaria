@@ -6,6 +6,9 @@ public class EncomendaResponse
 {
     public int Id { get; set; }
 
+    // Ex.: 2026-0042. Nulo em encomendas antigas ainda sem número.
+    public string? Numero { get; set; }
+
     public int CondominioId { get; set; }
 
     public string? NomeCondominio { get; set; }
@@ -17,6 +20,14 @@ public class EncomendaResponse
     public string NumeroApartamento { get; set; } = string.Empty;
 
     public TipoUnidade TipoUnidade { get; set; } = TipoUnidade.Apartamento;
+    public string? Andar { get; set; }
+
+    public string? Lote { get; set; }
+
+    public string? Ocupante { get; set; }
+
+    public string? NomeLoja { get; set; }
+
 
     public int MoradorId { get; set; }
 

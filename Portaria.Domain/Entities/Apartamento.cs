@@ -12,6 +12,16 @@ public class Apartamento
 
     public TipoUnidade Tipo { get; set; } = TipoUnidade.Apartamento;
 
+    // Detalhes opcionais conforme o tipo: Andar (apartamento e sala), Lote
+    // (casa), Ocupante (sala: empresa) e NomeLoja (loja).
+    public string? Andar { get; set; }
+
+    public string? Lote { get; set; }
+
+    public string? Ocupante { get; set; }
+
+    public string? NomeLoja { get; set; }
+
     public bool Ativo { get; set; } = true;
 
     public Condominio Condominio { get; set; } = null!;

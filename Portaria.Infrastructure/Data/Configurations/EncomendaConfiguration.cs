@@ -24,6 +24,14 @@ public class EncomendaConfiguration : IEntityTypeConfiguration<Encomenda>
         builder.Property(x => x.CodigoRetirada)
             .HasMaxLength(4);
 
+        builder.Property(x => x.Ano)
+            .IsRequired()
+            .HasDefaultValue(0);
+
+        builder.Property(x => x.Sequencial)
+            .IsRequired()
+            .HasDefaultValue(0);
+
         builder.Property(x => x.Status)
             .IsRequired();
 
@@ -63,5 +71,16 @@ public class EncomendaConfiguration : IEntityTypeConfiguration<Encomenda>
             x.CondominioId,
             x.CodigoRastreio
         });
+
+        // Número único por condomínio e ano. Encomendas antigas (sequencial
+        // 0) ficam de fora até receberem número.
+        builder.HasIndex(x => new
+        {
+            x.CondominioId,
+            x.Ano,
+            x.Sequencial
+        })
+        .IsUnique()
+        .HasFilter("[Sequencial] > 0");
     }
 }

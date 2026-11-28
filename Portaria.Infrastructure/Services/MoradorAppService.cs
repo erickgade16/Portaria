@@ -296,6 +296,8 @@ public class MoradorAppService
             .Select(x => new
             {
                 x.Id,
+                x.Ano,
+                x.Sequencial,
                 x.Transportadora,
                 x.CodigoRastreio,
                 x.Observacao,
@@ -311,6 +313,9 @@ public class MoradorAppService
             .Select(x => new MoradorEncomendaResponse
             {
                 Id = x.Id,
+                Numero = x.Sequencial > 0
+                    ? $"{x.Ano}-{x.Sequencial:0000}"
+                    : null,
                 Transportadora = x.Transportadora,
                 CodigoRastreio = x.CodigoRastreio,
                 Observacao = x.Observacao,

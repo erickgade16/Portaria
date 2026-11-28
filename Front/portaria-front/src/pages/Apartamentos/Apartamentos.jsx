@@ -25,6 +25,8 @@ import AppSnackbar from "../../components/AppSnackbar";
 import MoradoresApartamentoDialog from "../../components/MoradoresApartamentoDialog";
 
 import { useAuth } from "../../context/AuthContext";
+import { filtrosDetalheUnidade } from "../../utils/filtrosLocalizacao";
+import CamposUnidade from "../../components/CamposUnidade";
 import {
   TIPOS_UNIDADE,
   formatarUnidade,
@@ -46,6 +48,10 @@ const formularioInicial = {
   bloco: "",
   numero: "",
   tipo: 1,
+  andar: "",
+  lote: "",
+  ocupante: "",
+  nomeLoja: "",
 };
 
 export default function Apartamentos() {
@@ -133,6 +139,10 @@ export default function Apartamentos() {
       bloco: apartamento.bloco || "",
       numero: apartamento.numero || "",
       tipo: apartamento.tipo ?? 1,
+      andar: apartamento.andar || "",
+      lote: apartamento.lote || "",
+      ocupante: apartamento.ocupante || "",
+      nomeLoja: apartamento.nomeLoja || "",
     });
     setDialogOpen(true);
   }
@@ -351,6 +361,7 @@ export default function Apartamentos() {
               ...TIPOS_UNIDADE.map((x) => ({ value: x.valor, label: x.nome })),
             ],
           },
+          ...filtrosDetalheUnidade({ numero: "numero", tipo: "tipo" }),
           {
             field: "ativo",
             label: "Status",
@@ -450,6 +461,12 @@ export default function Apartamentos() {
             required
             value={form.numero}
             onChange={(e) => alterarCampo("numero", e.target.value)}
+          />
+
+          <CamposUnidade
+            tipo={form.tipo}
+            form={form}
+            alterarCampo={alterarCampo}
           />
 
           {erro && (

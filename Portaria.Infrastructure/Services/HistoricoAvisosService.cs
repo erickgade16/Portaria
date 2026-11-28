@@ -69,6 +69,10 @@ public class HistoricoAvisosService
                 Bloco = n.Encomenda.Apartamento.Bloco,
                 Numero = n.Encomenda.Apartamento.Numero,
                 TipoUnidade = n.Encomenda.Apartamento.Tipo,
+                Andar = n.Encomenda.Apartamento.Andar,
+                Lote = n.Encomenda.Apartamento.Lote,
+                Ocupante = n.Encomenda.Apartamento.Ocupante,
+                NomeLoja = n.Encomenda.Apartamento.NomeLoja,
                 n.Encomenda.Transportadora
             })
             .ToListAsync();
@@ -92,6 +96,10 @@ public class HistoricoAvisosService
                 Bloco = a.Apartamento.Bloco,
                 Numero = a.Apartamento.Numero,
                 TipoUnidade = a.Apartamento.Tipo,
+                Andar = a.Apartamento.Andar,
+                Lote = a.Apartamento.Lote,
+                Ocupante = a.Apartamento.Ocupante,
+                NomeLoja = a.Apartamento.NomeLoja,
                 EnviadoPor = a.EnviadoPor.Nome
             })
             .ToListAsync();
@@ -112,6 +120,10 @@ public class HistoricoAvisosService
             Bloco = n.Bloco,
             Apartamento = n.Numero,
             TipoUnidade = n.TipoUnidade,
+            Andar = n.Andar,
+            Lote = n.Lote,
+            Ocupante = n.Ocupante,
+            NomeLoja = n.NomeLoja,
             Detalhe = n.Transportadora
         }));
 
@@ -128,6 +140,10 @@ public class HistoricoAvisosService
             Bloco = a.Bloco,
             Apartamento = a.Numero,
             TipoUnidade = a.TipoUnidade,
+            Andar = a.Andar,
+            Lote = a.Lote,
+            Ocupante = a.Ocupante,
+            NomeLoja = a.NomeLoja,
             Detalhe = a.Descricao,
             EnviadoPor = a.EnviadoPor
         }));

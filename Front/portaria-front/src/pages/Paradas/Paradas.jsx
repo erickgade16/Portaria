@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { Box, IconButton, Paper, Tooltip, Typography } from "@mui/material";
+import { Box, Button, Paper, Typography } from "@mui/material";
 
-import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 
 import PageTable from "../../components/PageTable";
 import { filtrosLocalizacao } from "../../utils/filtrosLocalizacao";
@@ -17,15 +16,8 @@ import {
   STATUS_ENCOMENDA,
   formatarApartamento,
   formatarDataHora,
-  somenteDigitos,
 } from "../../utils/perfis";
-import { montarLinkWhatsApp } from "../../utils/whatsapp";
-import {
-  adicionarRodape,
-  preencherMensagem,
-  textoHorario,
-  useConfiguracao,
-} from "../../utils/configuracao";
+import { useConfiguracao } from "../../utils/configuracao";
 
 const MS_DIA = 24 * 60 * 60 * 1000;
 
@@ -65,22 +57,6 @@ const CORES_FAIXA = {
   atrasadas: { fundo: "#FFEDD5", texto: "#9A3412" },
   recentes: { fundo: "#FEF3C7", texto: "#92400E" },
 };
-
-// O texto vem das configurações do condomínio.
-function montarMensagem(encomenda, config) {
-  const nome = (encomenda.nomeMorador ?? "").split(" ")[0];
-
-  const texto = preencherMensagem(config.mensagemLembrete, {
-    nome: nome || "morador",
-    origem: encomenda.transportadora ? ` (${encomenda.transportadora})` : "",
-    tempo: textoEspera(encomenda.dias),
-    condominio:
-      encomenda.nomeCondominio || config.nomeCondominio || "condomínio",
-    horario: textoHorario(config),
-  });
-
-  return adicionarRodape(texto, config.mensagemRodape);
-}
 
 function Indicador({ titulo, valor, cor, detalhe }) {
   return (
@@ -179,17 +155,6 @@ export default function Paradas() {
   const maisAntiga = rows[0]?.dias ?? 0;
 
   async function avisar(encomenda) {
-    const telefone = somenteDigitos(encomenda.whatsAppMorador);
-
-    if (!telefone) return;
-
-    // Abre o WhatsApp com a mensagem pronta; o porteiro só envia.
-    window.open(
-      montarLinkWhatsApp(telefone, montarMensagem(encomenda, config)),
-      "_blank",
-      "noopener,noreferrer"
-    );
-
     try {
       setAvisandoId(encomenda.id);
 
@@ -201,8 +166,7 @@ export default function Paradas() {
     } catch (error) {
       console.error(error);
       mostrarMensagem(
-        error?.message ||
-          "O WhatsApp abriu, mas não foi possível registrar o aviso.",
+        error?.message || "Não foi possível avisar o morador.",
         "error"
       );
     } finally {
@@ -211,6 +175,11 @@ export default function Paradas() {
   }
 
   const columns = [
+    {
+      field: "numero",
+      label: "Nº",
+      render: (row) => row.numero || `#${row.id}`,
+    },
     {
       field: "dias",
       label: "Parada há",
@@ -260,36 +229,22 @@ export default function Paradas() {
     {
       field: "acoes",
       label: "Ações",
-      render: (row) => {
-        const semWhatsApp = !somenteDigitos(row.whatsAppMorador);
-
-        return (
-          <Tooltip
-            title={
-              semWhatsApp
-                ? "Morador sem WhatsApp cadastrado"
-                : "Avisar no WhatsApp"
-            }
-          >
-            <span>
-              <IconButton
-                size="small"
-                disabled={semWhatsApp || avisandoId === row.id}
-                onClick={() => avisar(row)}
-                sx={{
-                  color: "#16A34A",
-                  "&:hover": {
-                    backgroundColor: "#DCFCE7",
-                    color: "#15803D",
-                  },
-                }}
-              >
-                <WhatsAppIcon fontSize="small" />
-              </IconButton>
-            </span>
-          </Tooltip>
-        );
-      },
+      render: (row) => (
+        <Button
+          size="small"
+          variant="contained"
+          disabled={avisandoId === row.id}
+          onClick={() => avisar(row)}
+          sx={{
+            textTransform: "none",
+            fontWeight: 600,
+            backgroundColor: "#16A34A",
+            "&:hover": { backgroundColor: "#15803D" },
+          }}
+        >
+          {avisandoId === row.id ? "Avisando..." : "Avisar"}
+        </Button>
+      ),
     },
   ];
 
@@ -315,18 +270,18 @@ export default function Paradas() {
 
       <PageTable
         titulo="Encomendas paradas"
-        descricao="Encomendas aguardando retirada, das mais antigas para as mais recentes. Avise o morador pelo WhatsApp."
+        descricao="Encomendas aguardando retirada, das mais antigas para as mais recentes. Use o botão Avisar para lembrar o morador."
         columns={columns}
         rows={rows}
         loading={loading}
         emptyMessage="Nenhuma encomenda aguardando retirada."
         search={{
           enabled: true,
-          placeholder: "Buscar por morador, apartamento ou transportadora...",
-          fields: ["nomeMorador", "apartamento", "transportadora"],
+          placeholder: "Buscar por nº, morador, unidade ou transportadora...",
+          fields: ["numero", "nomeMorador", "apartamento", "transportadora"],
         }}
         filters={[
-          ...filtrosLocalizacao(rows, { superAdmin: isSuperAdmin }),
+          ...filtrosLocalizacao(rows, { superAdmin: isSuperAdmin, numeroSempre: true }),
           {
             field: "faixa",
             label: "Tempo parada",

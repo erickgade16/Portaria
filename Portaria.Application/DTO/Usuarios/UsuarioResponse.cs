@@ -17,6 +17,14 @@ public class UsuarioResponse
     public string? NumeroApartamento { get; set; }
 
     public TipoUnidade? TipoUnidade { get; set; }
+    public string? Andar { get; set; }
+
+    public string? Lote { get; set; }
+
+    public string? Ocupante { get; set; }
+
+    public string? NomeLoja { get; set; }
+
 
     public string Nome { get; set; } = string.Empty;
 

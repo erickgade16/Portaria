@@ -102,6 +102,7 @@ export default function HistoricoAvisos() {
       itens.map((i) => ({
         ...i,
         id: i.chave,
+        numeroApartamento: i.apartamento,
         apartamento: formatarApartamento(i.bloco, i.apartamento, i.tipoUnidade),
         statusNumero: STATUS_NUMERO[i.status] ?? 0,
       })),
