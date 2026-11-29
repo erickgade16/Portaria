@@ -188,9 +188,9 @@ public class EncomendaService
             : $" ({criada.Transportadora.Trim()})";
 
         await _push.EnviarAsync(
-            new[] { criada.MoradorId },
+            await IdsMoradoresDaUnidadeAsync(criada),
             "Encomenda na portaria",
-            $"Chegou uma encomenda{origem} para você. Veja o código de retirada no aplicativo.",
+            $"Chegou uma encomenda{origem} para a sua unidade. Veja o código de retirada no aplicativo.",
             new { aba = "encomendas" });
 
         return Mapear(criada);
@@ -390,19 +390,36 @@ public class EncomendaService
     }
 
     // Notificação no celular do morador (mesmo texto da lista de avisos).
-    private Task AvisarPushAsync(Encomenda encomenda, bool lembrete)
+    private async Task AvisarPushAsync(Encomenda encomenda, bool lembrete)
     {
         var origem = string.IsNullOrWhiteSpace(encomenda.Transportadora)
             ? string.Empty
             : $" ({encomenda.Transportadora.Trim()})";
 
-        return _push.EnviarAsync(
-            new[] { encomenda.MoradorId },
+        await _push.EnviarAsync(
+            await IdsMoradoresDaUnidadeAsync(encomenda),
             lembrete ? "Lembrete de encomenda" : "Encomenda na portaria",
             lembrete
-                ? $"Sua encomenda{origem} continua aguardando retirada na portaria."
-                : $"Chegou uma encomenda{origem} para você na portaria.",
+                ? $"A encomenda{origem} da sua unidade continua aguardando retirada na portaria."
+                : $"Chegou uma encomenda{origem} para a sua unidade na portaria.",
             new { aba = "avisos" });
+    }
+
+    // Quem mora na unidade pode retirar a encomenda, então todos os moradores
+    // ativos dela são avisados (o destinatário escolhido sempre entra).
+    private async Task<int[]> IdsMoradoresDaUnidadeAsync(Encomenda encomenda)
+    {
+        var moradores = await _usuarios.ListarAsync(
+            encomenda.CondominioId,
+            PerfilUsuario.Morador,
+            true);
+
+        return moradores
+            .Where(x => x.ApartamentoId == encomenda.ApartamentoId)
+            .Select(x => x.Id)
+            .Append(encomenda.MoradorId)
+            .Distinct()
+            .ToArray();
     }
 
     private static EncomendaResponse Mapear(

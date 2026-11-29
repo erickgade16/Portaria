@@ -372,7 +372,8 @@ public class MoradorAppService
         var notificacoes = await _context.Notificacoes
             .AsNoTracking()
             .Where(n =>
-                n.MoradorId == morador.Id &&
+                // Avisos de encomenda valem para quem mora na unidade.
+                n.Encomenda.ApartamentoId == morador.ApartamentoId &&
                 n.DataEnvio != null &&
                 (n.Status == StatusNotificacao.Enviada ||
                  n.Status == StatusNotificacao.Confirmada) &&
