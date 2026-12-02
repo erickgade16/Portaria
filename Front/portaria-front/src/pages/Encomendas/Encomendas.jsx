@@ -82,11 +82,11 @@ function Indicador({ titulo, valor, cor }) {
         flex: 1,
         minWidth: 180,
         p: 2.5,
-        border: "1px solid #E2E8F0",
+        border: "1px solid var(--c-border)",
         borderRadius: 3,
       }}
     >
-      <Typography sx={{ color: "#64748B", fontSize: 13 }}>
+      <Typography sx={{ color: "var(--c-muted)", fontSize: 13 }}>
         {titulo}
       </Typography>
 
@@ -431,9 +431,9 @@ export default function Encomendas() {
                 size="small"
                 onClick={() => abrirVisualizacao(row)}
                 sx={{
-                  color: "#64748B",
+                  color: "var(--c-muted)",
                   "&:hover": {
-                    backgroundColor: "#EFF6FF",
+                    backgroundColor: "var(--c-soft)",
                     color: "#2563EB",
                   },
                 }}
@@ -451,7 +451,7 @@ export default function Encomendas() {
                     sx={{
                       color: "#2563EB",
                       "&:hover": {
-                        backgroundColor: "#EFF6FF",
+                        backgroundColor: "var(--c-soft)",
                         color: "#1D4ED8",
                       },
                     }}
@@ -498,7 +498,7 @@ export default function Encomendas() {
         <Indicador
           titulo="Total registradas"
           valor={encomendas.length}
-          cor="#0F172A"
+          cor="var(--c-text)"
         />
       </Box>
 
@@ -657,14 +657,14 @@ export default function Encomendas() {
         maxWidth="xs"
         PaperProps={{ sx: { borderRadius: 3 } }}
       >
-        <DialogTitle sx={{ fontWeight: 700, color: "#0F172A" }}>
+        <DialogTitle sx={{ fontWeight: 700, color: "var(--c-text)" }}>
           Registrar retirada
         </DialogTitle>
 
         <DialogContent>
           {selecionada && (
             <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-              <Typography sx={{ color: "#475569" }}>
+              <Typography sx={{ color: "var(--c-text2)" }}>
                 Confirme que {selecionada.nomeMorador} (
                 {formatarApartamento(selecionada.bloco, selecionada.numeroApartamento, selecionada.tipoUnidade)}
                 ) retirou a encomenda.
@@ -734,7 +734,7 @@ export default function Encomendas() {
         maxWidth="sm"
         PaperProps={{ sx: { borderRadius: 3 } }}
       >
-        <DialogTitle sx={{ fontWeight: 700, color: "#0F172A" }}>
+        <DialogTitle sx={{ fontWeight: 700, color: "var(--c-text)" }}>
           Detalhes da encomenda
         </DialogTitle>
 
@@ -774,7 +774,7 @@ export default function Encomendas() {
           )}
         </DialogContent>
 
-        <DialogActions sx={{ px: 3, py: 2, borderTop: "1px solid #E2E8F0" }}>
+        <DialogActions sx={{ px: 3, py: 2, borderTop: "1px solid var(--c-border)" }}>
           <Button
             onClick={() => setVisualizarOpen(false)}
             variant="outlined"
@@ -792,7 +792,7 @@ export default function Encomendas() {
         maxWidth="sm"
         PaperProps={{ sx: { borderRadius: 3 } }}
       >
-        <DialogTitle sx={{ fontWeight: 700, color: "#0F172A" }}>
+        <DialogTitle sx={{ fontWeight: 700, color: "var(--c-text)" }}>
           {aviso?.nova ? "Encomenda registrada" : "Avisar morador"}
         </DialogTitle>
 
@@ -839,7 +839,7 @@ export default function Encomendas() {
           )}
         </DialogContent>
 
-        <DialogActions sx={{ px: 3, py: 2, borderTop: "1px solid #E2E8F0" }}>
+        <DialogActions sx={{ px: 3, py: 2, borderTop: "1px solid var(--c-border)" }}>
           <Button
             onClick={() => setAviso(null)}
             disabled={avisando}

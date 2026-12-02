@@ -24,7 +24,7 @@ export default function PageHeader({
           variant="h4"
           sx={{
             fontWeight: 700,
-            color: "#0F172A",
+            color: "var(--c-text)",
           }}
         >
           {titulo}
@@ -32,7 +32,7 @@ export default function PageHeader({
 
         <Typography
           sx={{
-            color: "#64748B",
+            color: "var(--c-muted)",
             mt: 0.5,
           }}
         >

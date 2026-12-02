@@ -29,7 +29,7 @@ export default function AcessoCard({ titulo, subtitulo, children }) {
             width: "100%",
             maxWidth: 420,
             alignSelf: "center",
-            backgroundColor: "#fff",
+            backgroundColor: cores.card,
             borderWidth: 1,
             borderColor: cores.borda,
             borderRadius: 12,
@@ -62,7 +62,7 @@ export default function AcessoCard({ titulo, subtitulo, children }) {
 
 export function Rotulo({ texto }) {
   return (
-    <Text style={{ color: "#475569", fontSize: 13, marginBottom: 6 }}>
+    <Text style={{ color: cores.neutro, fontSize: 13, marginBottom: 6 }}>
       {texto}
     </Text>
   );

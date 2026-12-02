@@ -1,0 +1,28 @@
+/* Cores do site. O tema escuro troca só estas variáveis. */
+:root {
+  --c-text: #0f172a;
+  --c-text2: #475569;
+  --c-muted: #64748b;
+  --c-surface: #ffffff;
+  --c-subtle: #f8fafc;
+  --c-bg: #f5f7f6;
+  --c-soft: #eff6ff;
+  --c-border: #e2e8f0;
+}
+
+[data-theme="dark"] {
+  --c-text: #e2e8f0;
+  --c-text2: #cbd5e1;
+  --c-muted: #94a3b8;
+  --c-surface: #111a2e;
+  --c-subtle: #162239;
+  --c-bg: #0b1220;
+  --c-soft: #172554;
+  --c-border: #243049;
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--c-bg);
+  color: var(--c-text);
+}

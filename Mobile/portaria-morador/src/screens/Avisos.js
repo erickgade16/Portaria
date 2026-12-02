@@ -125,7 +125,7 @@ export default function Avisos() {
             <Pressable
               onPress={() => {}}
               style={{
-                backgroundColor: "#fff",
+                backgroundColor: cores.card,
                 borderTopLeftRadius: 20,
                 borderTopRightRadius: 20,
                 padding: 20,

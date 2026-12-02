@@ -337,8 +337,8 @@ export default function Usuarios() {
               size="small"
               onClick={() => abrirVisualizacao(row)}
               sx={{
-                color: "#64748B",
-                "&:hover": { backgroundColor: "#EFF6FF", color: "#2563EB" },
+                color: "var(--c-muted)",
+                "&:hover": { backgroundColor: "var(--c-soft)", color: "#2563EB" },
               }}
             >
               <VisibilityIcon fontSize="small" />
@@ -351,7 +351,7 @@ export default function Usuarios() {
               onClick={() => abrirEdicao(row)}
               sx={{
                 color: "#2563EB",
-                "&:hover": { backgroundColor: "#EFF6FF", color: "#1D4ED8" },
+                "&:hover": { backgroundColor: "var(--c-soft)", color: "#1D4ED8" },
               }}
             >
               <EditIcon fontSize="small" />
@@ -551,7 +551,7 @@ export default function Usuarios() {
         maxWidth="sm"
         PaperProps={{ sx: { borderRadius: 3 } }}
       >
-        <DialogTitle sx={{ fontWeight: 700, color: "#0F172A" }}>
+        <DialogTitle sx={{ fontWeight: 700, color: "var(--c-text)" }}>
           Detalhes do usuário
         </DialogTitle>
 
@@ -586,7 +586,7 @@ export default function Usuarios() {
           )}
         </DialogContent>
 
-        <DialogActions sx={{ px: 3, py: 2, borderTop: "1px solid #E2E8F0" }}>
+        <DialogActions sx={{ px: 3, py: 2, borderTop: "1px solid var(--c-border)" }}>
           <Button
             onClick={() => setVisualizarOpen(false)}
             variant="outlined"

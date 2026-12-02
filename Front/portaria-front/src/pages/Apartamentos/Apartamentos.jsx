@@ -302,7 +302,7 @@ export default function Apartamentos() {
                   sx={{
                     color: "#2563EB",
                     "&:hover": {
-                      backgroundColor: "#EFF6FF",
+                      backgroundColor: "var(--c-soft)",
                       color: "#1D4ED8",
                     },
                   }}

@@ -66,11 +66,11 @@ function Indicador({ titulo, valor, cor, detalhe }) {
         flex: 1,
         minWidth: 180,
         p: 2.5,
-        border: "1px solid #E2E8F0",
+        border: "1px solid var(--c-border)",
         borderRadius: 3,
       }}
     >
-      <Typography sx={{ color: "#64748B", fontSize: 13 }}>
+      <Typography sx={{ color: "var(--c-muted)", fontSize: 13 }}>
         {titulo}
       </Typography>
 
@@ -264,7 +264,7 @@ export default function Paradas() {
         <Indicador
           titulo="A mais antiga"
           valor={rows.length > 0 ? textoEspera(maisAntiga) : "—"}
-          cor="#0F172A"
+          cor="var(--c-text)"
         />
       </Box>
 

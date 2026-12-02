@@ -41,7 +41,7 @@ const TIPOS = [
 const SITUACOES = {
   Aguardando: { fundo: "#DBEAFE", cor: "#1E40AF", texto: "Aguardando" },
   Entrou: { fundo: "#DCFCE7", cor: "#166534", texto: "Entrou" },
-  Cancelada: { fundo: "#E2E8F0", cor: "#334155", texto: "Cancelada" },
+  Cancelada: { fundo: "#E2E8F0", cor: "var(--c-text2)", texto: "Cancelada" },
   Vencida: { fundo: "#FEF3C7", cor: "#92400E", texto: "Vencida" },
 };
 
@@ -81,7 +81,7 @@ function nomeDoTipo(tipo) {
   return TIPOS.find((t) => t.value === Number(tipo))?.label ?? "—";
 }
 
-function Indicador({ titulo, valor, cor = "#0F172A" }) {
+function Indicador({ titulo, valor, cor = "var(--c-text)" }) {
   return (
     <Paper
       elevation={0}
@@ -89,11 +89,11 @@ function Indicador({ titulo, valor, cor = "#0F172A" }) {
         flex: 1,
         minWidth: 170,
         p: 2.5,
-        border: "1px solid #E2E8F0",
+        border: "1px solid var(--c-border)",
         borderRadius: 3,
       }}
     >
-      <Typography sx={{ color: "#64748B", fontSize: 13 }}>{titulo}</Typography>
+      <Typography sx={{ color: "var(--c-muted)", fontSize: 13 }}>{titulo}</Typography>
 
       <Typography sx={{ fontSize: 28, fontWeight: 700, color: cor }}>
         {valor}
@@ -363,7 +363,7 @@ export default function Autorizacoes() {
         <Indicador
           titulo="Vencidas sem uso"
           valor={resumo.vencidas}
-          cor={resumo.vencidas > 0 ? "#B45309" : "#0F172A"}
+          cor={resumo.vencidas > 0 ? "#B45309" : "var(--c-text)"}
         />
       </Box>
 

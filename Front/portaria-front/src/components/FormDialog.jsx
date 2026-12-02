@@ -25,8 +25,8 @@ export default function FormDialog({
       <DialogTitle
         sx={{
           fontWeight: 700,
-          color: "#0F172A",
-          borderBottom: "1px solid #E2E8F0",
+          color: "var(--c-text)",
+          borderBottom: "1px solid var(--c-border)",
         }}
       >
         {title}
@@ -44,7 +44,7 @@ export default function FormDialog({
         sx={{
           px: 3,
           py: 2,
-          borderTop: "1px solid #E2E8F0",
+          borderTop: "1px solid var(--c-border)",
           gap: 1,
         }}
       >
@@ -55,12 +55,12 @@ export default function FormDialog({
           sx={{
             textTransform: "none",
             borderRadius: 2,
-            color: "#475569",
-            borderColor: "#CBD5E1",
+            color: "var(--c-text2)",
+            borderColor: "var(--c-border)",
 
             "&:hover": {
               borderColor: "#94A3B8",
-              backgroundColor: "#F8FAFC",
+              backgroundColor: "var(--c-subtle)",
             },
           }}
         >

@@ -123,7 +123,7 @@ export default function Cadastro({ onVoltar }) {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: "#F8FAFC",
+        backgroundColor: "var(--c-subtle)",
         px: 2,
       }}
     >
@@ -133,7 +133,7 @@ export default function Cadastro({ onVoltar }) {
           width: "100%",
           maxWidth: 400,
           p: 4,
-          border: "1px solid #E2E8F0",
+          border: "1px solid var(--c-border)",
           borderRadius: 3,
           boxShadow:
             "0 10px 30px rgba(15, 23, 42, 0.06)",
@@ -169,7 +169,7 @@ export default function Cadastro({ onVoltar }) {
             variant="h5"
             sx={{
               fontWeight: 700,
-              color: "#0F172A",
+              color: "var(--c-text)",
               mb: 1,
             }}
           >
@@ -178,7 +178,7 @@ export default function Cadastro({ onVoltar }) {
 
           <Typography
             sx={{
-              color: "#64748B",
+              color: "var(--c-muted)",
             }}
           >
             Preencha seus dados para criar sua conta.
@@ -372,7 +372,7 @@ export default function Cadastro({ onVoltar }) {
               fontWeight: 600,
 
               "&:hover": {
-                backgroundColor: "#EFF6FF",
+                backgroundColor: "var(--c-soft)",
               },
             }}
           >

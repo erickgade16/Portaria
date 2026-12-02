@@ -434,10 +434,10 @@ export default function Administradores() {
                 abrirVisualizacao(row)
               }
               sx={{
-                color: "#64748B",
+                color: "var(--c-muted)",
 
                 "&:hover": {
-                  backgroundColor: "#EFF6FF",
+                  backgroundColor: "var(--c-soft)",
                   color: "#2563EB",
                 },
               }}
@@ -456,7 +456,7 @@ export default function Administradores() {
                 color: "#2563EB",
 
                 "&:hover": {
-                  backgroundColor: "#EFF6FF",
+                  backgroundColor: "var(--c-soft)",
                   color: "#1D4ED8",
                 },
               }}

@@ -1,44 +1,70 @@
 import { createTheme } from "@mui/material/styles";
 
-const theme = createTheme({
-  typography: {
-    fontFamily: "Inter, Arial, sans-serif",
+// Tema do site nos modos claro e escuro.
+export function criarTema(modo = "light") {
+  const escuro = modo === "dark";
 
-    h4: {
-      fontWeight: 700,
+  return createTheme({
+    typography: {
+      fontFamily: "Inter, Arial, sans-serif",
+
+      h4: {
+        fontWeight: 700,
+      },
+
+      h5: {
+        fontWeight: 700,
+      },
+
+      h6: {
+        fontWeight: 600,
+      },
+
+      body1: {
+        fontWeight: 400,
+      },
+
+      body2: {
+        fontWeight: 400,
+      },
+
+      button: {
+        fontWeight: 600,
+        textTransform: "none",
+      },
     },
 
-    h5: {
-      fontWeight: 700,
+    palette: {
+      mode: modo,
+      primary: {
+        main: "#2563EB",
+      },
+      ...(escuro && {
+        background: {
+          default: "#0B1220",
+          paper: "#111A2E",
+        },
+        text: {
+          primary: "#E2E8F0",
+          secondary: "#94A3B8",
+        },
+        divider: "#243049",
+      }),
     },
 
-    h6: {
-      fontWeight: 600,
+    shape: {
+      borderRadius: 8,
     },
 
-    body1: {
-      fontWeight: 400,
+    components: {
+      MuiPaper: {
+        styleOverrides: {
+          // Sem o degradê claro que o MUI põe sobre as superfícies no escuro.
+          root: { backgroundImage: "none" },
+        },
+      },
     },
+  });
+}
 
-    body2: {
-      fontWeight: 400,
-    },
-
-    button: {
-      fontWeight: 600,
-      textTransform: "none",
-    },
-  },
-
-  palette: {
-    primary: {
-      main: "#2563EB",
-    },
-  },
-
-  shape: {
-    borderRadius: 8,
-  },
-});
-
-export default theme;
+export default criarTema("light");

@@ -68,11 +68,11 @@ function Indicador({ titulo, valor, cor, detalhe }) {
         flex: 1,
         minWidth: 200,
         p: 2.5,
-        border: "1px solid #E2E8F0",
+        border: "1px solid var(--c-border)",
         borderRadius: 3,
       }}
     >
-      <Typography sx={{ color: "#64748B", fontSize: 13 }}>{titulo}</Typography>
+      <Typography sx={{ color: "var(--c-muted)", fontSize: 13 }}>{titulo}</Typography>
 
       <Typography sx={{ fontSize: 28, fontWeight: 700, color: cor }}>
         {valor}
@@ -162,7 +162,7 @@ export default function Inicio({ onNavegar }) {
             {primeiroNome ? `, ${primeiroNome}` : ""}
           </Typography>
 
-          <Typography sx={{ color: "#64748B" }}>
+          <Typography sx={{ color: "var(--c-muted)" }}>
             {usuario?.nomeCondominio
               ? `Resumo da portaria — ${usuario.nomeCondominio}`
               : "Resumo geral das portarias"}
@@ -210,7 +210,7 @@ export default function Inicio({ onNavegar }) {
             <Indicador
               titulo="Recebidas hoje"
               valor={resumo.recebidasHoje}
-              cor="#0F172A"
+              cor="var(--c-text)"
             />
             <Indicador
               titulo="Retiradas hoje"
@@ -221,7 +221,7 @@ export default function Inicio({ onNavegar }) {
 
           <Paper
             elevation={0}
-            sx={{ border: "1px solid #E2E8F0", borderRadius: 3 }}
+            sx={{ border: "1px solid var(--c-border)", borderRadius: 3 }}
           >
             <Box
               sx={{
@@ -236,7 +236,7 @@ export default function Inicio({ onNavegar }) {
                 <Typography sx={{ fontWeight: 700 }}>
                   Aguardando há mais tempo
                 </Typography>
-                <Typography sx={{ color: "#64748B", fontSize: 13 }}>
+                <Typography sx={{ color: "var(--c-muted)", fontSize: 13 }}>
                   As encomendas que estão há mais tempo na portaria.
                 </Typography>
               </Box>
@@ -250,7 +250,7 @@ export default function Inicio({ onNavegar }) {
             </Box>
 
             {resumo.aguardando.length === 0 ? (
-              <Typography sx={{ color: "#64748B", p: 2.5, pt: 1 }}>
+              <Typography sx={{ color: "var(--c-muted)", p: 2.5, pt: 1 }}>
                 Nenhuma encomenda aguardando retirada.
               </Typography>
             ) : (
@@ -268,7 +268,7 @@ export default function Inicio({ onNavegar }) {
                       gap: 2,
                       px: 2.5,
                       py: 1.5,
-                      borderTop: "1px solid #F1F5F9",
+                      borderTop: "1px solid var(--c-border)",
                     }}
                   >
                     <Box sx={{ minWidth: 0 }}>
@@ -278,7 +278,7 @@ export default function Inicio({ onNavegar }) {
                       </Typography>
 
                       <Typography
-                        sx={{ color: "#64748B", fontSize: 13 }}
+                        sx={{ color: "var(--c-muted)", fontSize: 13 }}
                         noWrap
                       >
                         {[

@@ -62,7 +62,7 @@ function iniciais(nome) {
 function Dado({ rotulo, valor }) {
   return (
     <Box>
-      <Typography sx={{ color: "#64748B", fontSize: 13 }}>{rotulo}</Typography>
+      <Typography sx={{ color: "var(--c-muted)", fontSize: 13 }}>{rotulo}</Typography>
       <Typography sx={{ fontWeight: 600 }}>{valor || "—"}</Typography>
     </Box>
   );
@@ -76,13 +76,13 @@ function Indicador({ titulo, valor, detalhe }) {
         flex: 1,
         minWidth: 160,
         p: 2,
-        border: "1px solid #E2E8F0",
+        border: "1px solid var(--c-border)",
         borderRadius: 3,
       }}
     >
-      <Typography sx={{ color: "#64748B", fontSize: 13 }}>{titulo}</Typography>
+      <Typography sx={{ color: "var(--c-muted)", fontSize: 13 }}>{titulo}</Typography>
 
-      <Typography sx={{ fontSize: 26, fontWeight: 700, color: "#0F172A" }}>
+      <Typography sx={{ fontSize: 26, fontWeight: 700, color: "var(--c-text)" }}>
         {valor}
       </Typography>
 
@@ -310,7 +310,7 @@ export default function Perfil() {
               />
             </Box>
 
-            <Typography sx={{ color: "#64748B", fontSize: 13, mt: 1 }}>
+            <Typography sx={{ color: "var(--c-muted)", fontSize: 13, mt: 1 }}>
               Membro desde {formatarData(perfil?.dataCadastro)}
             </Typography>
           </Box>
@@ -426,7 +426,7 @@ export default function Perfil() {
             Minha atividade
           </Typography>
 
-          <Typography sx={{ color: "#64748B", fontSize: 14, mb: 2 }}>
+          <Typography sx={{ color: "var(--c-muted)", fontSize: 14, mb: 2 }}>
             {atividade.ultimaAtividade
               ? `Última atividade em ${formatarDataHora(
                   atividade.ultimaAtividade

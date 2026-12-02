@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { tipoUnidade } from "../unidade";
-import { ScrollView, Text, TextInput, View } from "react-native";
+import { ScrollView, Switch, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { alterarEmail, alterarSenha, atualizarDados, buscarPerfil } from "../api";
 import {
@@ -24,7 +24,7 @@ function iniciais(nome) {
     .join("");
 }
 
-export default function Perfil({ sessao, sair }) {
+export default function Perfil({ sessao, sair, tema, alternarTema }) {
   const [perfil, setPerfil] = useState(null);
   const [erro, setErro] = useState("");
   const [sucesso, setSucesso] = useState("");
@@ -164,7 +164,7 @@ export default function Perfil({ sessao, sair }) {
             alignItems: "center",
             backgroundColor: cores.okClaro,
             borderWidth: 1,
-            borderColor: "#BBF7D0",
+            borderColor: cores.bordaOk,
             borderRadius: 8,
             padding: 12,
             marginBottom: 12,
@@ -323,6 +323,23 @@ export default function Perfil({ sessao, sair }) {
           </View>
         </View>
       )}
+
+      <View
+        style={[estilos.card, { flexDirection: "row", alignItems: "center" }]}
+      >
+        <Ionicons
+          name={tema === "escuro" ? "moon" : "moon-outline"}
+          size={20}
+          color={cores.suave}
+          style={{ marginRight: 12 }}
+        />
+        <Text style={[estilos.titulo, { flex: 1 }]}>Modo escuro</Text>
+        <Switch
+          value={tema === "escuro"}
+          onValueChange={alternarTema}
+          trackColor={{ true: cores.primaria }}
+        />
+      </View>
 
       {!!horario && (
         <View style={estilos.card}>

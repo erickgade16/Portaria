@@ -17,9 +17,12 @@ import {
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import ChevronLeftRoundedIcon from "@mui/icons-material/ChevronLeftRounded";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
+import DarkModeRoundedIcon from "@mui/icons-material/DarkModeRounded";
+import LightModeRoundedIcon from "@mui/icons-material/LightModeRounded";
 
 import { useAuth } from "../context/AuthContext";
 import { obterNomePerfil } from "../utils/perfis";
+import { useModoCor } from "../theme/ModoCor";
 
 const drawerWidth = 260;
 const drawerWidthRecolhido = 76;
@@ -33,6 +36,7 @@ export default function Menu({
   onAlternar,
 }) {
   const { usuario, logout } = useAuth();
+  const { modo, alternar } = useModoCor();
   const largura = aberto ? drawerWidth : drawerWidthRecolhido;
 
   return (
@@ -168,7 +172,7 @@ export default function Menu({
                     fontWeight: 700,
                     letterSpacing: 0.8,
                     textTransform: "uppercase",
-                    color: "#64748B",
+                    color: "var(--c-muted)",
                   }}
                 >
                   {tituloGrupo}
@@ -321,6 +325,27 @@ export default function Menu({
             </Typography>
           </Box>
           )}
+
+          <Tooltip
+            title={modo === "dark" ? "Modo claro" : "Modo escuro"}
+            placement={aberto ? "bottom" : "right"}
+          >
+            <IconButton
+              onClick={alternar}
+              aria-label="Alternar modo claro e escuro"
+              size="small"
+              sx={{
+                color: "#94A3B8",
+                "&:hover": { backgroundColor: "#1E293B", color: "#FBBF24" },
+              }}
+            >
+              {modo === "dark" ? (
+                <LightModeRoundedIcon fontSize="small" />
+              ) : (
+                <DarkModeRoundedIcon fontSize="small" />
+              )}
+            </IconButton>
+          </Tooltip>
 
           <Tooltip title="Sair" placement={aberto ? "bottom" : "right"}>
             <IconButton

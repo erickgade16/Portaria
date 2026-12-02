@@ -34,7 +34,7 @@ function CodigoRetirada({ codigo, grande }) {
     <View
       style={{
         backgroundColor: cores.primariaClara,
-        borderColor: "#BFDBFE",
+        borderColor: cores.bordaInfo,
         borderWidth: 1,
         borderRadius: 10,
         padding: grande ? 16 : 10,
@@ -219,7 +219,7 @@ export default function Encomendas() {
 
         <View
           style={{
-            backgroundColor: "#fff",
+            backgroundColor: cores.card,
             borderTopLeftRadius: 16,
             borderTopRightRadius: 16,
             padding: 22,

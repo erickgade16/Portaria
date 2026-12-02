@@ -61,7 +61,7 @@ export default function StatusSwitch({
         sx={{
           fontSize: 13,
           fontWeight: 500,
-          color: checked ? "#2563EB" : "#64748B",
+          color: checked ? "#2563EB" : "var(--c-muted)",
           transition: "color 200ms ease",
         }}
       >

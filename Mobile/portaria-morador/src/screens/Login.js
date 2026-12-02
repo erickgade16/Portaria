@@ -58,7 +58,7 @@ export default function Login({ aoEntrar, aviso }) {
             alignItems: "center",
             backgroundColor: cores.avisoClaro,
             borderWidth: 1,
-            borderColor: "#FDE68A",
+            borderColor: cores.bordaAviso,
             borderRadius: 8,
             padding: 12,
             marginBottom: 12,

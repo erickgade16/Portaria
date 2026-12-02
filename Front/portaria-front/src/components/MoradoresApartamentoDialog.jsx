@@ -146,7 +146,7 @@ export default function MoradoresApartamentoDialog({
             <CircularProgress size={28} />
           </Box>
         ) : moradores.length === 0 ? (
-          <Typography sx={{ color: "#64748B", py: 2 }}>
+          <Typography sx={{ color: "var(--c-muted)", py: 2 }}>
             Nenhum morador cadastrado neste apartamento.
           </Typography>
         ) : (
@@ -165,7 +165,7 @@ export default function MoradoresApartamentoDialog({
                 >
                   <Box>
                     <Typography sx={{ fontWeight: 600 }}>{m.nome}</Typography>
-                    <Typography sx={{ color: "#64748B", fontSize: 14 }}>
+                    <Typography sx={{ color: "var(--c-muted)", fontSize: 14 }}>
                       {formatarTelefone(m.whatsApp) || "Sem WhatsApp"}
                     </Typography>
                   </Box>
@@ -227,7 +227,7 @@ export default function MoradoresApartamentoDialog({
         )}
 
         {podeEditar && !apartamentoAtivo && (
-          <Typography sx={{ color: "#64748B", fontSize: 14, mt: 2 }}>
+          <Typography sx={{ color: "var(--c-muted)", fontSize: 14, mt: 2 }}>
             Ative o apartamento para cadastrar novos moradores.
           </Typography>
         )}

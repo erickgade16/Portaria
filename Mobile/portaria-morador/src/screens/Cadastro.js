@@ -158,7 +158,7 @@ export default function Cadastro({ voltar }) {
             alignItems: "center",
             backgroundColor: cores.okClaro,
             borderWidth: 1,
-            borderColor: "#BBF7D0",
+            borderColor: cores.bordaOk,
             borderRadius: 8,
             padding: 12,
             marginBottom: 16,

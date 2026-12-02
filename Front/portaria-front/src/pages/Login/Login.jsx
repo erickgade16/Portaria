@@ -175,7 +175,7 @@ export default function Login() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: "#F8FAFC",
+        backgroundColor: "var(--c-subtle)",
         px: 2,
       }}
     >
@@ -185,7 +185,7 @@ export default function Login() {
           width: "100%",
           maxWidth: 400,
           p: 4,
-          border: "1px solid #E2E8F0",
+          border: "1px solid var(--c-border)",
           borderRadius: 3,
           boxShadow: "0 10px 30px rgba(15, 23, 42, 0.06)",
         }}
@@ -210,7 +210,7 @@ export default function Login() {
             variant="h5"
             sx={{
               fontWeight: 700,
-              color: "#0F172A",
+              color: "var(--c-text)",
               mb: 1,
             }}
           >
@@ -219,7 +219,7 @@ export default function Login() {
 
           <Typography
             sx={{
-              color: "#64748B",
+              color: "var(--c-muted)",
             }}
           >
             {modo === "login"
@@ -330,7 +330,7 @@ export default function Login() {
               label="Lembrar meu e-mail"
               sx={{
                 mt: -1,
-                color: "#475569",
+                color: "var(--c-text2)",
                 "& .MuiFormControlLabel-label": { fontSize: 14 },
               }}
             />
@@ -408,7 +408,7 @@ export default function Login() {
 
           <Typography
             sx={{
-              color: "#64748B",
+              color: "var(--c-muted)",
               fontSize: 13,
               textAlign: "center",
             }}

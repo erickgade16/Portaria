@@ -39,8 +39,8 @@ import {
 } from "../../services/api";
 
 const SITUACOES = {
-  SemPlano: { texto: "Sem plano", fundo: "#F1F5F9", cor: "#475569" },
-  Suspenso: { texto: "Suspenso", fundo: "#E2E8F0", cor: "#334155" },
+  SemPlano: { texto: "Sem plano", fundo: "#F1F5F9", cor: "var(--c-text2)" },
+  Suspenso: { texto: "Suspenso", fundo: "#E2E8F0", cor: "var(--c-text2)" },
   EmDia: { texto: "Em dia", fundo: "#DCFCE7", cor: "#166534" },
   AVencer: { texto: "A vencer", fundo: "#FEF3C7", cor: "#92400E" },
   Atrasado: { texto: "Atrasado", fundo: "#FEE2E2", cor: "#991B1B" },
@@ -108,7 +108,7 @@ function ChipSituacao({ situacao, diasAtraso }) {
   );
 }
 
-function Indicador({ titulo, valor, cor = "#0F172A", detalhe }) {
+function Indicador({ titulo, valor, cor = "var(--c-text)", detalhe }) {
   return (
     <Paper
       elevation={0}
@@ -116,11 +116,11 @@ function Indicador({ titulo, valor, cor = "#0F172A", detalhe }) {
         flex: 1,
         minWidth: 190,
         p: 2.5,
-        border: "1px solid #E2E8F0",
+        border: "1px solid var(--c-border)",
         borderRadius: 3,
       }}
     >
-      <Typography sx={{ color: "#64748B", fontSize: 13 }}>{titulo}</Typography>
+      <Typography sx={{ color: "var(--c-muted)", fontSize: 13 }}>{titulo}</Typography>
 
       <Typography sx={{ fontSize: 26, fontWeight: 700, color: cor }}>
         {valor}
@@ -458,7 +458,7 @@ export default function Planos() {
         <Indicador
           titulo="Em atraso"
           valor={dinheiro(resumo.valorAtrasado)}
-          cor={resumo.atrasados > 0 ? "#DC2626" : "#0F172A"}
+          cor={resumo.atrasados > 0 ? "#DC2626" : "var(--c-text)"}
           detalhe={`${resumo.atrasados} condomínio(s) atrasado(s)`}
         />
       </Box>
@@ -706,9 +706,9 @@ export default function Planos() {
 
         <DialogContent dividers>
           {carregandoHistorico ? (
-            <Typography sx={{ color: "#64748B" }}>Carregando...</Typography>
+            <Typography sx={{ color: "var(--c-muted)" }}>Carregando...</Typography>
           ) : historico.length === 0 ? (
-            <Typography sx={{ color: "#64748B" }}>
+            <Typography sx={{ color: "var(--c-muted)" }}>
               Nenhum pagamento registrado ainda.
             </Typography>
           ) : (
@@ -720,7 +720,7 @@ export default function Planos() {
                   alignItems: "center",
                   justifyContent: "space-between",
                   py: 1,
-                  borderBottom: "1px solid #F1F5F9",
+                  borderBottom: "1px solid var(--c-border)",
                 }}
               >
                 <Box>
@@ -728,7 +728,7 @@ export default function Planos() {
                     {formatarCompetencia(p.competencia)} — {dinheiro(p.valor)}
                   </Typography>
 
-                  <Typography sx={{ color: "#64748B", fontSize: 13 }}>
+                  <Typography sx={{ color: "var(--c-muted)", fontSize: 13 }}>
                     Pago em {formatarData(p.dataPagamento)}
                     {p.forma ? ` · ${p.forma}` : ""}
                     {p.observacao ? ` · ${p.observacao}` : ""}

@@ -38,7 +38,7 @@ import {
 } from "../../services/api";
 
 const TITULO_SECAO = {
-  color: "#64748B",
+  color: "var(--c-muted)",
   fontSize: 12,
   fontWeight: 700,
   letterSpacing: 0.6,
@@ -380,10 +380,10 @@ export default function Condominios() {
                 visualizarCondominio(row)
               }
               sx={{
-                color: "#64748B",
+                color: "var(--c-muted)",
 
                 "&:hover": {
-                  backgroundColor: "#EFF6FF",
+                  backgroundColor: "var(--c-soft)",
                   color: "#2563EB",
                 },
               }}
@@ -400,7 +400,7 @@ export default function Condominios() {
                 color: "#2563EB",
 
                 "&:hover": {
-                  backgroundColor: "#EFF6FF",
+                  backgroundColor: "var(--c-soft)",
                   color: "#1D4ED8",
                 },
               }}
@@ -657,7 +657,7 @@ export default function Condominios() {
         <DialogTitle
           sx={{
             fontWeight: 700,
-            color: "#0F172A",
+            color: "var(--c-text)",
           }}
         >
           Detalhes do condomínio
@@ -719,7 +719,7 @@ export default function Condominios() {
           sx={{
             px: 3,
             py: 2,
-            borderTop: "1px solid #E2E8F0",
+            borderTop: "1px solid var(--c-border)",
           }}
         >
           <Button
@@ -733,7 +733,7 @@ export default function Condominios() {
 
               "&:hover": {
                 borderColor: "#1D4ED8",
-                backgroundColor: "#EFF6FF",
+                backgroundColor: "var(--c-soft)",
               },
             }}
           >

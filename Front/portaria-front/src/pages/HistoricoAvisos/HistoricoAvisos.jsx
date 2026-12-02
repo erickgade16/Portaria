@@ -45,11 +45,11 @@ function Indicador({ titulo, valor, cor, detalhe }) {
         flex: 1,
         minWidth: 180,
         p: 2.5,
-        border: "1px solid #E2E8F0",
+        border: "1px solid var(--c-border)",
         borderRadius: 3,
       }}
     >
-      <Typography sx={{ color: "#64748B", fontSize: 13 }}>{titulo}</Typography>
+      <Typography sx={{ color: "var(--c-muted)", fontSize: 13 }}>{titulo}</Typography>
 
       <Typography sx={{ fontSize: 28, fontWeight: 700, color: cor }}>
         {valor}
@@ -165,7 +165,7 @@ export default function HistoricoAvisos() {
         <Indicador
           titulo="Avisos nos últimos 90 dias"
           valor={rows.length}
-          cor="#0F172A"
+          cor="var(--c-text)"
         />
         <Indicador titulo="Enviados hoje" valor={hoje} cor="#16A34A" />
         <Indicador

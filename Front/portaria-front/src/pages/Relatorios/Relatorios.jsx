@@ -125,7 +125,7 @@ const STATUS = {
 
 function infoStatus(status) {
   return (
-    STATUS[status] ?? { rotulo: status, cor: "#475569", fundo: "#F1F5F9" }
+    STATUS[status] ?? { rotulo: status, cor: "var(--c-text2)", fundo: "#F1F5F9" }
   );
 }
 
@@ -326,7 +326,7 @@ function imprimirLivro({
   }, 300);
 }
 
-function Indicador({ titulo, valor, detalhe, cor = "#0F172A" }) {
+function Indicador({ titulo, valor, detalhe, cor = "var(--c-text)" }) {
   return (
     <Paper
       elevation={0}
@@ -334,11 +334,11 @@ function Indicador({ titulo, valor, detalhe, cor = "#0F172A" }) {
         flex: 1,
         minWidth: 170,
         p: 2.5,
-        border: "1px solid #E2E8F0",
+        border: "1px solid var(--c-border)",
         borderRadius: 3,
       }}
     >
-      <Typography sx={{ color: "#64748B", fontSize: 13 }}>{titulo}</Typography>
+      <Typography sx={{ color: "var(--c-muted)", fontSize: 13 }}>{titulo}</Typography>
 
       <Typography sx={{ fontSize: 28, fontWeight: 700, color: cor }}>
         {valor}
@@ -366,7 +366,7 @@ function GraficoPorDia({ dias }) {
           gap: "4px",
           height: 160,
           minWidth: dias.length * 18,
-          borderBottom: "1px solid #E2E8F0",
+          borderBottom: "1px solid var(--c-border)",
         }}
       >
         {dias.map((d) => (
@@ -415,7 +415,7 @@ function GraficoPorDia({ dias }) {
               flex: 1,
               minWidth: 14,
               fontSize: 10,
-              color: "#64748B",
+              color: "var(--c-muted)",
               textAlign: "center",
               whiteSpace: "nowrap",
               overflow: "visible",
@@ -605,7 +605,7 @@ export default function Relatorios() {
             },
             main: {
               padding: "0 !important",
-              backgroundColor: "#fff !important",
+              backgroundColor: "var(--c-surface) !important",
               height: "auto !important",
               overflow: "visible !important",
             },
@@ -639,11 +639,11 @@ export default function Relatorios() {
         }}
       >
         <Box>
-          <Typography sx={{ fontSize: 28, fontWeight: 700, color: "#0F172A" }}>
+          <Typography sx={{ fontSize: 28, fontWeight: 700, color: "var(--c-text)" }}>
             Relatórios
           </Typography>
 
-          <Typography sx={{ color: "#64748B" }}>
+          <Typography sx={{ color: "var(--c-muted)" }}>
             {nomeCondominio ? `${nomeCondominio} · ` : ""}
             {periodoTexto || "Escolha o período"}
           </Typography>
@@ -691,7 +691,7 @@ export default function Relatorios() {
           alignItems: "center",
           p: 2,
           mb: 3,
-          border: "1px solid #E2E8F0",
+          border: "1px solid var(--c-border)",
           borderRadius: 3,
         }}
       >
@@ -803,7 +803,7 @@ export default function Relatorios() {
             elevation={0}
             sx={{
               mb: 3,
-              border: "1px solid #E2E8F0",
+              border: "1px solid var(--c-border)",
               borderRadius: 3,
               overflow: "hidden",
             }}
@@ -818,7 +818,7 @@ export default function Relatorios() {
                 p: 2,
               }}
             >
-              <Typography sx={{ fontWeight: 700, color: "#0F172A" }}>
+              <Typography sx={{ fontWeight: 700, color: "var(--c-text)" }}>
                 Livro de registro da portaria ({itens.length}
                 {itens.length !== (dados.itens?.length ?? 0)
                   ? ` de ${dados.itens.length}`
@@ -890,7 +890,7 @@ export default function Relatorios() {
 
             <TableContainer
               className="tabela-relatorio"
-              sx={{ maxHeight: 600, borderTop: "1px solid #E2E8F0" }}
+              sx={{ maxHeight: 600, borderTop: "1px solid var(--c-border)" }}
             >
               <Table
                 size="small"
@@ -898,16 +898,16 @@ export default function Relatorios() {
                 sx={{
                   minWidth: 1200,
                   "& th, & td": {
-                    border: "1px solid #E2E8F0",
+                    border: "1px solid var(--c-border)",
                     whiteSpace: "nowrap",
                   },
                   "& th": {
-                    backgroundColor: "#F1F5F9",
+                    backgroundColor: "var(--c-subtle)",
                     fontWeight: 700,
-                    color: "#0F172A",
+                    color: "var(--c-text)",
                   },
                   "& tbody tr:nth-of-type(even)": {
-                    backgroundColor: "#F8FAFC",
+                    backgroundColor: "var(--c-subtle)",
                   },
                 }}
               >
@@ -942,7 +942,7 @@ export default function Relatorios() {
                       <TableCell
                         colSpan={mostrarCondominio ? 16 : 15}
                         align="center"
-                        sx={{ py: 4, color: "#64748B" }}
+                        sx={{ py: 4, color: "var(--c-muted)" }}
                       >
                         Nenhuma encomenda encontrada.
                       </TableCell>
@@ -1002,7 +1002,7 @@ export default function Relatorios() {
             sx={{
               p: 3,
               mb: 3,
-              border: "1px solid #E2E8F0",
+              border: "1px solid var(--c-border)",
               borderRadius: 3,
               breakInside: "avoid",
             }}
@@ -1017,11 +1017,11 @@ export default function Relatorios() {
                 gap: 1,
               }}
             >
-              <Typography sx={{ fontWeight: 700, color: "#0F172A" }}>
+              <Typography sx={{ fontWeight: 700, color: "var(--c-text)" }}>
                 Encomendas por dia
               </Typography>
 
-              <Box sx={{ display: "flex", gap: 2, fontSize: 13, color: "#475569" }}>
+              <Box sx={{ display: "flex", gap: 2, fontSize: 13, color: "var(--c-text2)" }}>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
                   <Box sx={{ width: 10, height: 10, backgroundColor: "#2563EB", borderRadius: 0.5 }} />
                   Recebidas
@@ -1034,7 +1034,7 @@ export default function Relatorios() {
             </Box>
 
             {dados.total === 0 && dados.retiradas === 0 ? (
-              <Typography sx={{ color: "#64748B" }}>
+              <Typography sx={{ color: "var(--c-muted)" }}>
                 Nenhuma encomenda neste período.
               </Typography>
             ) : (
@@ -1047,13 +1047,13 @@ export default function Relatorios() {
             elevation={0}
             sx={{
               mb: 3,
-              border: "1px solid #E2E8F0",
+              border: "1px solid var(--c-border)",
               borderRadius: 3,
               overflow: "hidden",
               breakInside: "avoid",
             }}
           >
-            <Typography sx={{ fontWeight: 700, color: "#0F172A", p: 3, pb: 2 }}>
+            <Typography sx={{ fontWeight: 700, color: "var(--c-text)", p: 3, pb: 2 }}>
               Por transportadora
             </Typography>
 

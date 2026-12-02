@@ -1,6 +1,5 @@
 ﻿import { useEffect, useState } from "react";
 import { Box, IconButton, Tooltip } from "@mui/material";
-import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 
 import Menu from "./components/Menu";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -135,11 +134,28 @@ function App() {
         sx={{
           flexGrow: 1,
           minHeight: "100vh",
-          backgroundColor: "#f5f7f6",
+          backgroundColor: "var(--c-bg)",
           p: 4,
           minWidth: 0,
         }}
       >
+        {!menuAberto && (
+          <Tooltip title="Mostrar menu">
+            <IconButton
+              onClick={alternarMenu}
+              aria-label="Mostrar menu"
+              sx={{ mb: 1, ml: -1 }}
+            >
+              <Box
+                component="img"
+                src="/favicon.svg"
+                alt="GadePort"
+                sx={{ width: 32, height: 32, borderRadius: 1.5 }}
+              />
+            </IconButton>
+          </Tooltip>
+        )}
+
         {tipoErro ? (
           <PaginaErro
             tipo={tipoErro}

@@ -33,7 +33,7 @@ export default function ConfirmDialog({
           px: 3,
           pt: 3,
           pb: 1,
-          color: "#0F172A",
+          color: "var(--c-text)",
           fontWeight: 700,
           fontSize: "1.15rem",
         }}
@@ -58,7 +58,7 @@ export default function ConfirmDialog({
       >
         <Typography
           sx={{
-            color: "#64748B",
+            color: "var(--c-muted)",
             fontSize: "0.95rem",
             lineHeight: 1.6,
           }}
@@ -71,7 +71,7 @@ export default function ConfirmDialog({
         sx={{
           px: 3,
           py: 2,
-          borderTop: "1px solid #E2E8F0",
+          borderTop: "1px solid var(--c-border)",
         }}
       >
         <Button
@@ -82,12 +82,12 @@ export default function ConfirmDialog({
             textTransform: "none",
             borderRadius: 2,
             px: 2.5,
-            color: "#475569",
-            borderColor: "#CBD5E1",
+            color: "var(--c-text2)",
+            borderColor: "var(--c-border)",
 
             "&:hover": {
               borderColor: "#94A3B8",
-              backgroundColor: "#F8FAFC",
+              backgroundColor: "var(--c-subtle)",
             },
           }}
         >

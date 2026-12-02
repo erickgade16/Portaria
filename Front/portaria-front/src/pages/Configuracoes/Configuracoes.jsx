@@ -53,17 +53,17 @@ const ABAS = ["Resumo", "Dados", "Equipe", "Regras", "Mensagens"];
 
 const cartao = {
   p: 3,
-  border: "1px solid #E2E8F0",
+  border: "1px solid var(--c-border)",
   borderRadius: 3,
 };
 
-function Indicador({ titulo, valor, detalhe, cor = "#0F172A" }) {
+function Indicador({ titulo, valor, detalhe, cor = "var(--c-text)" }) {
   return (
     <Paper
       elevation={0}
       sx={{ flex: 1, minWidth: 180, ...cartao, p: 2.5 }}
     >
-      <Typography sx={{ color: "#64748B", fontSize: 13 }}>
+      <Typography sx={{ color: "var(--c-muted)", fontSize: 13 }}>
         {titulo}
       </Typography>
 
@@ -83,12 +83,12 @@ function Indicador({ titulo, valor, detalhe, cor = "#0F172A" }) {
 function Secao({ titulo, descricao, children, acoes }) {
   return (
     <Paper elevation={0} sx={cartao}>
-      <Typography sx={{ fontSize: 18, fontWeight: 700, color: "#0F172A" }}>
+      <Typography sx={{ fontSize: 18, fontWeight: 700, color: "var(--c-text)" }}>
         {titulo}
       </Typography>
 
       {descricao && (
-        <Typography sx={{ color: "#64748B", fontSize: 14, mb: 3 }}>
+        <Typography sx={{ color: "var(--c-muted)", fontSize: 14, mb: 3 }}>
           {descricao}
         </Typography>
       )}
@@ -438,11 +438,11 @@ export default function Configuracoes({ onNavegar }) {
         }}
       >
         <Box>
-          <Typography sx={{ fontSize: 28, fontWeight: 700, color: "#0F172A" }}>
+          <Typography sx={{ fontSize: 28, fontWeight: 700, color: "var(--c-text)" }}>
             Configurações do condomínio
           </Typography>
 
-          <Typography sx={{ color: "#64748B" }}>
+          <Typography sx={{ color: "var(--c-muted)" }}>
             Dados, equipe, regras de encomenda e mensagens de WhatsApp de
             cada condomínio.
           </Typography>
@@ -454,7 +454,7 @@ export default function Configuracoes({ onNavegar }) {
           label="Condomínio"
           value={condominioId}
           onChange={(event) => setCondominioId(event.target.value)}
-          sx={{ minWidth: 280, backgroundColor: "#fff" }}
+          sx={{ minWidth: 280, backgroundColor: "var(--c-surface)" }}
           disabled={condominios.length === 0}
         >
           {condominios.map((c) => (
@@ -512,7 +512,7 @@ export default function Configuracoes({ onNavegar }) {
             onChange={(_, novo) => setAba(novo)}
             variant="scrollable"
             scrollButtons="auto"
-            sx={{ mb: 3, borderBottom: "1px solid #E2E8F0" }}
+            sx={{ mb: 3, borderBottom: "1px solid var(--c-border)" }}
           >
             {ABAS.map((nome) => (
               <Tab
@@ -672,8 +672,8 @@ export default function Configuracoes({ onNavegar }) {
                       mt: 3,
                       p: 2,
                       borderRadius: 2,
-                      backgroundColor: "#F8FAFC",
-                      border: "1px solid #E2E8F0",
+                      backgroundColor: "var(--c-subtle)",
+                      border: "1px solid var(--c-border)",
                     }}
                   >
                     <Box>
@@ -681,7 +681,7 @@ export default function Configuracoes({ onNavegar }) {
                         Condomínio {ativo ? "ativo" : "inativo"}
                       </Typography>
 
-                      <Typography sx={{ color: "#64748B", fontSize: 13 }}>
+                      <Typography sx={{ color: "var(--c-muted)", fontSize: 13 }}>
                         Desativar não apaga nenhum dado.
                       </Typography>
                     </Box>
@@ -897,7 +897,7 @@ export default function Configuracoes({ onNavegar }) {
                       fontFamily: (theme) => theme.typography.fontFamily,
                       fontSize: 14,
                       lineHeight: 1.6,
-                      color: "#0F172A",
+                      color: "var(--c-text)",
                     }}
                   >
                     {previa}

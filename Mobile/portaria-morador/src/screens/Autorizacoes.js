@@ -55,7 +55,7 @@ function Chip({ texto, ativo, onPress, icone }) {
         borderRadius: 8,
         borderWidth: 1,
         borderColor: ativo ? cores.primaria : cores.borda,
-        backgroundColor: ativo ? cores.primaria : "#fff",
+        backgroundColor: ativo ? cores.primaria : cores.card,
         marginRight: 8,
         marginBottom: 8,
       }}
@@ -311,7 +311,7 @@ export default function Autorizacoes({ sessao }) {
 
           <View
             style={{
-              backgroundColor: "#fff",
+              backgroundColor: cores.card,
               borderTopLeftRadius: 16,
               borderTopRightRadius: 16,
               padding: 22,

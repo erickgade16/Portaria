@@ -45,7 +45,7 @@ const ACOES = {
   Criou: { texto: "Criou", fundo: "#DCFCE7", cor: "#166534" },
   Alterou: { texto: "Alterou", fundo: "#DBEAFE", cor: "#1E40AF" },
   Excluiu: { texto: "Excluiu", fundo: "#FEE2E2", cor: "#991B1B" },
-  Login: { texto: "Entrou", fundo: "#E2E8F0", cor: "#334155" },
+  Login: { texto: "Entrou", fundo: "#E2E8F0", cor: "var(--c-text2)" },
   LoginFalhou: { texto: "Login falhou", fundo: "#FFEDD5", cor: "#9A3412" },
 };
 
@@ -147,7 +147,7 @@ function valorTexto(valor) {
 function DetalhesDoRegistro({ dados }) {
   if (!dados) {
     return (
-      <Typography sx={{ color: "#64748B", fontSize: 13 }}>
+      <Typography sx={{ color: "var(--c-muted)", fontSize: 13 }}>
         Sem detalhes para este registro.
       </Typography>
     );
@@ -162,7 +162,7 @@ function DetalhesDoRegistro({ dados }) {
         >
           <Typography
             component="span"
-            sx={{ minWidth: 170, color: "#64748B", fontSize: 13 }}
+            sx={{ minWidth: 170, color: "var(--c-muted)", fontSize: 13 }}
           >
             {nomeCampo(campo)}
           </Typography>
@@ -180,7 +180,7 @@ function DetalhesDoRegistro({ dados }) {
           ) : (
             <Typography
               component="span"
-              sx={{ fontSize: 13, color: "#0F172A" }}
+              sx={{ fontSize: 13, color: "var(--c-text)" }}
             >
               {valorTexto(valor)}
             </Typography>
@@ -198,7 +198,7 @@ function LinhaAuditoria({ item, mostrarCondominio }) {
   const acao = ACOES[item.acao] ?? {
     texto: item.acao,
     fundo: "#E2E8F0",
-    cor: "#334155",
+    cor: "var(--c-text2)",
   };
 
   return (
@@ -228,7 +228,7 @@ function LinhaAuditoria({ item, mostrarCondominio }) {
           </Typography>
 
           {item.perfil && (
-            <Typography sx={{ fontSize: 12, color: "#64748B" }}>
+            <Typography sx={{ fontSize: 12, color: "var(--c-muted)" }}>
               {obterNomePerfil(item.perfil)}
             </Typography>
           )}
@@ -263,11 +263,11 @@ function LinhaAuditoria({ item, mostrarCondominio }) {
           )}
         </TableCell>
 
-        <TableCell sx={{ color: "#475569", maxWidth: 280 }}>
+        <TableCell sx={{ color: "var(--c-text2)", maxWidth: 280 }}>
           {resumo(item, dados)}
         </TableCell>
 
-        <TableCell sx={{ color: "#64748B", whiteSpace: "nowrap" }}>
+        <TableCell sx={{ color: "var(--c-muted)", whiteSpace: "nowrap" }}>
           {item.ip || "—"}
         </TableCell>
       </TableRow>
@@ -283,8 +283,8 @@ function LinhaAuditoria({ item, mostrarCondominio }) {
                 m: 1.5,
                 ml: 6,
                 p: 2,
-                backgroundColor: "#F8FAFC",
-                border: "1px solid #E2E8F0",
+                backgroundColor: "var(--c-subtle)",
+                border: "1px solid var(--c-border)",
                 borderRadius: 2,
               }}
             >
@@ -406,7 +406,7 @@ export default function Auditoria() {
   const destaque = (ativo) =>
     ativo
       ? {
-          backgroundColor: "#EFF6FF",
+          backgroundColor: "var(--c-soft)",
           "& .MuiOutlinedInput-notchedOutline": { borderColor: "#2563EB" },
         }
       : undefined;
@@ -416,7 +416,7 @@ export default function Auditoria() {
       <Paper
         elevation={0}
         sx={{
-          border: "1px solid #E2E8F0",
+          border: "1px solid var(--c-border)",
           borderRadius: 3,
           overflow: "hidden",
         }}
@@ -434,7 +434,7 @@ export default function Auditoria() {
             flexWrap: "wrap",
             alignItems: "center",
             p: 1.5,
-            borderBottom: "1px solid #E2E8F0",
+            borderBottom: "1px solid var(--c-border)",
           }}
         >
           <TextField
@@ -447,7 +447,7 @@ export default function Auditoria() {
               input: {
                 startAdornment: (
                   <InputAdornment position="start">
-                    <SearchRoundedIcon sx={{ color: "#64748B" }} />
+                    <SearchRoundedIcon sx={{ color: "var(--c-muted)" }} />
                   </InputAdornment>
                 ),
                 endAdornment: filtros.busca ? (
@@ -579,7 +579,7 @@ export default function Auditoria() {
         <TableContainer sx={{ overflowX: "auto" }}>
           <Table>
             <TableHead>
-              <TableRow sx={{ backgroundColor: "#EFF6FF" }}>
+              <TableRow sx={{ backgroundColor: "var(--c-soft)" }}>
                 {[
                   "",
                   "Data e hora",
@@ -592,7 +592,7 @@ export default function Auditoria() {
                 ].map((titulo, indice) => (
                   <TableCell
                     key={indice}
-                    sx={{ fontWeight: 700, color: "#0F172A" }}
+                    sx={{ fontWeight: 700, color: "var(--c-text)" }}
                   >
                     {titulo}
                   </TableCell>

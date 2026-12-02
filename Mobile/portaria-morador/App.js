@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { tipoUnidade } from "./src/unidade";
 import {
   ActivityIndicator,
-  Image,
   Platform,
   Pressable,
   StatusBar,
@@ -12,8 +11,14 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { definirAoExpirar, definirToken } from "./src/api";
 import { ativarPush, desativarPush, ouvirToque } from "./src/push";
-import { limparSessao, lerSessao, salvarSessao } from "./src/storage";
-import { cores } from "./src/ui";
+import {
+  lerSessao,
+  lerTema,
+  limparSessao,
+  salvarSessao,
+  salvarTema,
+} from "./src/storage";
+import { aplicarTema, cores } from "./src/ui";
 import Login from "./src/screens/Login";
 import Inicio from "./src/screens/Inicio";
 import Perfil from "./src/screens/Perfil";
@@ -43,6 +48,17 @@ export default function App() {
   const [iniciando, setIniciando] = useState(true);
   const [aba, setAba] = useState("inicio");
   const [avisoLogin, setAvisoLogin] = useState("");
+  const [tema, setTema] = useState("claro");
+
+  // Antes de montar as telas: elas leem as cores a cada renderização.
+  aplicarTema(tema);
+
+  function alternarTema() {
+    const novo = tema === "escuro" ? "claro" : "escuro";
+
+    setTema(novo);
+    salvarTema(novo);
+  }
 
   async function sair() {
     setAvisoLogin("");
@@ -77,6 +93,8 @@ export default function App() {
     definirAoExpirar(expirou);
 
     (async () => {
+      setTema(await lerTema());
+
       const salva = await lerSessao();
 
       if (salva?.token) {
@@ -98,7 +116,7 @@ export default function App() {
 
   if (iniciando) {
     return (
-      <View style={{ flex: 1, justifyContent: "center" }}>
+      <View style={{ flex: 1, justifyContent: "center", backgroundColor: cores.fundo }}>
         <ActivityIndicator color={cores.primaria} />
       </View>
     );
@@ -133,17 +151,19 @@ export default function App() {
         }}
       >
         <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <Image
-            source={require("./assets/icon.png")}
+          <View
             style={{
               width: 40,
               height: 40,
               borderRadius: 8,
+              backgroundColor: cores.primaria,
+              alignItems: "center",
+              justifyContent: "center",
               marginRight: 12,
-              borderWidth: 1,
-              borderColor: "#334155",
             }}
-          />
+          >
+            <Ionicons name="business" size={22} color="#fff" />
+          </View>
 
           <View style={{ flex: 1 }}>
             <Text style={{ color: "#fff", fontWeight: "700", fontSize: 16 }}>
@@ -201,10 +221,15 @@ export default function App() {
         {aba === "encomendas" && <Encomendas />}
         {aba === "autorizacoes" && <Autorizacoes sessao={sessao} />}
         {aba === "avisos" && <Avisos />}
-        {aba === "perfil" && <Perfil sessao={sessao} sair={sairManual} />}
+        {aba === "perfil" && <Perfil
+            sessao={sessao}
+            sair={sairManual}
+            tema={tema}
+            alternarTema={alternarTema}
+          />}
       </View>
 
-      <View style={{ backgroundColor: "#fff", paddingBottom: Platform.OS === "ios" ? 20 : 0 }}>
+      <View style={{ backgroundColor: cores.card, paddingBottom: Platform.OS === "ios" ? 20 : 0 }}>
         <View
           style={{
             flexDirection: "row",

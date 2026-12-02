@@ -74,7 +74,7 @@ export default function PaginaErro({
         textAlign: "center",
         gap: 1.5,
         px: 2,
-        backgroundColor: tela ? "#f5f7f6" : "transparent",
+        backgroundColor: tela ? "var(--c-bg)" : "transparent",
       }}
     >
       <Box
@@ -105,11 +105,11 @@ export default function PaginaErro({
         {info.codigo}
       </Typography>
 
-      <Typography sx={{ fontSize: 28, fontWeight: 700, color: "#0F172A" }}>
+      <Typography sx={{ fontSize: 28, fontWeight: 700, color: "var(--c-text)" }}>
         {info.titulo}
       </Typography>
 
-      <Typography sx={{ color: "#64748B", maxWidth: 460 }}>
+      <Typography sx={{ color: "var(--c-muted)", maxWidth: 460 }}>
         {info.texto}
       </Typography>
 

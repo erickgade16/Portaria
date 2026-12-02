@@ -223,17 +223,17 @@ export default function Avisos() {
       <Paper
         elevation={0}
         sx={{
-          border: "1px solid #E2E8F0",
+          border: "1px solid var(--c-border)",
           borderRadius: 3,
           p: 3,
           mb: 3,
         }}
       >
-        <Typography variant="h5" sx={{ fontWeight: 700, color: "#0F172A" }}>
+        <Typography variant="h5" sx={{ fontWeight: 700, color: "var(--c-text)" }}>
           Avisar morador
         </Typography>
 
-        <Typography sx={{ color: "#64748B", mb: 2.5 }}>
+        <Typography sx={{ color: "var(--c-muted)", mb: 2.5 }}>
           Escolha o apartamento e o tipo de aviso. O morador recebe a
           notificação no aplicativo.
         </Typography>

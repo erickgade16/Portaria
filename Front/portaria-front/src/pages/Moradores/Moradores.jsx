@@ -425,8 +425,8 @@ export default function Moradores() {
               size="small"
               onClick={() => abrirVisualizacao(row)}
               sx={{
-                color: "#64748B",
-                "&:hover": { backgroundColor: "#EFF6FF", color: "#2563EB" },
+                color: "var(--c-muted)",
+                "&:hover": { backgroundColor: "var(--c-soft)", color: "#2563EB" },
               }}
             >
               <VisibilityIcon fontSize="small" />
@@ -441,7 +441,7 @@ export default function Moradores() {
                 sx={{
                   color: "#2563EB",
                   "&:hover": {
-                    backgroundColor: "#EFF6FF",
+                    backgroundColor: "var(--c-soft)",
                     color: "#1D4ED8",
                   },
                 }}
@@ -677,7 +677,7 @@ export default function Moradores() {
 
           <Divider />
 
-          <Typography sx={{ fontWeight: 600, color: "#0F172A" }}>
+          <Typography sx={{ fontWeight: 600, color: "var(--c-text)" }}>
             Acesso ao aplicativo (opcional)
           </Typography>
 
@@ -731,7 +731,7 @@ export default function Moradores() {
         maxWidth="sm"
         PaperProps={{ sx: { borderRadius: 3 } }}
       >
-        <DialogTitle sx={{ fontWeight: 700, color: "#0F172A" }}>
+        <DialogTitle sx={{ fontWeight: 700, color: "var(--c-text)" }}>
           Detalhes do morador
         </DialogTitle>
 
@@ -760,7 +760,7 @@ export default function Moradores() {
           )}
         </DialogContent>
 
-        <DialogActions sx={{ px: 3, py: 2, borderTop: "1px solid #E2E8F0" }}>
+        <DialogActions sx={{ px: 3, py: 2, borderTop: "1px solid var(--c-border)" }}>
           <Button
             onClick={() => setVisualizarOpen(false)}
             variant="outlined"

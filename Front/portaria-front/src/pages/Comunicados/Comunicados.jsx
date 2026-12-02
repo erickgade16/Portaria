@@ -71,11 +71,11 @@ function Indicador({ titulo, valor, cor, detalhe }) {
         flex: 1,
         minWidth: 180,
         p: 2.5,
-        border: "1px solid #E2E8F0",
+        border: "1px solid var(--c-border)",
         borderRadius: 3,
       }}
     >
-      <Typography sx={{ color: "#64748B", fontSize: 13 }}>{titulo}</Typography>
+      <Typography sx={{ color: "var(--c-muted)", fontSize: 13 }}>{titulo}</Typography>
 
       <Typography sx={{ fontSize: 28, fontWeight: 700, color: cor }}>
         {valor}
@@ -357,11 +357,11 @@ export default function Comunicados() {
   return (
     <Box>
       <Box sx={{ pb: 2 }}>
-        <Typography variant="h4" sx={{ fontWeight: 700, color: "#0F172A" }}>
+        <Typography variant="h4" sx={{ fontWeight: 700, color: "var(--c-text)" }}>
           Comunicados
         </Typography>
 
-        <Typography sx={{ color: "#64748B", mt: 0.5 }}>
+        <Typography sx={{ color: "var(--c-muted)", mt: 0.5 }}>
           Escreva um aviso geral e envie pelo WhatsApp para todos os moradores
           ou só para os apartamentos que você escolher.
         </Typography>
@@ -380,11 +380,11 @@ export default function Comunicados() {
         sx={{
           p: 3,
           mb: 3,
-          border: "1px solid #E2E8F0",
+          border: "1px solid var(--c-border)",
           borderRadius: 3,
         }}
       >
-        <Typography sx={{ fontWeight: 700, color: "#0F172A", mb: 1.5 }}>
+        <Typography sx={{ fontWeight: 700, color: "var(--c-text)", mb: 1.5 }}>
           1. Escreva a mensagem
         </Typography>
 
@@ -421,7 +421,7 @@ export default function Comunicados() {
             flexWrap: "wrap",
           }}
         >
-          <Typography sx={{ color: "#64748B", fontSize: 13 }}>
+          <Typography sx={{ color: "var(--c-muted)", fontSize: 13 }}>
             Pré-visualização:{" "}
             {textoPronto ? mensagem.replace(/\{nome\}/gi, "Maria") : "—"}
           </Typography>
@@ -440,7 +440,7 @@ export default function Comunicados() {
         <Indicador
           titulo={escolhendo ? "Selecionados" : "Vão receber"}
           valor={idsSelecionados.length}
-          cor="#0F172A"
+          cor="var(--c-text)"
           detalhe={
             semWhatsApp > 0
               ? `${semWhatsApp} morador(es) sem WhatsApp não podem receber`
@@ -451,7 +451,7 @@ export default function Comunicados() {
         <Indicador
           titulo="Falhas"
           valor={totalFalhas}
-          cor={totalFalhas > 0 ? "#DC2626" : "#0F172A"}
+          cor={totalFalhas > 0 ? "#DC2626" : "var(--c-text)"}
         />
       </Box>
 
@@ -460,11 +460,11 @@ export default function Comunicados() {
         sx={{
           p: 3,
           mb: 2,
-          border: "1px solid #E2E8F0",
+          border: "1px solid var(--c-border)",
           borderRadius: 3,
         }}
       >
-        <Typography sx={{ fontWeight: 700, color: "#0F172A", mb: 1.5 }}>
+        <Typography sx={{ fontWeight: 700, color: "var(--c-text)", mb: 1.5 }}>
           2. Escolha quem recebe
         </Typography>
 
@@ -484,7 +484,7 @@ export default function Comunicados() {
         </ToggleButtonGroup>
 
         {!escolhendo && (
-          <Typography sx={{ color: "#64748B", fontSize: 14, mb: 2 }}>
+          <Typography sx={{ color: "var(--c-muted)", fontSize: 14, mb: 2 }}>
             O comunicado vai para todos os {idsTodos.length} moradores com
             WhatsApp cadastrado
             {semWhatsApp > 0 ? ` (${semWhatsApp} sem WhatsApp ficam de fora)` : ""}.
@@ -580,7 +580,7 @@ export default function Comunicados() {
         </Box>
 
         {escolhendo && (
-        <Typography sx={{ color: "#64748B", fontSize: 13, mt: 1.5 }}>
+        <Typography sx={{ color: "var(--c-muted)", fontSize: 13, mt: 1.5 }}>
           &quot;Selecionar todos da lista&quot; marca todos os moradores
           visíveis com o filtro atual, inclusive os de outras páginas. Troque
           o bloco ou busque um apartamento para montar a seleção.
@@ -619,8 +619,8 @@ export default function Comunicados() {
             elevation={0}
             sx={{
               p: 2,
-              backgroundColor: "#F8FAFC",
-              border: "1px solid #E2E8F0",
+              backgroundColor: "var(--c-subtle)",
+              border: "1px solid var(--c-border)",
               borderRadius: 2,
               whiteSpace: "pre-wrap",
             }}

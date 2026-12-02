@@ -2,14 +2,13 @@ import React from "react";
 import {
   ActivityIndicator,
   Pressable,
-  StyleSheet,
   Text,
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { MSG_SEM_CONEXAO } from "./api";
 
-export const cores = {
+const CLARO = {
   fundo: "#F8FAFC",
   card: "#FFFFFF",
   texto: "#0F172A",
@@ -27,17 +26,56 @@ export const cores = {
   avisoClaro: "#FEF3C7",
   neutro: "#475569",
   neutroClaro: "#F1F5F9",
+  entrada: "#FFFFFF",
+  bordaEntrada: "#CBD5E1",
+  bordaErro: "#FECACA",
+  bordaOk: "#BBF7D0",
+  bordaAviso: "#FDE68A",
+  bordaInfo: "#BFDBFE",
 };
 
-// Mesmas cores dos chips do site (fundo, texto e borda).
-const BORDAS = {
-  "#FEF3C7": "#FDE68A",
-  "#DCFCE7": "#BBF7D0",
-  "#FEE2E2": "#FECACA",
-  "#F1F5F9": "#E2E8F0",
-  "#EFF6FF": "#BFDBFE",
+const ESCURO = {
+  fundo: "#0B1220",
+  card: "#111A2E",
+  texto: "#E2E8F0",
+  suave: "#94A3B8",
+  borda: "#243049",
+  primaria: "#2563EB",
+  primariaEscura: "#1D4ED8",
+  primariaClara: "#172554",
+  menu: "#0F172A",
+  erro: "#FCA5A5",
+  erroClaro: "#3B1A1F",
+  ok: "#86EFAC",
+  okClaro: "#14301F",
+  aviso: "#FCD34D",
+  avisoClaro: "#3A2E10",
+  neutro: "#CBD5E1",
+  neutroClaro: "#1E293B",
+  entrada: "#0B1220",
+  bordaEntrada: "#334155",
+  bordaErro: "#7F1D1D",
+  bordaOk: "#166534",
+  bordaAviso: "#854D0E",
+  bordaInfo: "#1E3A8A",
 };
 
+// As telas leem `cores` a cada renderização; trocar o tema é copiar a paleta.
+export const cores = { ...CLARO };
+
+export function aplicarTema(tema) {
+  Object.assign(cores, tema === "escuro" ? ESCURO : CLARO);
+}
+
+// Mesmas cores dos chips do site: a borda acompanha o fundo.
+function bordaDoChip(fundo) {
+  if (fundo === cores.avisoClaro) return cores.bordaAviso;
+  if (fundo === cores.okClaro) return cores.bordaOk;
+  if (fundo === cores.erroClaro) return cores.bordaErro;
+  if (fundo === cores.primariaClara) return cores.bordaInfo;
+
+  return cores.borda;
+}
 
 export function Botao({
   titulo,
@@ -57,9 +95,9 @@ export function Botao({
         estilos.botao,
         secundario
           ? {
-              backgroundColor: "#fff",
+              backgroundColor: cores.card,
               borderWidth: 1,
-              borderColor: perigo ? "#FECACA" : cores.borda,
+              borderColor: perigo ? cores.bordaErro : cores.borda,
             }
           : { backgroundColor: cor },
         (pressed || carregando) && { opacity: 0.75 },
@@ -99,7 +137,7 @@ export function Selo({ texto, cor, fundo }) {
         estilos.selo,
         {
           backgroundColor: fundo,
-          borderColor: BORDAS[fundo] || cores.borda,
+          borderColor: bordaDoChip(fundo),
         },
       ]}
     >
@@ -144,7 +182,7 @@ export function Erro({ texto }) {
         backgroundColor: cores.erroClaro,
         borderRadius: 8,
         borderWidth: 1,
-        borderColor: "#FECACA",
+        borderColor: cores.bordaErro,
         padding: 12,
         marginBottom: 12,
       }}
@@ -256,28 +294,37 @@ export function formatarDia(valor) {
   });
 }
 
-export const estilos = StyleSheet.create({
-  card: {
-    backgroundColor: cores.card,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: cores.borda,
-    padding: 16,
-    marginBottom: 12,
+// Getters: cada leitura monta o estilo com a paleta do momento (claro/escuro).
+export const estilos = {
+  get card() {
+    return {
+      backgroundColor: cores.card,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: cores.borda,
+      padding: 16,
+      marginBottom: 12,
+    };
   },
-  titulo: { fontSize: 16, fontWeight: "700", color: cores.texto },
-  suave: { color: cores.suave, fontSize: 13, marginTop: 3 },
+  get titulo() {
+    return { fontSize: 16, fontWeight: "700", color: cores.texto };
+  },
+  get suave() {
+    return { color: cores.suave, fontSize: 13, marginTop: 3 };
+  },
   linha: { flexDirection: "row", alignItems: "center" },
-  input: {
-    backgroundColor: "#fff",
-    borderWidth: 1,
-    borderColor: "#CBD5E1",
-    borderRadius: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    marginBottom: 12,
-    fontSize: 15,
-    color: cores.texto,
+  get input() {
+    return {
+      backgroundColor: cores.entrada,
+      borderWidth: 1,
+      borderColor: cores.bordaEntrada,
+      borderRadius: 8,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+      marginBottom: 12,
+      fontSize: 15,
+      color: cores.texto,
+    };
   },
   botao: {
     borderRadius: 8,
@@ -299,7 +346,7 @@ export const estilos = StyleSheet.create({
     justifyContent: "center",
     marginRight: 12,
   },
-});
+};
 
 export function formatarTelefone(valor) {
   const d = String(valor || "").replace(/\D/g, "");

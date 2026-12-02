@@ -109,7 +109,7 @@ export default function HistoricoEncomenda({ encomenda }) {
 
   return (
     <Box>
-      <Typography sx={{ fontWeight: 700, color: "#0F172A", mb: 1.5 }}>
+      <Typography sx={{ fontWeight: 700, color: "var(--c-text)", mb: 1.5 }}>
         Histórico
       </Typography>
 
@@ -162,7 +162,7 @@ export default function HistoricoEncomenda({ encomenda }) {
               )}
             </Box>
 
-            <Typography sx={{ color: "#64748B", fontSize: 13 }}>
+            <Typography sx={{ color: "var(--c-muted)", fontSize: 13 }}>
               {evento.status !== undefined && !evento.dataReal
                 ? "Ainda não enviada"
                 : formatarDataHora(evento.data)}

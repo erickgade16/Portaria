@@ -232,7 +232,7 @@ export default function PageTable({
             preenchido
               ? {
                   "& .MuiOutlinedInput-root": {
-                    backgroundColor: "#EFF6FF",
+                    backgroundColor: "var(--c-soft)",
                   },
                   "& .MuiOutlinedInput-notchedOutline": {
                     borderColor: "#2563EB",
@@ -315,7 +315,7 @@ export default function PageTable({
                   }}
                 >
                   <span>{o.label}</span>
-                  <span style={{ color: "#64748B" }}>{qtd ?? ""}</span>
+                  <span style={{ color: "var(--c-muted)" }}>{qtd ?? ""}</span>
                 </Box>
               </li>
             );
@@ -334,7 +334,7 @@ export default function PageTable({
                 ativo
                   ? {
                       "& .MuiOutlinedInput-root": {
-                        backgroundColor: "#EFF6FF",
+                        backgroundColor: "var(--c-soft)",
                       },
                       "& .MuiOutlinedInput-notchedOutline": {
                         borderColor: "#2563EB",
@@ -365,7 +365,7 @@ export default function PageTable({
           sx={
             ativo
               ? {
-                  backgroundColor: "#EFF6FF",
+                  backgroundColor: "var(--c-soft)",
                   "& .MuiOutlinedInput-notchedOutline": {
                     borderColor: "#2563EB",
                   },
@@ -394,7 +394,7 @@ export default function PageTable({
                   }}
                 >
                   <span>{option.label}</span>
-                  <span style={{ color: "#64748B" }}>{qtd ?? ""}</span>
+                  <span style={{ color: "var(--c-muted)" }}>{qtd ?? ""}</span>
                 </Box>
               </MenuItem>
             );
@@ -503,7 +503,7 @@ export default function PageTable({
     <Paper
       elevation={0}
       sx={{
-        border: "1px solid #E2E8F0",
+        border: "1px solid var(--c-border)",
         borderRadius: 3,
         overflow: "hidden",
       }}
@@ -524,7 +524,7 @@ export default function PageTable({
             flexWrap: "wrap",
             alignItems: "center",
             p: 1.5,
-            borderBottom: "1px solid #E2E8F0",
+            borderBottom: "1px solid var(--c-border)",
           }}
         >
           {search?.enabled && (
@@ -538,7 +538,7 @@ export default function PageTable({
                 input: {
                   startAdornment: (
                     <InputAdornment position="start">
-                      <SearchRoundedIcon sx={{ color: "#64748B" }} />
+                      <SearchRoundedIcon sx={{ color: "var(--c-muted)" }} />
                     </InputAdornment>
                   ),
                   endAdornment: temBusca ? (
@@ -637,8 +637,8 @@ export default function PageTable({
         <Box
           sx={{
             p: 2,
-            backgroundColor: "#F8FAFC",
-            borderBottom: "1px solid #E2E8F0",
+            backgroundColor: "var(--c-subtle)",
+            borderBottom: "1px solid var(--c-border)",
           }}
         >
           <Box
@@ -656,13 +656,13 @@ export default function PageTable({
                 Filtrar por
               </Typography>
 
-              <Typography sx={{ color: "#64748B", fontSize: 12 }}>
+              <Typography sx={{ color: "var(--c-muted)", fontSize: 12 }}>
                 Os números mostram quantos registros cada opção traz,
                 combinando com a busca e com os outros filtros.
               </Typography>
             </Box>
 
-            <Typography sx={{ color: "#0F172A", fontSize: 13 }}>
+            <Typography sx={{ color: "var(--c-text)", fontSize: 13 }}>
               Mostrando <strong>{total}</strong> de {rows.length} registros
             </Typography>
           </Box>
@@ -722,7 +722,7 @@ export default function PageTable({
             flexWrap: "wrap",
             px: 1.5,
             py: 1,
-            borderBottom: "1px solid #E2E8F0",
+            borderBottom: "1px solid var(--c-border)",
           }}
         >
           {filters
@@ -758,11 +758,11 @@ export default function PageTable({
             alignItems: "center",
             justifyContent: "space-between",
             flexWrap: "wrap",
-            borderTop: "1px solid #E2E8F0",
+            borderTop: "1px solid var(--c-border)",
             pl: 2,
           }}
         >
-          <Typography sx={{ color: "#64748B", fontSize: 13 }}>
+          <Typography sx={{ color: "var(--c-muted)", fontSize: 13 }}>
             {temCriterio
               ? `${total} de ${rows.length} registros`
               : `${total} ${total === 1 ? "registro" : "registros"}`}

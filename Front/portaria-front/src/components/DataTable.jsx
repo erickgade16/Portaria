@@ -30,7 +30,7 @@ export default function DataTable({
         <TableHead>
           <TableRow
             sx={{
-              backgroundColor: "#EFF6FF",
+              backgroundColor: "var(--c-soft)",
             }}
           >
             {columns.map((column) => (
@@ -38,7 +38,7 @@ export default function DataTable({
                 key={column.field}
                 sx={{
                   fontWeight: 700,
-                  color: "#0F172A",
+                  color: "var(--c-text)",
                 }}
               >
                 {column.label}
