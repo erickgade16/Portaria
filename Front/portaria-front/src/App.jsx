@@ -2,6 +2,8 @@
 import { Box, IconButton, Tooltip } from "@mui/material";
 import { keyframes } from "@mui/material/styles";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
+import DarkModeRoundedIcon from "@mui/icons-material/DarkModeRounded";
+import LightModeRoundedIcon from "@mui/icons-material/LightModeRounded";
 
 import Menu from "./components/Menu";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -27,6 +29,7 @@ import Perfil from "./pages/Perfil/Perfil";
 import Auditoria from "./pages/Auditoria/Auditoria";
 
 import { useAuth } from "./context/AuthContext";
+import { useModoCor } from "./theme/ModoCor";
 import { obterPaginasDoPerfil } from "./config/paginas";
 
 const giro = keyframes`
@@ -59,6 +62,8 @@ function App() {
   const { autenticado, perfil, logout } = useAuth();
 
   const [paginaAtual, setPaginaAtual] = useState(null);
+
+  const { modo, alternar: alternarModo } = useModoCor();
 
   // Recarregar a tela: remonta a página atual, que busca os dados de novo.
   const [recarga, setRecarga] = useState(0);
@@ -186,28 +191,60 @@ function App() {
         )}
 
         {!tipoErro && (
-          <Tooltip title="Recarregar tela" placement="left">
-            <IconButton
-              onClick={recarregar}
-              aria-label="Recarregar tela"
-              sx={{
-                position: "fixed",
-                right: 24,
-                bottom: 24,
-                zIndex: 1100,
-                width: 44,
-                height: 44,
-                color: "#fff",
-                backgroundColor: "#2563EB",
-                boxShadow: "0 4px 14px rgba(37, 99, 235, 0.35)",
-                "&:hover": { backgroundColor: "#1D4ED8" },
-              }}
-            >
-              <RefreshRoundedIcon
-                sx={{ animation: girando ? `${giro} 0.7s ease` : "none" }}
-              />
-            </IconButton>
-          </Tooltip>
+          <Box
+            sx={{
+              position: "fixed",
+              right: 24,
+              bottom: 24,
+              zIndex: 1100,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 1.5,
+            }}
+          >
+            {chaveAtiva === "inicio" && (
+              <Tooltip
+                title={modo === "dark" ? "Modo claro" : "Modo escuro"}
+                placement="left"
+              >
+                <IconButton
+                  onClick={alternarModo}
+                  aria-label="Alternar modo claro e escuro"
+                  sx={{
+                    width: 44,
+                    height: 44,
+                    color: modo === "dark" ? "#FBBF24" : "#475569",
+                    backgroundColor: "var(--c-surface)",
+                    border: "1px solid var(--c-border)",
+                    boxShadow: "0 4px 14px rgba(15, 23, 42, 0.12)",
+                    "&:hover": { backgroundColor: "var(--c-subtle)" },
+                  }}
+                >
+                  {modo === "dark" ? <LightModeRoundedIcon /> : <DarkModeRoundedIcon />}
+                </IconButton>
+              </Tooltip>
+            )}
+
+            <Tooltip title="Recarregar tela" placement="left">
+              <IconButton
+                onClick={recarregar}
+                aria-label="Recarregar tela"
+                sx={{
+                  width: 44,
+                  height: 44,
+                  color: "#fff",
+                  backgroundColor: "#2563EB",
+                  boxShadow: "0 4px 14px rgba(37, 99, 235, 0.35)",
+                  "&:hover": { backgroundColor: "#1D4ED8" },
+                }}
+              >
+                <RefreshRoundedIcon
+                  sx={{ animation: girando ? `${giro} 0.7s ease` : "none" }}
+                />
+              </IconButton>
+            </Tooltip>
+          </Box>
         )}
       </Box>
     </Box>
