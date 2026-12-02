@@ -20,6 +20,7 @@ import {
 } from "./src/storage";
 import { aplicarTema, cores } from "./src/ui";
 import Login from "./src/screens/Login";
+import Splash from "./src/screens/Splash";
 import Inicio from "./src/screens/Inicio";
 import Perfil from "./src/screens/Perfil";
 import Encomendas from "./src/screens/Encomendas";
@@ -46,6 +47,7 @@ function iniciais(nome) {
 export default function App() {
   const [sessao, setSessao] = useState(null);
   const [iniciando, setIniciando] = useState(true);
+  const [splashVisto, setSplashVisto] = useState(false);
   const [aba, setAba] = useState("inicio");
   const [avisoLogin, setAvisoLogin] = useState("");
   const [tema, setTema] = useState("claro");
@@ -89,6 +91,13 @@ export default function App() {
     return ouvirToque(setAba);
   }, [sessao?.token]);
 
+  // A tela de abertura fica pelo menos um instante, mesmo que a sessão carregue rápido.
+  useEffect(() => {
+    const t = setTimeout(() => setSplashVisto(true), 1600);
+
+    return () => clearTimeout(t);
+  }, []);
+
   useEffect(() => {
     definirAoExpirar(expirou);
 
@@ -114,12 +123,8 @@ export default function App() {
     setSessao(nova);
   }
 
-  if (iniciando) {
-    return (
-      <View style={{ flex: 1, justifyContent: "center", backgroundColor: cores.fundo }}>
-        <ActivityIndicator color={cores.primaria} />
-      </View>
-    );
+  if (iniciando || !splashVisto) {
+    return <Splash />;
   }
 
   if (!sessao) {
