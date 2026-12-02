@@ -161,23 +161,6 @@ function App() {
           minWidth: 0,
         }}
       >
-        {!menuAberto && (
-          <Tooltip title="Mostrar menu">
-            <IconButton
-              onClick={alternarMenu}
-              aria-label="Mostrar menu"
-              sx={{ mb: 1, ml: -1 }}
-            >
-              <Box
-                component="img"
-                src="/favicon.svg"
-                alt="GadePort"
-                sx={{ width: 32, height: 32, borderRadius: 1.5 }}
-              />
-            </IconButton>
-          </Tooltip>
-        )}
-
         {tipoErro ? (
           <PaginaErro
             tipo={tipoErro}

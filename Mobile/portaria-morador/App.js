@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { tipoUnidade } from "./src/unidade";
 import {
   ActivityIndicator,
+  Image,
   Platform,
   Pressable,
   StatusBar,
@@ -177,19 +178,10 @@ export default function App() {
         }}
       >
         <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <View
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: 8,
-              backgroundColor: cores.primaria,
-              alignItems: "center",
-              justifyContent: "center",
-              marginRight: 12,
-            }}
-          >
-            <Ionicons name="business" size={22} color="#fff" />
-          </View>
+          <Image
+            source={require("./assets/icon.png")}
+            style={{ width: 40, height: 40, borderRadius: 8, marginRight: 12 }}
+          />
 
           <View style={{ flex: 1 }}>
             <Text style={{ color: "#fff", fontWeight: "700", fontSize: 16 }}>
