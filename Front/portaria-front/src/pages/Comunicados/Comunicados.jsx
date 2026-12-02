@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
 import {
-  Alert,
   Box,
   Button,
   Checkbox,
@@ -27,11 +26,7 @@ import AppSnackbar from "../../components/AppSnackbar";
 
 import { useAuth } from "../../context/AuthContext";
 import { buscarUsuarios, enviarComunicado } from "../../services/api";
-import {
-  formatarApartamento,
-  formatarTelefone,
-  somenteDigitos,
-} from "../../utils/perfis";
+import { formatarApartamento } from "../../utils/perfis";
 import { adicionarRodape, useConfiguracao } from "../../utils/configuracao";
 
 const LIMITE_MENSAGEM = 1000;
@@ -99,7 +94,7 @@ export default function Comunicados() {
   const [blocoFiltro, setBlocoFiltro] = useState("todos");
   const [busca, setBusca] = useState("");
 
-  // "todos" = todos os moradores com WhatsApp; "escolher" = seleção manual.
+  // "todos" = todos os moradores; "escolher" = seleção manual.
   const [destino, setDestino] = useState("todos");
   const [selecionados, setSelecionados] = useState(() => new Set());
   // id do morador -> { ok: boolean, erro?: string }
@@ -107,7 +102,6 @@ export default function Comunicados() {
 
   const [confirmando, setConfirmando] = useState(false);
   const [enviando, setEnviando] = useState(false);
-  const [simulado, setSimulado] = useState(false);
 
   const [snackbar, setSnackbar] = useState({
     open: false,
@@ -151,7 +145,6 @@ export default function Comunicados() {
           ...m,
           apartamento: formatarApartamento(m.bloco, m.numeroApartamento, m.tipoUnidade),
           blocoNome: m.bloco || "Sem bloco",
-          temWhatsApp: Boolean(somenteDigitos(m.whatsApp)),
         })),
     [moradores]
   );
@@ -181,10 +174,10 @@ export default function Comunicados() {
       );
   }, [todos, blocoFiltro, busca]);
 
-  const visiveisEnviaveis = visiveis.filter((r) => r.temWhatsApp);
-  const semWhatsApp = todos.filter((r) => !r.temWhatsApp).length;
+  // Todos os moradores da lista recebem a notificação no aplicativo.
+  const visiveisEnviaveis = visiveis;
 
-  const idsTodos = todos.filter((r) => r.temWhatsApp).map((r) => r.id);
+  const idsTodos = todos.map((r) => r.id);
   const idsSelecionados =
     destino === "todos" ? idsTodos : [...selecionados];
   const escolhendo = destino === "escolher";
@@ -225,8 +218,6 @@ export default function Comunicados() {
         // O rodapé do condomínio vai junto; {nome} é trocado no servidor.
         mensagem: adicionarRodape(mensagem.trim(), config.mensagemRodape),
       });
-
-      setSimulado(Boolean(resposta.simulado));
 
       setResultados((atual) => {
         const novo = { ...atual };
@@ -280,20 +271,14 @@ export default function Comunicados() {
       render: (row) => (
         <Checkbox
           size="small"
-          checked={destino === "todos" ? row.temWhatsApp : selecionados.has(row.id)}
-          disabled={!escolhendo || !row.temWhatsApp || enviando}
+          checked={destino === "todos" ? true : selecionados.has(row.id)}
+          disabled={!escolhendo || enviando}
           onChange={() => alternar(row.id)}
         />
       ),
     },
     { field: "nome", label: "Morador" },
     { field: "apartamento", label: "Unidade" },
-    {
-      field: "whatsApp",
-      label: "WhatsApp",
-      render: (row) =>
-        row.temWhatsApp ? formatarTelefone(row.whatsApp) : "Sem WhatsApp",
-    },
     ...(isSuperAdmin
       ? [
           {
@@ -362,18 +347,10 @@ export default function Comunicados() {
         </Typography>
 
         <Typography sx={{ color: "var(--c-muted)", mt: 0.5 }}>
-          Escreva um aviso geral e envie pelo WhatsApp para todos os moradores
-          ou só para os apartamentos que você escolher.
+          Escreva um aviso geral e envie como notificação no aplicativo para
+          todos os moradores ou só para os apartamentos que você escolher.
         </Typography>
       </Box>
-
-      {simulado && (
-        <Alert severity="info" sx={{ mb: 2 }}>
-          Modo de teste: o envio automático do WhatsApp ainda não está
-          conectado. Os envios são simulados e nenhuma mensagem real foi
-          enviada, mas o aviso fica registrado no histórico.
-        </Alert>
-      )}
 
       <Paper
         elevation={0}
@@ -441,11 +418,6 @@ export default function Comunicados() {
           titulo={escolhendo ? "Selecionados" : "Vão receber"}
           valor={idsSelecionados.length}
           cor="var(--c-text)"
-          detalhe={
-            semWhatsApp > 0
-              ? `${semWhatsApp} morador(es) sem WhatsApp não podem receber`
-              : undefined
-          }
         />
         <Indicador titulo="Enviados" valor={totalEnviados} cor="#16A34A" />
         <Indicador
@@ -485,9 +457,7 @@ export default function Comunicados() {
 
         {!escolhendo && (
           <Typography sx={{ color: "var(--c-muted)", fontSize: 14, mb: 2 }}>
-            O comunicado vai para todos os {idsTodos.length} moradores com
-            WhatsApp cadastrado
-            {semWhatsApp > 0 ? ` (${semWhatsApp} sem WhatsApp ficam de fora)` : ""}.
+            O comunicado vai para todos os {idsTodos.length} moradores.
           </Typography>
         )}
 
@@ -593,7 +563,7 @@ export default function Comunicados() {
         descricao={
           escolhendo
             ? "Marque os moradores que vão receber o comunicado."
-            : "Lista de moradores que vão receber (todos com WhatsApp)."
+            : "Lista de moradores que vão receber."
         }
         columns={columns}
         rows={visiveis}

@@ -112,6 +112,7 @@ public class CondominioService : ICondominioService
             Estado = condominio.Estado,
             Tipo = condominio.Tipo,
             Ativo = condominio.Ativo,
+            AvaliacaoExpiraEm = condominio.AvaliacaoExpiraEm,
             DataCadastro = condominio.DataCadastro
         };
     }

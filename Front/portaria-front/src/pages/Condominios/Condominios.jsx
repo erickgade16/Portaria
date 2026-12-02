@@ -19,6 +19,8 @@ import {
 
 import VisibilityRoundedIcon from "@mui/icons-material/VisibilityRounded";
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
+import HourglassBottomRoundedIcon from "@mui/icons-material/HourglassBottomRounded";
+import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
 
 import {
   TIPOS_CONDOMINIO,
@@ -29,9 +31,11 @@ import FormDialog from "../../components/FormDialog";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import StatusSwitch from "../../components/StatusSwitch";
 import AppSnackbar from "../../components/AppSnackbar";
+import { formatarDataHora } from "../../utils/perfis";
 
 import {
   buscarCondominios,
+  criarAvaliacao,
   criarCondominio,
   editarCondominio,
   alterarStatusCondominio,
@@ -79,6 +83,16 @@ const formularioInicial = {
   tipo: 1,
 };
 
+// A API devolve a data em UTC, sem o "Z" no final.
+function fimDaAvaliacao(condominio) {
+  if (!condominio?.avaliacaoExpiraEm) return null;
+
+  const texto = String(condominio.avaliacaoExpiraEm);
+  const temFuso = /Z$|[+-]\d{2}:?\d{2}$/.test(texto);
+
+  return new Date(temFuso ? texto : `${texto}Z`);
+}
+
 export default function Condominios() {
   const [condominios, setCondominios] = useState([]);
 
@@ -101,6 +115,11 @@ export default function Condominios() {
     useState(null);
   const [modalVisualizacao, setModalVisualizacao] =
     useState(false);
+
+  // Conta de avaliação de 48 horas
+  const [avaliacaoAberta, setAvaliacaoAberta] = useState(false);
+  const [formAvaliacao, setFormAvaliacao] = useState({ nome: "", email: "" });
+  const [resultadoAvaliacao, setResultadoAvaliacao] = useState(null);
 
   const [snackbar, setSnackbar] = useState({
     open: false,
@@ -139,6 +158,75 @@ export default function Condominios() {
       message,
       severity,
     });
+  }
+
+  function abrirAvaliacao() {
+    setFormAvaliacao({ nome: "", email: "" });
+    setAvaliacaoAberta(true);
+  }
+
+  function fecharAvaliacao() {
+    if (salvando) return;
+
+    setAvaliacaoAberta(false);
+  }
+
+  async function salvarAvaliacao() {
+    if (formAvaliacao.nome.trim().length < 3) {
+      mostrarMensagem("Informe o nome de quem vai testar.", "error");
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formAvaliacao.email.trim())) {
+      mostrarMensagem("Informe um e-mail válido.", "error");
+      return;
+    }
+
+    try {
+      setSalvando(true);
+
+      const resultado = await criarAvaliacao({
+        nome: formAvaliacao.nome.trim(),
+        email: formAvaliacao.email.trim(),
+      });
+
+      setAvaliacaoAberta(false);
+      setResultadoAvaliacao(resultado);
+
+      await carregarCondominios();
+    } catch (error) {
+      mostrarMensagem(
+        error.message || "Não foi possível criar a conta de avaliação.",
+        "error"
+      );
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  async function copiarAcesso() {
+    const r = resultadoAvaliacao;
+
+    const texto = [
+      "Conta de avaliação GadePort (válida por 48 horas)",
+      "",
+      "Site",
+      `E-mail: ${r.email}`,
+      `Senha: ${r.senha}`,
+      "",
+      "Aplicativo do morador",
+      `E-mail: ${r.emailMorador}`,
+      `Senha: ${r.senha}`,
+      "",
+      `Válida até ${formatarDataHora(r.expiraEm)}`,
+    ].join("\n");
+
+    try {
+      await navigator.clipboard.writeText(texto);
+      mostrarMensagem("Acesso copiado.");
+    } catch {
+      mostrarMensagem("Não foi possível copiar. Selecione e copie o texto.", "error");
+    }
   }
 
   function abrirNovoCondominio() {
@@ -324,6 +412,31 @@ export default function Condominios() {
     {
       field: "nome",
       label: "Condomínio",
+      render: (row) => {
+        const fim = fimDaAvaliacao(row);
+
+        if (!fim) return row.nome;
+
+        const encerrada = fim <= new Date();
+
+        return (
+          <Box>
+            <Typography sx={{ fontSize: "inherit" }}>{row.nome}</Typography>
+
+            <Typography
+              sx={{
+                fontSize: 12,
+                fontWeight: 600,
+                color: encerrada ? "#DC2626" : "#B45309",
+              }}
+            >
+              {encerrada
+                ? "Avaliação encerrada"
+                : `Avaliação até ${formatarDataHora(row.avaliacaoExpiraEm)}`}
+            </Typography>
+          </Box>
+        );
+      },
     },
     {
       field: "cnpj",
@@ -420,6 +533,22 @@ export default function Condominios() {
         descricao="Gerencie os condomínios cadastrados no sistema."
         textoBotao="Novo condomínio"
         onClick={abrirNovoCondominio}
+        acaoExtra={
+          <Button
+            variant="outlined"
+            startIcon={<HourglassBottomRoundedIcon />}
+            onClick={abrirAvaliacao}
+            sx={{
+              textTransform: "none",
+              fontWeight: 600,
+              borderRadius: 2,
+              px: 2.5,
+              py: 1.2,
+            }}
+          >
+            Conta de avaliação (48h)
+          </Button>
+        }
         columns={columns}
         rows={condominios}
         loading={loading}
@@ -625,6 +754,100 @@ export default function Condominios() {
           </Box>
         </Box>
       </FormDialog>
+
+      <FormDialog
+        open={avaliacaoAberta}
+        title="Conta de avaliação (48 horas)"
+        onClose={fecharAvaliacao}
+        onSubmit={salvarAvaliacao}
+        loading={salvando}
+        submitText="Criar conta"
+      >
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          <Typography sx={{ color: "var(--c-muted)", fontSize: 14 }}>
+            Cria um condomínio de demonstração, com apartamentos, moradores e
+            encomendas de exemplo. O acesso termina sozinho depois de 48 horas.
+          </Typography>
+
+          <TextField
+            label="Nome de quem vai testar"
+            value={formAvaliacao.nome}
+            onChange={(e) =>
+              setFormAvaliacao((a) => ({ ...a, nome: e.target.value }))
+            }
+            fullWidth
+            required
+            autoFocus
+          />
+
+          <TextField
+            label="E-mail de acesso"
+            type="email"
+            value={formAvaliacao.email}
+            onChange={(e) =>
+              setFormAvaliacao((a) => ({ ...a, email: e.target.value }))
+            }
+            fullWidth
+            required
+          />
+        </Box>
+      </FormDialog>
+
+      <Dialog
+        open={Boolean(resultadoAvaliacao)}
+        onClose={() => setResultadoAvaliacao(null)}
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle sx={{ fontWeight: 700 }}>Conta de avaliação criada</DialogTitle>
+
+        <Divider />
+
+        <DialogContent sx={{ py: 3 }}>
+          {resultadoAvaliacao && (
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+              <Typography sx={{ color: "var(--c-muted)", fontSize: 14 }}>
+                Guarde a senha agora: ela não aparece de novo.
+              </Typography>
+
+              <Box>
+                <Typography sx={TITULO_SECAO}>Site</Typography>
+                <Typography><strong>E-mail:</strong> {resultadoAvaliacao.email}</Typography>
+                <Typography><strong>Senha:</strong> {resultadoAvaliacao.senha}</Typography>
+              </Box>
+
+              <Box>
+                <Typography sx={TITULO_SECAO}>Aplicativo do morador</Typography>
+                <Typography><strong>E-mail:</strong> {resultadoAvaliacao.emailMorador}</Typography>
+                <Typography><strong>Senha:</strong> {resultadoAvaliacao.senha}</Typography>
+              </Box>
+
+              <Typography>
+                <strong>Válida até:</strong>{" "}
+                {formatarDataHora(resultadoAvaliacao.expiraEm)}
+              </Typography>
+            </Box>
+          )}
+        </DialogContent>
+
+        <DialogActions sx={{ px: 3, py: 2, borderTop: "1px solid var(--c-border)" }}>
+          <Button
+            startIcon={<ContentCopyRoundedIcon />}
+            onClick={copiarAcesso}
+            sx={{ textTransform: "none", borderRadius: 2 }}
+          >
+            Copiar acesso
+          </Button>
+
+          <Button
+            variant="contained"
+            onClick={() => setResultadoAvaliacao(null)}
+            sx={{ textTransform: "none", borderRadius: 2, boxShadow: "none" }}
+          >
+            Fechar
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       <ConfirmDialog
         open={confirmacaoAberta}

@@ -20,6 +20,10 @@ public class Condominio
 
     public bool Ativo { get; set; }
 
+    // Conta de avaliação: até quando o condomínio de teste pode ser usado.
+    // Nulo = condomínio normal (sem prazo).
+    public DateTime? AvaliacaoExpiraEm { get; set; }
+
     public DateTime DataCadastro { get; set; } = DateTime.UtcNow;
 
     public ICollection<Usuario> Usuarios { get; set; } = new List<Usuario>();

@@ -21,7 +21,8 @@ public class TokenService : ITokenService
     int? condominioId,
     string nome,
     string perfil,
-    int? minutosDeValidade = null)
+    int? minutosDeValidade = null,
+    DateTime? validoAte = null)
     {
         var key = _configuration["Jwt:Key"]
             ?? throw new InvalidOperationException(
@@ -53,6 +54,14 @@ public class TokenService : ITokenService
                     condominioId.Value.ToString()));
         }
 
+        // Conta de avaliação: a sessão nunca passa do fim do teste.
+        var validade = DateTime.UtcNow.AddMinutes(expiration);
+
+        if (validoAte.HasValue && validoAte.Value < validade)
+        {
+            validade = validoAte.Value;
+        }
+
         var securityKey = new SymmetricSecurityKey(
             Encoding.UTF8.GetBytes(key));
 
@@ -64,7 +73,7 @@ public class TokenService : ITokenService
             issuer: issuer,
             audience: audience,
             claims: claims,
-            expires: DateTime.UtcNow.AddMinutes(expiration),
+            expires: validade,
             signingCredentials: credentials);
 
         return new JwtSecurityTokenHandler()

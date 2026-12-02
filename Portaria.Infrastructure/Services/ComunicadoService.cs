@@ -9,22 +9,19 @@ public class ComunicadoService
 {
     private const int TamanhoMaximoMensagem = 1000;
     private const int TamanhoMaximoResumo = 200;
-    private const int MaximoMoradores = 500;
+    private const int MaximoMoradores = 2000;
 
-    private readonly IWhatsAppSender _whatsApp;
     private readonly IPushSender _push;
     private readonly IAvisoRepository _avisos;
     private readonly IUsuarioRepository _usuarios;
     private readonly IUsuarioLogado _usuarioLogado;
 
     public ComunicadoService(
-        IWhatsAppSender whatsApp,
         IPushSender push,
         IAvisoRepository avisos,
         IUsuarioRepository usuarios,
         IUsuarioLogado usuarioLogado)
     {
-        _whatsApp = whatsApp;
         _push = push;
         _avisos = avisos;
         _usuarios = usuarios;
@@ -88,7 +85,6 @@ public class ComunicadoService
 
         var resposta = new EnviarComunicadoResponse
         {
-            Simulado = _whatsApp.Simulado,
             Total = ids.Count
         };
 
@@ -139,36 +135,14 @@ public class ComunicadoService
             return item;
         }
 
-        var telefone = NormalizarTelefone(morador.WhatsApp);
-
-        if (telefone == null)
-        {
-            item.Erro = "Morador sem WhatsApp válido.";
-            return item;
-        }
-
         var texto = Regex.Replace(
             mensagem,
             @"\{nome\}",
             PrimeiroNome(morador.Nome),
             RegexOptions.IgnoreCase);
 
-        try
-        {
-            var envio = await _whatsApp.EnviarTextoAsync(telefone, texto);
-
-            if (!envio.Sucesso)
-            {
-                item.Erro = envio.Erro ?? "Falha ao enviar pelo WhatsApp.";
-                return item;
-            }
-        }
-        catch (Exception)
-        {
-            item.Erro = "Falha ao enviar pelo WhatsApp.";
-            return item;
-        }
-
+        // Por enquanto o comunicado vai só pelo aplicativo: aviso na aba
+        // Avisos + notificação no celular (enviada no fim do envio).
         await _avisos.AdicionarAsync(new AvisoMorador
         {
             CondominioId = morador.CondominioId.Value,
@@ -193,18 +167,5 @@ public class ComunicadoService
             .FirstOrDefault();
 
         return string.IsNullOrEmpty(primeiro) ? "morador" : primeiro;
-    }
-
-    // Só dígitos, com DDI 55 quando vier sem.
-    private static string? NormalizarTelefone(string? whatsApp)
-    {
-        var digitos = new string((whatsApp ?? "").Where(char.IsDigit).ToArray());
-
-        if (digitos.Length is 10 or 11)
-        {
-            digitos = "55" + digitos;
-        }
-
-        return digitos.Length >= 12 ? digitos : null;
     }
 }

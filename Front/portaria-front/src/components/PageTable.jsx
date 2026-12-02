@@ -78,6 +78,7 @@ export default function PageTable({
   descricao,
   textoBotao,
   onClick,
+  acaoExtra,
   columns,
   rows,
   loading = false,
@@ -513,6 +514,7 @@ export default function PageTable({
         descricao={descricao}
         textoBotao={textoBotao}
         onClick={onClick}
+        acaoExtra={acaoExtra}
         mb={0}
       />
 

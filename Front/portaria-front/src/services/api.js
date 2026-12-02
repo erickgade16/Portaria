@@ -310,6 +310,15 @@ export async function criarCondominio(condominio) {
   });
 }
 
+// Conta de avaliação de 48 horas (somente SuperAdmin).
+export async function criarAvaliacao(dados) {
+  return requisicao("/Avaliacoes", {
+    method: "POST",
+    body: dados,
+    mensagemErro: "Não foi possível criar a conta de avaliação.",
+  });
+}
+
 export async function editarCondominio(id, condominio) {
   return requisicao(`/Condominios/${id}`, {
     method: "PUT",

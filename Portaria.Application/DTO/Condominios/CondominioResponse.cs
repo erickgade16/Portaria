@@ -20,5 +20,7 @@ public class CondominioResponse
 
     public bool Ativo { get; set; }
 
+    public DateTime? AvaliacaoExpiraEm { get; set; }
+
     public DateTime DataCadastro { get; set; }
 }

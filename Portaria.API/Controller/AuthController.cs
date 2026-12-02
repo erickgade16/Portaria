@@ -18,6 +18,12 @@ public class AuthController : ControllerBase
 {
     private const int TamanhoMinimoSenha = 6;
 
+    private const string MensagemAvaliacaoEncerrada =
+        "O período de avaliação de 48 horas terminou. Entre em contato para contratar o GadePort.";
+
+    private static bool AvaliacaoEncerrada(Condominio? condominio) =>
+        condominio?.AvaliacaoExpiraEm is { } fim && fim <= DateTime.UtcNow;
+
     private readonly PortariaDbContext _context;
     private readonly ITokenService _tokenService;
     private readonly IUsuarioLogado _usuarioLogado;
@@ -84,11 +90,17 @@ public class AuthController : ControllerBase
             return CredenciaisInvalidas();
         }
 
+        if (AvaliacaoEncerrada(usuario.Condominio))
+        {
+            return Unauthorized(new { message = MensagemAvaliacaoEncerrada });
+        }
+
         var token = _tokenService.GenerateToken(
             usuario.Id,
             usuario.CondominioId,
             usuario.Nome,
-            usuario.Perfil.ToString());
+            usuario.Perfil.ToString(),
+            validoAte: usuario.Condominio?.AvaliacaoExpiraEm);
 
         return Ok(new LoginResponse
         {
@@ -195,13 +207,20 @@ public class AuthController : ControllerBase
             return CredenciaisInvalidas();
         }
 
-        // No celular a pessoa fica logada por mais tempo (7 dias).
+        if (AvaliacaoEncerrada(usuario.Condominio))
+        {
+            return Unauthorized(new { message = MensagemAvaliacaoEncerrada });
+        }
+
+        // No celular a pessoa fica logada por mais tempo (7 dias); numa
+        // conta de avaliação, só até o fim do teste.
         var token = _tokenService.GenerateToken(
             usuario.Id,
             usuario.CondominioId,
             usuario.Nome,
             usuario.Perfil.ToString(),
-            7 * 24 * 60);
+            7 * 24 * 60,
+            usuario.Condominio?.AvaliacaoExpiraEm);
 
         return Ok(new MoradorLoginResponse
         {

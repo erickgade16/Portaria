@@ -300,6 +300,9 @@ namespace Portaria.Infrastructure.Migrations
                     b.Property<bool>("Ativo")
                         .HasColumnType("bit");
 
+                    b.Property<DateTime?>("AvaliacaoExpiraEm")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Cidade")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");

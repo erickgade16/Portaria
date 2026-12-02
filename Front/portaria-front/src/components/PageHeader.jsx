@@ -6,6 +6,7 @@ export default function PageHeader({
   descricao,
   textoBotao,
   onClick,
+  acaoExtra,
   mb = 4,
 }) {
   return (
@@ -40,6 +41,8 @@ export default function PageHeader({
         </Typography>
       </Box>
 
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+      {acaoExtra}
       {textoBotao && (
         <Button
           variant="contained"
@@ -63,6 +66,7 @@ export default function PageHeader({
           {textoBotao}
         </Button>
       )}
+      </Box>
     </Box>
   );
 }

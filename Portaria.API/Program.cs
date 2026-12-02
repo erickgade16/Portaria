@@ -94,6 +94,7 @@ builder.Services.AddScoped<ConfiguracaoCondominioService>();
 builder.Services.AddScoped<RelatorioService>();
 builder.Services.AddScoped<HistoricoAvisosService>();
 builder.Services.AddScoped<AuditoriaService>();
+builder.Services.AddScoped<AvaliacaoService>();
 
 // Troque por a implementação da Cloud API da Meta quando ela existir.
 builder.Services.AddScoped<IWhatsAppSender, WhatsAppSenderSimulado>();
