@@ -443,8 +443,8 @@ export default function Configuracoes({ onNavegar }) {
           </Typography>
 
           <Typography sx={{ color: "var(--c-muted)" }}>
-            Dados, equipe, regras de encomenda e mensagens de WhatsApp de
-            cada condomínio.
+            Dados, equipe, regras de encomenda e mensagens de cada
+            condomínio.
           </Typography>
         </Box>
 
@@ -818,7 +818,7 @@ export default function Configuracoes({ onNavegar }) {
 
               {aba === 4 && mensagens && (
                 <Secao
-                  titulo="Mensagens do WhatsApp"
+                  titulo="Mensagens"
                   descricao="Texto do lembrete de encomenda parada e uma linha fixa no final de toda mensagem enviada pela portaria."
                   acoes={
                     <Button
