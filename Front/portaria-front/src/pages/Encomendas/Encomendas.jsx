@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import {
+  Autocomplete,
   Box,
   Button,
   Dialog,
@@ -53,6 +54,20 @@ import {
   montarMensagemChegada,
   useConfiguracao,
 } from "../../utils/configuracao";
+
+const TRANSPORTADORAS = [
+  "Correios",
+  "Mercado Livre",
+  "Amazon",
+  "Shopee",
+  "Shein",
+  "Magazine Luiza",
+  "Americanas",
+  "Jadlog",
+  "Loggi",
+  "iFood",
+  "Rappi",
+];
 
 const formularioInicial = {
   apartamentoId: "",
@@ -177,7 +192,17 @@ export default function Encomendas() {
 
       const data = await buscarMoradoresDoApartamento(apartamentoId);
 
-      setMoradores(Array.isArray(data) ? data : []);
+      const lista = Array.isArray(data) ? data : [];
+      setMoradores(lista);
+
+      // Só um morador na unidade: já deixa selecionado.
+      if (lista.length === 1) {
+        setForm((anterior) =>
+          anterior.moradorId
+            ? anterior
+            : { ...anterior, moradorId: lista[0].id }
+        );
+      }
     } catch (error) {
       console.error(error);
       setErro(error?.message || "Erro ao carregar moradores.");
@@ -506,30 +531,25 @@ export default function Encomendas() {
         submitText={modoEdicao ? "Salvar alterações" : "Registrar"}
       >
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 1 }}>
-          <FormControl fullWidth required>
-            <InputLabel>Apartamento</InputLabel>
-
-            <Select
-              value={form.apartamentoId}
-              label="Apartamento"
-              onChange={(e) => alterarApartamento(e.target.value)}
-            >
-              {apartamentosAtivos.length === 0 && (
-                <MenuItem value="" disabled>
-                  Nenhum apartamento cadastrado
-                </MenuItem>
-              )}
-
-              {apartamentosAtivos.map((a) => (
-                <MenuItem key={a.id} value={a.id}>
-                  {formatarApartamento(a.bloco, a.numero, a.tipo)}
-                  {isSuperAdmin && a.nomeCondominio
-                    ? ` — ${a.nomeCondominio}`
-                    : ""}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
+          <Autocomplete
+            options={apartamentosAtivos}
+            value={
+              apartamentosAtivos.find((a) => a.id === form.apartamentoId) ??
+              null
+            }
+            onChange={(_, valor) => alterarApartamento(valor?.id ?? "")}
+            getOptionLabel={(a) =>
+              formatarApartamento(a.bloco, a.numero, a.tipo) +
+              (isSuperAdmin && a.nomeCondominio
+                ? ` — ${a.nomeCondominio}`
+                : "")
+            }
+            isOptionEqualToValue={(a, b) => a.id === b.id}
+            noOptionsText="Nenhum apartamento encontrado"
+            renderInput={(params) => (
+              <TextField {...params} label="Apartamento" required />
+            )}
+          />
 
           <FormControl
             fullWidth
@@ -564,12 +584,18 @@ export default function Encomendas() {
             </Select>
           </FormControl>
 
-          <TextField
-            label="Transportadora"
-            fullWidth
-            placeholder="Correios, Mercado Livre, Amazon..."
-            value={form.transportadora}
-            onChange={(e) => alterarCampo("transportadora", e.target.value)}
+          <Autocomplete
+            freeSolo
+            options={TRANSPORTADORAS}
+            inputValue={form.transportadora}
+            onInputChange={(_, valor) => alterarCampo("transportadora", valor)}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label="Transportadora"
+                placeholder="Escolha ou digite"
+              />
+            )}
           />
 
           <TextField

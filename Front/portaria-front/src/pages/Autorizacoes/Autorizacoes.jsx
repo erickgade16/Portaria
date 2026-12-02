@@ -112,6 +112,16 @@ const formularioInicial = () => ({
   observacao: "",
 });
 
+// Soma dias a uma data "aaaa-mm-dd" sem mexer no fuso.
+function somarDias(iso, dias) {
+  const [ano, mes, dia] = String(iso).split("-").map(Number);
+  const data = new Date(ano, mes - 1, dia + dias);
+  const dd = String(data.getDate()).padStart(2, "0");
+  const mm = String(data.getMonth() + 1).padStart(2, "0");
+
+  return `${data.getFullYear()}-${mm}-${dd}`;
+}
+
 export default function Autorizacoes() {
   const { isSuperAdmin } = useAuth();
 
@@ -502,6 +512,31 @@ export default function Autorizacoes() {
                 htmlInput: { min: formulario.validaDe },
               }}
             />
+          </Box>
+
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap", mt: -1 }}>
+            <Typography sx={{ fontSize: 13, color: "var(--c-muted)" }}>
+              Válida por:
+            </Typography>
+
+            {[
+              ["Só hoje", 0],
+              ["7 dias", 6],
+              ["30 dias", 29],
+            ].map(([rotulo, dias]) => (
+              <Chip
+                key={rotulo}
+                size="small"
+                variant="outlined"
+                label={rotulo}
+                onClick={() =>
+                  setFormulario((f) => ({
+                    ...f,
+                    validaAte: somarDias(f.validaDe, dias),
+                  }))
+                }
+              />
+            ))}
           </Box>
 
           <TextField
