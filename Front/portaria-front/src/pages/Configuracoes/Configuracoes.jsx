@@ -48,6 +48,7 @@ import {
 } from "../../utils/configuracao";
 
 import { TIPOS_CONDOMINIO } from "../../utils/unidades";
+import { buscarCep, formatarCep } from "../../utils/cep";
 
 const ABAS = ["Resumo", "Dados", "Equipe", "Regras", "Mensagens"];
 
@@ -140,6 +141,9 @@ export default function Configuracoes({ onNavegar }) {
     severity: "success",
   });
 
+  const [cep, setCep] = useState("");
+  const [buscandoCep, setBuscandoCep] = useState(false);
+
   function mostrarMensagem(message, severity = "success") {
     setSnackbar({ open: true, message, severity });
   }
@@ -181,6 +185,7 @@ export default function Configuracoes({ onNavegar }) {
           buscarUsuarios({ condominioId: id }),
         ]);
 
+      setCep("");
       setDados({
         nome: condominio.nome ?? "",
         cnpj: condominio.cnpj ?? "",
@@ -398,6 +403,35 @@ export default function Configuracoes({ onNavegar }) {
 
   function alterarDado(campo, valor) {
     setDados((atual) => ({ ...atual, [campo]: valor }));
+  }
+
+  async function aoDigitarCep(valor) {
+    const formatado = formatarCep(valor);
+    setCep(formatado);
+
+    if (formatado.replace(/\D/g, "").length !== 8) return;
+
+    setBuscandoCep(true);
+
+    try {
+      const achado = await buscarCep(formatado);
+
+      if (!achado) {
+        mostrarMensagem("CEP não encontrado.", "error");
+        return;
+      }
+
+      setDados((atual) => ({
+        ...atual,
+        endereco: achado.endereco || atual.endereco,
+        cidade: achado.cidade || atual.cidade,
+        estado: achado.estado || atual.estado,
+      }));
+    } catch {
+      mostrarMensagem("Não foi possível buscar o CEP.", "error");
+    } finally {
+      setBuscandoCep(false);
+    }
   }
 
   const condominioAtual = condominios.find((c) => c.id === condominioId);
@@ -633,6 +667,21 @@ export default function Configuracoes({ onNavegar }) {
                       value={dados.cnpj}
                       onChange={(e) => alterarDado("cnpj", e.target.value)}
                       required
+                    />
+                    <TextField
+                      label="CEP"
+                      value={cep}
+                      onChange={(e) => aoDigitarCep(e.target.value)}
+                      placeholder="00000-000"
+                      helperText={
+                        buscandoCep
+                          ? "Buscando endereço..."
+                          : "Preenche o endereço automaticamente"
+                      }
+                      slotProps={{
+                        htmlInput: { inputMode: "numeric", maxLength: 9 },
+                      }}
+                      sx={{ gridColumn: { md: "1 / -1" } }}
                     />
                     <TextField
                       label="Endereço"

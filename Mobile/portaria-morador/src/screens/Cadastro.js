@@ -4,9 +4,12 @@ import { Ionicons } from "@expo/vector-icons";
 import { buscarCondominio, solicitarCadastro } from "../api";
 import { Botao, Erro, cores, estilos, mascararTelefone, CampoSenha } from "../ui";
 import { tipoUnidade } from "../unidade";
+import { buscarCep, formatarCep } from "../cep";
 import AcessoCard, { Rotulo } from "./AcessoCard";
 
 export default function Cadastro({ voltar }) {
+  const [cep, setCep] = useState("");
+  const [buscandoCep, setBuscandoCep] = useState(false);
   const [enderecoCond, setEnderecoCond] = useState("");
   const [numeroCond, setNumeroCond] = useState("");
   const [cidadeCond, setCidadeCond] = useState("");
@@ -35,6 +38,34 @@ export default function Cadastro({ voltar }) {
       setter(valor);
       setCondominioNome("");
     };
+  }
+
+  // Digitou o CEP: preenche rua e cidade; falta só o número.
+  async function aoDigitarCep(valor) {
+    const formatado = formatarCep(valor);
+    setCep(formatado);
+
+    if (formatado.replace(/\D/g, "").length !== 8) return;
+
+    setErro("");
+    setBuscandoCep(true);
+
+    try {
+      const achado = await buscarCep(formatado);
+
+      if (!achado) {
+        setErro("CEP não encontrado.");
+        return;
+      }
+
+      if (achado.endereco) setEnderecoCond(achado.endereco);
+      if (achado.cidade) setCidadeCond(achado.cidade);
+      setCondominioNome("");
+    } catch {
+      setErro("Não foi possível buscar o CEP. Preencha o endereço manualmente.");
+    } finally {
+      setBuscandoCep(false);
+    }
   }
 
   async function procurarCondominio() {
@@ -122,6 +153,17 @@ export default function Cadastro({ voltar }) {
       subtitulo="Seu cadastro será conferido pela portaria antes de liberar o acesso."
     >
       <Erro texto={erro} />
+
+      <Rotulo texto={buscandoCep ? "CEP (buscando endereço...)" : "CEP do condomínio"} />
+      <TextInput
+        style={estilos.input}
+        keyboardType="numeric"
+        placeholder="00000-000"
+        placeholderTextColor={cores.suave}
+        maxLength={9}
+        value={cep}
+        onChangeText={aoDigitarCep}
+      />
 
       <Rotulo texto="Endereço do condomínio" />
       <TextInput

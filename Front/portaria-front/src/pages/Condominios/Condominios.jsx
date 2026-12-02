@@ -32,6 +32,7 @@ import ConfirmDialog from "../../components/ConfirmDialog";
 import StatusSwitch from "../../components/StatusSwitch";
 import AppSnackbar from "../../components/AppSnackbar";
 import { formatarDataHora } from "../../utils/perfis";
+import { buscarCep, formatarCep } from "../../utils/cep";
 
 import {
   buscarCondominios,
@@ -103,6 +104,8 @@ export default function Condominios() {
   const [condominioEditando, setCondominioEditando] =
     useState(null);
 
+  const [cep, setCep] = useState("");
+  const [buscandoCep, setBuscandoCep] = useState(false);
   const [formulario, setFormulario] =
     useState(formularioInicial);
 
@@ -229,14 +232,45 @@ export default function Condominios() {
     }
   }
 
+  async function aoDigitarCep(valor) {
+    const formatado = formatarCep(valor);
+    setCep(formatado);
+
+    if (formatado.replace(/\D/g, "").length !== 8) return;
+
+    setBuscandoCep(true);
+
+    try {
+      const achado = await buscarCep(formatado);
+
+      if (!achado) {
+        mostrarMensagem("CEP não encontrado.", "error");
+        return;
+      }
+
+      setFormulario((atual) => ({
+        ...atual,
+        endereco: achado.endereco || atual.endereco,
+        cidade: achado.cidade || atual.cidade,
+        estado: achado.estado || atual.estado,
+      }));
+    } catch {
+      mostrarMensagem("Não foi possível buscar o CEP.", "error");
+    } finally {
+      setBuscandoCep(false);
+    }
+  }
+
   function abrirNovoCondominio() {
     setCondominioEditando(null);
+    setCep("");
     setFormulario(formularioInicial);
     setModalAberto(true);
   }
 
   function abrirEdicao(condominio) {
     setCondominioEditando(condominio);
+    setCep("");
 
     setFormulario({
       nome: condominio.nome ?? "",
@@ -258,6 +292,7 @@ export default function Condominios() {
 
     setModalAberto(false);
     setCondominioEditando(null);
+    setCep("");
     setFormulario(formularioInicial);
   }
 
@@ -693,6 +728,17 @@ export default function Condominios() {
                 gap: 2,
               }}
             >
+              <TextField
+                label="CEP"
+                value={cep}
+                onChange={(event) => aoDigitarCep(event.target.value)}
+                placeholder="00000-000"
+                helperText={buscandoCep ? "Buscando endereço..." : "Preenche o endereço automaticamente"}
+                slotProps={{ htmlInput: { inputMode: "numeric", maxLength: 9 } }}
+                fullWidth
+                sx={{ gridColumn: { sm: "span 4" } }}
+              />
+
               <TextField
                 label="Endereço"
                 value={formulario.endereco}
