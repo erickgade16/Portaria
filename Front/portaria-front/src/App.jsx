@@ -140,18 +140,6 @@ function App() {
           minWidth: 0,
         }}
       >
-        {!menuAberto && (
-          <Tooltip title="Mostrar menu">
-            <IconButton
-              onClick={alternarMenu}
-              aria-label="Mostrar menu"
-              sx={{ mb: 1, ml: -1 }}
-            >
-              <MenuRoundedIcon />
-            </IconButton>
-          </Tooltip>
-        )}
-
         {tipoErro ? (
           <PaginaErro
             tipo={tipoErro}

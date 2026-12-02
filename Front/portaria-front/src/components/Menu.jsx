@@ -14,7 +14,7 @@ import {
   Tooltip,
 } from "@mui/material";
 
-import ApartmentRoundedIcon from "@mui/icons-material/ApartmentRounded";
+import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import ChevronLeftRoundedIcon from "@mui/icons-material/ChevronLeftRounded";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
 
@@ -22,6 +22,7 @@ import { useAuth } from "../context/AuthContext";
 import { obterNomePerfil } from "../utils/perfis";
 
 const drawerWidth = 260;
+const drawerWidthRecolhido = 76;
 
 export default function Menu({
   paginas = [],
@@ -32,18 +33,31 @@ export default function Menu({
   onAlternar,
 }) {
   const { usuario, logout } = useAuth();
+  const largura = aberto ? drawerWidth : drawerWidthRecolhido;
 
   return (
     <Drawer
-      variant="persistent"
-      open={aberto}
+      variant="permanent"
       sx={{
-        width: aberto ? drawerWidth : 0,
+        width: largura,
         flexShrink: 0,
         transition: "width 225ms ease",
 
         "& .MuiDrawer-paper": {
-          width: drawerWidth,
+          width: largura,
+          overflowX: "hidden",
+          transition: "width 225ms ease",
+
+          // Barra de rolagem fina e discreta, no tom do menu.
+          scrollbarWidth: "thin",
+          scrollbarColor: "#334155 transparent",
+          "&::-webkit-scrollbar": { width: 6 },
+          "&::-webkit-scrollbar-track": { background: "transparent" },
+          "&::-webkit-scrollbar-thumb": {
+            backgroundColor: "#334155",
+            borderRadius: 3,
+          },
+          "&::-webkit-scrollbar-thumb:hover": { backgroundColor: "#475569" },
           boxSizing: "border-box",
           backgroundColor: "#0F172A",
           color: "#FFFFFF",
@@ -58,59 +72,58 @@ export default function Menu({
           minHeight: 84,
           display: "flex",
           alignItems: "center",
-          px: 3,
+          justifyContent: aberto ? "flex-start" : "center",
+          px: aberto ? 3 : 0,
           py: 2.5,
           gap: 1.5,
         }}
       >
-        <Box
-          sx={{
-            width: 40,
-            height: 40,
-            borderRadius: 2,
-            backgroundColor: "#2563EB",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <ApartmentRoundedIcon />
-        </Box>
-
-        <Box sx={{ flex: 1 }}>
-          <Typography
+        <Tooltip title={aberto ? "" : "Mostrar menu"} placement="right">
+          <Box
+            component="img"
+            src="/favicon.svg"
+            alt="GadePort"
+            onClick={aberto ? undefined : onAlternar}
             sx={{
-              fontWeight: 700,
-              fontSize: 16,
-              lineHeight: 1.2,
+              width: 40,
+              height: 40,
+              borderRadius: 2,
+              border: "1px solid #334155",
+              cursor: aberto ? "default" : "pointer",
             }}
-          >
-            Portaria
-          </Typography>
-
-          <Typography
-            sx={{
-              fontSize: 12,
-              color: "#94A3B8",
-            }}
-          >
-            Gestão condominial
-          </Typography>
-        </Box>
-
-        <Tooltip title="Esconder menu">
-          <IconButton
-            onClick={onAlternar}
-            aria-label="Esconder menu"
-            size="small"
-            sx={{
-              color: "#94A3B8",
-              "&:hover": { backgroundColor: "#1E293B", color: "#FFFFFF" },
-            }}
-          >
-            <ChevronLeftRoundedIcon />
-          </IconButton>
+          />
         </Tooltip>
+
+        {aberto && (
+          <>
+            <Box sx={{ flex: 1 }}>
+              <Typography
+                sx={{
+                  fontWeight: 700,
+                  fontSize: 18,
+                  lineHeight: 1.2,
+                  letterSpacing: "-0.01em",
+                }}
+              >
+                GadePort
+              </Typography>
+            </Box>
+
+            <Tooltip title="Minimizar menu">
+              <IconButton
+                onClick={onAlternar}
+                aria-label="Minimizar menu"
+                size="small"
+                sx={{
+                  color: "#94A3B8",
+                  "&:hover": { backgroundColor: "#1E293B", color: "#FFFFFF" },
+                }}
+              >
+                <ChevronLeftRoundedIcon />
+              </IconButton>
+            </Tooltip>
+          </>
+        )}
       </Box>
 
       <Divider
@@ -123,8 +136,10 @@ export default function Menu({
 
       <Box
         sx={{
-          px: 2,
+          px: aberto ? 2 : 1.25,
           pt: 3,
+          overflowY: "auto",
+          overflowX: "hidden",
         }}
       >
         <List sx={{ p: 0 }}>
@@ -139,7 +154,11 @@ export default function Menu({
 
             return (
               <Fragment key={opcao.chave}>
-              {tituloGrupo && (
+              {tituloGrupo && !aberto && indice > 0 && (
+                <Divider sx={{ borderColor: "#1E293B", my: 1 }} />
+              )}
+
+              {tituloGrupo && aberto && (
                 <Typography
                   sx={{
                     px: 1.5,
@@ -156,6 +175,10 @@ export default function Menu({
                 </Typography>
               )}
 
+              <Tooltip
+                title={aberto ? "" : opcao.nome}
+                placement="right"
+              >
               <ListItemButton
                 selected={selecionado}
                 onClick={() =>
@@ -165,13 +188,16 @@ export default function Menu({
                   mb: 0.5,
                   borderRadius: 2,
                   minHeight: 46,
+                  justifyContent: aberto ? "flex-start" : "center",
+                  px: aberto ? 2 : 0,
 
                   color: selecionado
                     ? "#FFFFFF"
                     : "#CBD5E1",
 
                   "& .MuiListItemIcon-root": {
-                    minWidth: 40,
+                    minWidth: aberto ? 40 : 0,
+                    justifyContent: "center",
                     color: selecionado
                       ? "#FFFFFF"
                       : "#94A3B8",
@@ -204,20 +230,23 @@ export default function Menu({
                   {opcao.icone}
                 </ListItemIcon>
 
-                <ListItemText
-                  primary={opcao.nome}
-                  slotProps={{
-                    primary: {
-                      sx: {
-                        fontSize: 14,
-                        fontWeight: selecionado
-                          ? 600
-                          : 500,
+                {aberto && (
+                  <ListItemText
+                    primary={opcao.nome}
+                    slotProps={{
+                      primary: {
+                        sx: {
+                          fontSize: 14,
+                          fontWeight: selecionado
+                            ? 600
+                            : 500,
+                        },
                       },
-                    },
-                  }}
-                />
+                    }}
+                  />
+                )}
               </ListItemButton>
+              </Tooltip>
               </Fragment>
             );
           })}
@@ -226,16 +255,18 @@ export default function Menu({
 
       {/* USUÁRIO LOGADO */}
 
-      <Box sx={{ mt: "auto", p: 2 }}>
+      <Box sx={{ mt: "auto", p: aberto ? 2 : 1 }}>
         <Box
           sx={{
-            p: 1.5,
+            p: aberto ? 1.5 : 0.5,
+            py: aberto ? 1.5 : 1.5,
             display: "flex",
+            flexDirection: aberto ? "row" : "column",
             alignItems: "center",
-            gap: 1.5,
+            gap: aberto ? 1.5 : 1,
             borderRadius: 3,
-            backgroundColor: "#111C33",
-            border: "1px solid #1E293B",
+            backgroundColor: aberto ? "#111C33" : "transparent",
+            border: aberto ? "1px solid #1E293B" : "none",
           }}
         >
           <Tooltip title="Meu perfil">
@@ -260,6 +291,7 @@ export default function Menu({
             </Avatar>
           </Tooltip>
 
+          {aberto && (
           <Box sx={{ minWidth: 0, flex: 1 }}>
             <Typography
               noWrap
@@ -288,8 +320,9 @@ export default function Menu({
                 : ""}
             </Typography>
           </Box>
+          )}
 
-          <Tooltip title="Sair">
+          <Tooltip title="Sair" placement={aberto ? "bottom" : "right"}>
             <IconButton
               onClick={logout}
               aria-label="Sair"

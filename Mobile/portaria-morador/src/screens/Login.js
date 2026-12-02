@@ -48,7 +48,7 @@ export default function Login({ aoEntrar, aviso }) {
 
   return (
     <AcessoCard
-      titulo="Portaria"
+      titulo="GadePort App"
       subtitulo="Entre com seus dados para continuar."
     >
       {!!aviso && (

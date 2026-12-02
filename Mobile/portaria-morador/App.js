@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { tipoUnidade } from "./src/unidade";
 import {
   ActivityIndicator,
+  Image,
   Platform,
   Pressable,
   StatusBar,
@@ -132,23 +133,21 @@ export default function App() {
         }}
       >
         <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <View
+          <Image
+            source={require("./assets/icon.png")}
             style={{
               width: 40,
               height: 40,
               borderRadius: 8,
-              backgroundColor: cores.primaria,
-              alignItems: "center",
-              justifyContent: "center",
               marginRight: 12,
+              borderWidth: 1,
+              borderColor: "#334155",
             }}
-          >
-            <Ionicons name="business" size={22} color="#fff" />
-          </View>
+          />
 
           <View style={{ flex: 1 }}>
             <Text style={{ color: "#fff", fontWeight: "700", fontSize: 16 }}>
-              Portaria
+              GadePort App
             </Text>
             <Text style={{ color: "#94A3B8", fontSize: 12 }}>
               {[sessao.nomeCondominio, apto].filter(Boolean).join(" · ")}

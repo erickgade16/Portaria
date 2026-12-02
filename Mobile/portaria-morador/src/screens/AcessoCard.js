@@ -1,5 +1,6 @@
 import React from "react";
 import {
+  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -35,21 +36,15 @@ export default function AcessoCard({ titulo, subtitulo, children }) {
             padding: 28,
           }}
         >
-          <View
+          <Image
+            source={require("../../assets/icon.png")}
             style={{
               width: 44,
               height: 44,
               borderRadius: 8,
-              backgroundColor: cores.primaria,
-              alignItems: "center",
-              justifyContent: "center",
               marginBottom: 16,
             }}
-          >
-            <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>
-              P
-            </Text>
-          </View>
+          />
 
           <Text style={{ fontSize: 24, fontWeight: "700", color: cores.texto }}>
             {titulo}

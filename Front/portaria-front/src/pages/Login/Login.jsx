@@ -194,27 +194,17 @@ export default function Login() {
 
         <Box sx={{ mb: 3 }}>
           <Box
+            component="img"
+            src="/favicon.svg"
+            alt="GadePort"
             sx={{
               width: 44,
               height: 44,
               mb: 2,
               borderRadius: 2,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              backgroundColor: "#2563EB",
-              color: "#FFFFFF",
+              display: "block",
             }}
-          >
-            <Typography
-              sx={{
-                fontSize: 18,
-                fontWeight: 700,
-              }}
-            >
-              P
-            </Typography>
-          </Box>
+          />
 
           <Typography
             variant="h5"
@@ -224,7 +214,7 @@ export default function Login() {
               mb: 1,
             }}
           >
-            Portaria
+            GadePort
           </Typography>
 
           <Typography
