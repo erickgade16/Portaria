@@ -30,6 +30,10 @@ namespace Portaria.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Andar")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<bool>("Ativo")
                         .HasColumnType("bit");
 
@@ -40,10 +44,22 @@ namespace Portaria.Infrastructure.Migrations
                     b.Property<int>("CondominioId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Lote")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("NomeLoja")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
                     b.Property<string>("Numero")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Ocupante")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
 
                     b.Property<int>("Tipo")
                         .ValueGeneratedOnAdd()
@@ -564,6 +580,9 @@ namespace Portaria.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Andar")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Bloco")
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
@@ -582,6 +601,9 @@ namespace Portaria.Infrastructure.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
+                    b.Property<string>("Lote")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Motivo")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
@@ -591,10 +613,16 @@ namespace Portaria.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NomeLoja")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("NumeroApartamento")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Ocupante")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("RespondidaPorId")
                         .HasColumnType("int");
