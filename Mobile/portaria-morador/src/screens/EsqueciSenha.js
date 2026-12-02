@@ -2,7 +2,14 @@ import React, { useState } from "react";
 import { Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { redefinirSenha } from "../api";
-import { Botao, Erro, cores, estilos, mascararTelefone } from "../ui";
+import {
+  Botao,
+  CampoSenha,
+  Erro,
+  cores,
+  estilos,
+  mascararTelefone,
+} from "../ui";
 import AcessoCard, { Rotulo } from "./AcessoCard";
 
 export default function EsqueciSenha({ emailInicial, voltar }) {
@@ -88,17 +95,13 @@ export default function EsqueciSenha({ emailInicial, voltar }) {
       />
 
       <Rotulo texto="Nova senha" />
-      <TextInput
-        style={estilos.input}
-        secureTextEntry
+      <CampoSenha
         value={senha}
         onChangeText={setSenha}
       />
 
       <Rotulo texto="Confirmar nova senha" />
-      <TextInput
-        style={estilos.input}
-        secureTextEntry
+      <CampoSenha
         value={confirmar}
         onChangeText={setConfirmar}
         onSubmitEditing={enviar}

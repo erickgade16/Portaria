@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { entrar } from "../api";
-import { Botao, Erro, cores, estilos } from "../ui";
+import { Botao, Erro, cores, estilos, CampoSenha } from "../ui";
 import AcessoCard, { Rotulo } from "./AcessoCard";
 import Cadastro from "./Cadastro";
 import EsqueciSenha from "./EsqueciSenha";
@@ -90,9 +90,7 @@ export default function Login({ aoEntrar, aviso }) {
       />
 
       <Rotulo texto="Senha" />
-      <TextInput
-        style={estilos.input}
-        secureTextEntry
+      <CampoSenha
         value={senha}
         onChangeText={setSenha}
         onSubmitEditing={enviar}

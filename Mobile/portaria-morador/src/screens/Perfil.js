@@ -12,6 +12,7 @@ import {
   formatarHora,
   formatarTelefone,
   mascararTelefone,
+  CampoSenha,
 } from "../ui";
 import { Rotulo } from "./AcessoCard";
 
@@ -271,9 +272,7 @@ export default function Perfil({ sessao, sair, tema, alternarTema }) {
           />
 
           <Rotulo texto="Senha atual" />
-          <TextInput
-            style={estilos.input}
-            secureTextEntry
+          <CampoSenha
             value={senhaEmail}
             onChangeText={setSenhaEmail}
           />
@@ -292,25 +291,19 @@ export default function Perfil({ sessao, sair, tema, alternarTema }) {
           <Text style={[estilos.titulo, { marginBottom: 12 }]}>Alterar senha</Text>
 
           <Rotulo texto="Senha atual" />
-          <TextInput
-            style={estilos.input}
-            secureTextEntry
+          <CampoSenha
             value={senhaAtual}
             onChangeText={setSenhaAtual}
           />
 
           <Rotulo texto="Nova senha" />
-          <TextInput
-            style={estilos.input}
-            secureTextEntry
+          <CampoSenha
             value={novaSenha}
             onChangeText={setNovaSenha}
           />
 
           <Rotulo texto="Confirmar nova senha" />
-          <TextInput
-            style={estilos.input}
-            secureTextEntry
+          <CampoSenha
             value={confirmar}
             onChangeText={setConfirmar}
           />

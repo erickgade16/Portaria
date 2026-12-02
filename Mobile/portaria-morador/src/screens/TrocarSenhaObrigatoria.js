@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { Pressable, Text, TextInput } from "react-native";
+import { Pressable, Text } from "react-native";
 import { alterarSenha } from "../api";
-import { Botao, Erro, cores, estilos } from "../ui";
+import { Botao, Erro, cores, estilos, CampoSenha } from "../ui";
 import AcessoCard, { Rotulo } from "./AcessoCard";
 
 // Primeiro acesso: a portaria definiu a senha do morador, então ele cria a
@@ -49,9 +49,7 @@ export default function TrocarSenhaObrigatoria({
       {!senhaProvisoria && (
         <>
           <Rotulo texto="Senha provisória" />
-          <TextInput
-            style={estilos.input}
-            secureTextEntry
+          <CampoSenha
             value={senhaAtual}
             onChangeText={setSenhaAtual}
           />
@@ -59,17 +57,13 @@ export default function TrocarSenhaObrigatoria({
       )}
 
       <Rotulo texto="Nova senha" />
-      <TextInput
-        style={estilos.input}
-        secureTextEntry
+      <CampoSenha
         value={novaSenha}
         onChangeText={setNovaSenha}
       />
 
       <Rotulo texto="Confirmar nova senha" />
-      <TextInput
-        style={estilos.input}
-        secureTextEntry
+      <CampoSenha
         value={confirmar}
         onChangeText={setConfirmar}
         onSubmitEditing={salvar}

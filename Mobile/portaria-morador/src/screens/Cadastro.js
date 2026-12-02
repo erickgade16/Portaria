@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { buscarCondominio, solicitarCadastro } from "../api";
-import { Botao, Erro, cores, estilos, mascararTelefone } from "../ui";
+import { Botao, Erro, cores, estilos, mascararTelefone, CampoSenha } from "../ui";
 import { tipoUnidade } from "../unidade";
 import AcessoCard, { Rotulo } from "./AcessoCard";
 
@@ -243,17 +243,13 @@ export default function Cadastro({ voltar }) {
       )}
 
       <Rotulo texto="Senha" />
-      <TextInput
-        style={estilos.input}
-        secureTextEntry
+      <CampoSenha
         value={senha}
         onChangeText={setSenha}
       />
 
       <Rotulo texto="Confirmar senha" />
-      <TextInput
-        style={estilos.input}
-        secureTextEntry
+      <CampoSenha
         value={confirmar}
         onChangeText={setConfirmar}
       />

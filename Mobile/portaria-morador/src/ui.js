@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
   Text,
+  TextInput,
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -399,4 +400,41 @@ export function mascararTelefone(valor) {
   if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
 
   return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+}
+
+// Campo de senha com o olho para mostrar/esconder o que foi digitado.
+export function CampoSenha(props) {
+  const [visivel, setVisivel] = useState(false);
+
+  return (
+    <View style={{ justifyContent: "center" }}>
+      <TextInput
+        autoCapitalize="none"
+        autoCorrect={false}
+        placeholderTextColor={cores.suave}
+        {...props}
+        secureTextEntry={!visivel}
+        style={[estilos.input, { paddingRight: 48 }]}
+      />
+
+      <Pressable
+        onPress={() => setVisivel((v) => !v)}
+        hitSlop={10}
+        accessibilityLabel={visivel ? "Esconder senha" : "Mostrar senha"}
+        style={{
+          position: "absolute",
+          right: 14,
+          top: 0,
+          bottom: 12,
+          justifyContent: "center",
+        }}
+      >
+        <Ionicons
+          name={visivel ? "eye-off-outline" : "eye-outline"}
+          size={22}
+          color={cores.suave}
+        />
+      </Pressable>
+    </View>
+  );
 }
