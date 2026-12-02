@@ -1,5 +1,7 @@
 ﻿import { useEffect, useState } from "react";
 import { Box, IconButton, Tooltip } from "@mui/material";
+import { keyframes } from "@mui/material/styles";
+import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 
 import Menu from "./components/Menu";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -27,6 +29,11 @@ import Auditoria from "./pages/Auditoria/Auditoria";
 import { useAuth } from "./context/AuthContext";
 import { obterPaginasDoPerfil } from "./config/paginas";
 
+const giro = keyframes`
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+`;
+
 const COMPONENTES = {
   inicio: Inicio,
   encomendas: Encomendas,
@@ -52,6 +59,16 @@ function App() {
   const { autenticado, perfil, logout } = useAuth();
 
   const [paginaAtual, setPaginaAtual] = useState(null);
+
+  // Recarregar a tela: remonta a página atual, que busca os dados de novo.
+  const [recarga, setRecarga] = useState(0);
+  const [girando, setGirando] = useState(false);
+
+  function recarregar() {
+    setRecarga((n) => n + 1);
+    setGirando(true);
+    setTimeout(() => setGirando(false), 700);
+  }
 
   // Menu lateral recolhível; a escolha fica guardada neste navegador.
   const [menuAberto, setMenuAberto] = useState(() => {
@@ -164,8 +181,33 @@ function App() {
           />
         ) : (
           <ErrorBoundary resetKey={chaveAtiva} onInicio={irParaInicio}>
-            <Pagina onNavegar={setPaginaAtual} />
+            <Pagina key={recarga} onNavegar={setPaginaAtual} />
           </ErrorBoundary>
+        )}
+
+        {!tipoErro && (
+          <Tooltip title="Recarregar tela" placement="left">
+            <IconButton
+              onClick={recarregar}
+              aria-label="Recarregar tela"
+              sx={{
+                position: "fixed",
+                right: 24,
+                bottom: 24,
+                zIndex: 1100,
+                width: 44,
+                height: 44,
+                color: "#fff",
+                backgroundColor: "#2563EB",
+                boxShadow: "0 4px 14px rgba(37, 99, 235, 0.35)",
+                "&:hover": { backgroundColor: "#1D4ED8" },
+              }}
+            >
+              <RefreshRoundedIcon
+                sx={{ animation: girando ? `${giro} 0.7s ease` : "none" }}
+              />
+            </IconButton>
+          </Tooltip>
         )}
       </Box>
     </Box>
