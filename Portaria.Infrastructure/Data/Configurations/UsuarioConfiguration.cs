@@ -34,6 +34,10 @@ public class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
         builder.Property(x => x.Ativo)
             .IsRequired();
 
+        builder.Property(x => x.DeveTrocarSenha)
+            .IsRequired()
+            .HasDefaultValue(false);
+
         builder.Property(x => x.DataCadastro)
             .IsRequired();
 

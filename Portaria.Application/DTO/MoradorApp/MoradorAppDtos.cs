@@ -21,6 +21,9 @@ public class MoradorLoginResponse
     public string? NumeroApartamento { get; set; }
 
     public TipoUnidade? TipoUnidade { get; set; }
+
+    // Senha definida pela portaria: o app pede para criar a própria senha.
+    public bool DeveTrocarSenha { get; set; }
 }
 
 public class MoradorPerfilResponse

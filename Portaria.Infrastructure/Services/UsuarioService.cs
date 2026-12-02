@@ -168,7 +168,11 @@ public class UsuarioService
 
             Perfil = request.Perfil,
             Ativo = true,
-            DataCadastro = DateTime.UtcNow
+            DataCadastro = DateTime.UtcNow,
+
+            // Senha definida pela portaria: o morador troca no 1º acesso.
+            DeveTrocarSenha = request.Perfil == PerfilUsuario.Morador &&
+                !string.IsNullOrEmpty(request.Senha)
         };
 
         // Morador só acessa o aplicativo se tiver e-mail e senha.
@@ -278,6 +282,9 @@ public class UsuarioService
             usuario.SenhaHash = _passwordHasher.HashPassword(
                 usuario,
                 request.Senha);
+
+            // A portaria definiu uma senha nova: o morador troca no próximo acesso.
+            usuario.DeveTrocarSenha = true;
         }
 
         var atualizado =

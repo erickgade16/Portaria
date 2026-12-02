@@ -203,7 +203,15 @@ public class MoradorAppService
             throw new ArgumentException("A senha atual está incorreta.");
         }
 
+        if (usuario.DeveTrocarSenha &&
+            request.NovaSenha == request.SenhaAtual)
+        {
+            throw new ArgumentException(
+                "Escolha uma senha diferente da senha provisória.");
+        }
+
         usuario.SenhaHash = _hasher.HashPassword(usuario, request.NovaSenha);
+        usuario.DeveTrocarSenha = false;
 
         await _context.SaveChangesAsync();
     }

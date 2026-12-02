@@ -18,6 +18,10 @@ public class Usuario
 
     public bool Ativo { get; set; } = true;
 
+    // Morador com senha definida pela portaria: precisa criar a própria
+    // senha no primeiro acesso ao aplicativo.
+    public bool DeveTrocarSenha { get; set; }
+
     public PerfilUsuario Perfil { get; set; }
 
     public DateTime DataCadastro { get; set; } = DateTime.UtcNow;

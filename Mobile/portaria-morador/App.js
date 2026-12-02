@@ -21,6 +21,7 @@ import {
 import { aplicarTema, cores } from "./src/ui";
 import Login from "./src/screens/Login";
 import Splash from "./src/screens/Splash";
+import TrocarSenhaObrigatoria from "./src/screens/TrocarSenhaObrigatoria";
 import Inicio from "./src/screens/Inicio";
 import Perfil from "./src/screens/Perfil";
 import Encomendas from "./src/screens/Encomendas";
@@ -48,6 +49,8 @@ export default function App() {
   const [sessao, setSessao] = useState(null);
   const [iniciando, setIniciando] = useState(true);
   const [splashVisto, setSplashVisto] = useState(false);
+  // Senha digitada no login, só em memória: usada no 1º acesso (senha provisória).
+  const [senhaProvisoria, setSenhaProvisoria] = useState(null);
   const [aba, setAba] = useState("inicio");
   const [avisoLogin, setAvisoLogin] = useState("");
   const [tema, setTema] = useState("claro");
@@ -115,7 +118,8 @@ export default function App() {
     })();
   }, []);
 
-  async function aoEntrar(nova) {
+  async function aoEntrar(nova, senhaDigitada) {
+    setSenhaProvisoria(nova.deveTrocarSenha ? senhaDigitada : null);
     definirToken(nova.token);
     await salvarSessao(nova);
     setAba("inicio");
@@ -129,6 +133,23 @@ export default function App() {
 
   if (!sessao) {
     return <Login aoEntrar={aoEntrar} aviso={avisoLogin} />;
+  }
+
+  // A portaria definiu a senha: o morador cria a própria antes de usar o app.
+  if (sessao.deveTrocarSenha) {
+    return (
+      <TrocarSenhaObrigatoria
+        senhaProvisoria={senhaProvisoria}
+        aoConcluir={async () => {
+          const atualizada = { ...sessao, deveTrocarSenha: false };
+
+          await salvarSessao(atualizada);
+          setSenhaProvisoria(null);
+          setSessao(atualizada);
+        }}
+        sair={sairManual}
+      />
+    );
   }
 
   const apto = [

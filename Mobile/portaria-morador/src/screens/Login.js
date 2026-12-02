@@ -38,7 +38,7 @@ export default function Login({ aoEntrar, aviso }) {
     try {
       setCarregando(true);
       const sessao = await entrar(email.trim(), senha);
-      await aoEntrar(sessao);
+      await aoEntrar(sessao, senha);
     } catch (e) {
       setErro(e.message);
     } finally {

@@ -214,7 +214,7 @@ function App() {
                   sx={{
                     width: 44,
                     height: 44,
-                    color: modo === "dark" ? "#FBBF24" : "#475569",
+                    color: "var(--c-muted)",
                     backgroundColor: "var(--c-surface)",
                     border: "1px solid var(--c-border)",
                     boxShadow: "0 4px 14px rgba(15, 23, 42, 0.12)",
