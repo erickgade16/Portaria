@@ -42,6 +42,10 @@ public class PortariaDbContext : DbContext
     public DbSet<PagamentoAssinatura> PagamentosAssinatura =>
         Set<PagamentoAssinatura>();
 
+    public DbSet<EspacoComum> Espacos => Set<EspacoComum>();
+
+    public DbSet<ReservaEspaco> Reservas => Set<ReservaEspaco>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

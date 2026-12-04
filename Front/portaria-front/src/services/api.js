@@ -697,3 +697,71 @@ export async function buscarOpcoesAuditoria() {
     mensagemErro: "Não foi possível buscar as opções da auditoria.",
   });
 }
+
+// ---------------------------------------------------------------
+// Reservas de áreas comuns
+// ---------------------------------------------------------------
+
+export async function buscarReservas() {
+  return requisicao("/Reservas", {
+    mensagemErro: "Não foi possível buscar as reservas.",
+  });
+}
+
+export async function buscarEspacos() {
+  return requisicao("/Reservas/espacos", {
+    mensagemErro: "Não foi possível buscar os espaços.",
+  });
+}
+
+function corpoEspaco(d) {
+  return {
+    condominioId: numeroOuNull(d.condominioId),
+    nome: String(d.nome ?? "").trim(),
+    capacidade: numeroOuNull(d.capacidade),
+    regras: textoOuNull(d.regras),
+    horaAbertura: d.horaAbertura,
+    horaFechamento: d.horaFechamento,
+    antecedenciaMinimaHoras: Number(d.antecedenciaMinimaHoras) || 0,
+    ativo: Boolean(d.ativo),
+  };
+}
+
+export async function criarEspaco(dados) {
+  return requisicao("/Reservas/espacos", {
+    method: "POST",
+    body: corpoEspaco(dados),
+    mensagemErro: "Não foi possível salvar o espaço.",
+  });
+}
+
+export async function atualizarEspaco(id, dados) {
+  return requisicao(`/Reservas/espacos/${id}`, {
+    method: "PUT",
+    body: corpoEspaco(dados),
+    mensagemErro: "Não foi possível salvar o espaço.",
+  });
+}
+
+export async function aprovarReserva(id) {
+  return requisicao(`/Reservas/${id}/aprovar`, {
+    method: "POST",
+    mensagemErro: "Não foi possível aprovar a reserva.",
+  });
+}
+
+export async function recusarReserva(id, motivo) {
+  return requisicao(`/Reservas/${id}/recusar`, {
+    method: "POST",
+    body: { motivo: textoOuNull(motivo) },
+    mensagemErro: "Não foi possível recusar a reserva.",
+  });
+}
+
+export async function cancelarReservaPelaEquipe(id, motivo) {
+  return requisicao(`/Reservas/${id}/cancelar`, {
+    method: "POST",
+    body: { motivo: textoOuNull(motivo) },
+    mensagemErro: "Não foi possível cancelar a reserva.",
+  });
+}

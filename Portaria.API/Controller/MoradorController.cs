@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Portaria.Application.DTO.Autorizacoes;
 using Portaria.Application.DTO.MoradorApp;
+using Portaria.Application.DTO.Reservas;
 using Portaria.Infrastructure.Services;
 
 namespace Portaria.API.Controllers;
@@ -15,13 +16,16 @@ public class MoradorController : ControllerBase
 {
     private readonly MoradorAppService _app;
     private readonly AutorizacaoEntradaService _autorizacoes;
+    private readonly ReservaEspacoService _reservas;
 
     public MoradorController(
         MoradorAppService app,
-        AutorizacaoEntradaService autorizacoes)
+        AutorizacaoEntradaService autorizacoes,
+        ReservaEspacoService reservas)
     {
         _app = app;
         _autorizacoes = autorizacoes;
+        _reservas = reservas;
     }
 
     [HttpGet("perfil")]
@@ -126,6 +130,58 @@ public class MoradorController : ControllerBase
 
             return cancelada is null
                 ? NotFound(new { message = "Autorização não encontrada." })
+                : Ok(cancelada);
+        });
+    }
+
+    [HttpGet("espacos")]
+    public async Task<IActionResult> Espacos()
+    {
+        return await Executar(async () =>
+            Ok(await _reservas.ListarEspacosDoMoradorAsync()));
+    }
+
+    [HttpGet("espacos/{id:int}/disponibilidade")]
+    public async Task<IActionResult> Disponibilidade(int id, [FromQuery] DateTime data)
+    {
+        return await Executar(async () =>
+        {
+            var d = await _reservas.DisponibilidadeAsync(id, data);
+
+            return d is null
+                ? NotFound(new { message = "Espaço não encontrado." })
+                : Ok(d);
+        });
+    }
+
+    [HttpGet("reservas")]
+    public async Task<IActionResult> Reservas()
+    {
+        return await Executar(async () =>
+            Ok(await _reservas.ListarDoMoradorAsync()));
+    }
+
+    [HttpPost("reservas")]
+    public async Task<IActionResult> CriarReserva(
+        [FromBody] CriarReservaRequest request)
+    {
+        return await Executar(async () =>
+        {
+            var criada = await _reservas.CriarComoMoradorAsync(request);
+
+            return StatusCode(StatusCodes.Status201Created, criada);
+        });
+    }
+
+    [HttpPost("reservas/{id:int}/cancelar")]
+    public async Task<IActionResult> CancelarReserva(int id)
+    {
+        return await Executar(async () =>
+        {
+            var cancelada = await _reservas.CancelarComoMoradorAsync(id);
+
+            return cancelada is null
+                ? NotFound(new { message = "Reserva não encontrada." })
                 : Ok(cancelada);
         });
     }

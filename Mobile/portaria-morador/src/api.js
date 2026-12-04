@@ -131,3 +131,19 @@ export const redefinirSenha = (dados) =>
     { method: "POST", body: JSON.stringify(dados) },
     false
   );
+
+// ----- Reservas de áreas comuns -----
+
+export const buscarEspacos = () => requisicao("/Morador/espacos");
+export const buscarDisponibilidade = (id, data) =>
+  requisicao(`/Morador/espacos/${id}/disponibilidade?data=${data}`);
+export const buscarReservas = () => requisicao("/Morador/reservas");
+
+export const criarReserva = (dados) =>
+  requisicao("/Morador/reservas", {
+    method: "POST",
+    body: JSON.stringify(dados),
+  });
+
+export const cancelarReserva = (id) =>
+  requisicao(`/Morador/reservas/${id}/cancelar`, { method: "POST" });

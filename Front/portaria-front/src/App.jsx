@@ -27,6 +27,7 @@ import Configuracoes from "./pages/Configuracoes/Configuracoes";
 import Relatorios from "./pages/Relatorios/Relatorios";
 import Perfil from "./pages/Perfil/Perfil";
 import Auditoria from "./pages/Auditoria/Auditoria";
+import Reservas from "./pages/Reservas/Reservas";
 
 import { useAuth } from "./context/AuthContext";
 import { useModoCor } from "./theme/ModoCor";
@@ -48,6 +49,7 @@ const COMPONENTES = {
   condominios: Condominios,
   planos: Planos,
   autorizacoes: Autorizacoes,
+  reservas: Reservas,
   solicitacoes: Solicitacoes,
   configuracoes: Configuracoes,
   relatorios: Relatorios,
