@@ -29,32 +29,54 @@ const STATUS = {
 };
 
 // Código de 4 dígitos que o morador diz na portaria ao retirar.
+// Começa escondido; o olho mostra ou esconde.
 function CodigoRetirada({ codigo, grande }) {
+  const [visivel, setVisivel] = useState(false);
+
   return (
     <View
       style={{
         backgroundColor: cores.primariaClara,
         borderColor: cores.bordaInfo,
         borderWidth: 1,
-        borderRadius: 10,
-        padding: grande ? 16 : 10,
+        borderRadius: 12,
+        paddingVertical: grande ? 18 : 12,
+        paddingHorizontal: 14,
         alignItems: "center",
         marginTop: grande ? 16 : 12,
       }}
     >
-      <Text style={{ color: cores.suave, fontSize: 12 }}>
-        Código de retirada
-      </Text>
+      <View style={{ flexDirection: "row", alignItems: "center" }}>
+        <Text style={{ color: cores.suave, fontSize: 12, letterSpacing: 0.4 }}>
+          Código de retirada
+        </Text>
+
+        <Pressable
+          onPress={() => setVisivel((v) => !v)}
+          hitSlop={16}
+          accessibilityLabel={visivel ? "Esconder código" : "Mostrar código"}
+          style={{ marginLeft: 12, padding: 4 }}
+        >
+          <Ionicons
+            name={visivel ? "eye-off-outline" : "eye-outline"}
+            size={28}
+            color={cores.suave}
+          />
+        </Pressable>
+      </View>
+
       <Text
         style={{
-          color: cores.primariaEscura,
-          fontSize: grande ? 40 : 26,
-          fontWeight: "800",
-          letterSpacing: grande ? 12 : 8,
-          marginTop: 2,
+          color: cores.texto,
+          fontSize: grande ? 38 : 26,
+          fontWeight: "700",
+          letterSpacing: grande ? 10 : 6,
+          marginTop: 4,
+          // O espaçamento deixa um vazio no fim do texto; compensa.
+          paddingLeft: grande ? 10 : 6,
         }}
       >
-        {codigo}
+        {visivel ? codigo : "••••"}
       </Text>
     </View>
   );

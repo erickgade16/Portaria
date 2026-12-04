@@ -1,4 +1,4 @@
-import { Box, IconButton, Snackbar, Typography } from "@mui/material";
+import { Box, IconButton, Slide, Snackbar, Typography } from "@mui/material";
 
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import ErrorRoundedIcon from "@mui/icons-material/ErrorRounded";
@@ -13,6 +13,21 @@ const TIPOS = {
   info: { cor: "#60A5FA", Icone: InfoRoundedIcon },
 };
 
+// Desliza suave de cima ao entrar e sai rápido.
+function Entrada(props) {
+  return (
+    <Slide
+      {...props}
+      direction="down"
+      easing={{
+        enter: "cubic-bezier(0.22, 1, 0.36, 1)",
+        exit: "cubic-bezier(0.4, 0, 1, 1)",
+      }}
+      timeout={{ enter: 400, exit: 200 }}
+    />
+  );
+}
+
 export default function AppSnackbar({
   open,
   message,
@@ -24,12 +39,13 @@ export default function AppSnackbar({
   return (
     <Snackbar
       open={open}
-      autoHideDuration={severity === "error" ? 7000 : 4500}
+      autoHideDuration={severity === "error" ? 7000 : 4000}
       onClose={(evento, motivo) => {
         // Clicar fora da caixa não fecha o aviso.
         if (motivo === "clickaway") return;
         onClose?.(evento, motivo);
       }}
+      slots={{ transition: Entrada }}
       anchorOrigin={{
         vertical: "top",
         horizontal: "center",
@@ -47,8 +63,8 @@ export default function AppSnackbar({
           pl: 2,
           pr: 1,
           backgroundColor: "#0F172A",
-          borderRadius: 999,
-          boxShadow: "0 8px 24px rgba(15, 23, 42, 0.25)",
+          borderRadius: 3,
+          boxShadow: "0 10px 30px rgba(15, 23, 42, 0.25)",
         }}
       >
         <Icone sx={{ fontSize: 22, color: cor, flexShrink: 0 }} />
