@@ -12,6 +12,14 @@ public class ComunicadoConfiguration : IEntityTypeConfiguration<Comunicado>
         builder.HasKey(x => x.Id);
 
         builder.Property(x => x.DataEnvio).IsRequired();
+        builder.Property(x => x.Mensagem).IsRequired().HasMaxLength(1500);
+
+        builder.HasOne(x => x.EnviadoPor)
+            .WithMany()
+            .HasForeignKey(x => x.EnviadoPorId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasIndex(x => new { x.CondominioId, x.DataEnvio });
     }
 }
 

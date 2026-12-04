@@ -1,5 +1,7 @@
 using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore;
 using Portaria.Application.DTO.Comunicados;
+using Portaria.Application.DTO.MoradorApp;
 using Portaria.Application.Interfaces;
 using Portaria.Domain.Entities;
 using Portaria.Infrastructure.Data;
@@ -92,22 +94,20 @@ public class ComunicadoService
         // Valida os anexos antes de enviar para qualquer morador.
         var anexos = LerAnexos(request.Anexos);
 
-        int? comunicadoId = null;
-
-        if (anexos.Count > 0)
+        // Registro do envio: alimenta o histórico e guarda os anexos.
+        var comunicado = new Comunicado
         {
-            var comunicado = new Comunicado
-            {
-                EnviadoPorId = _usuarioLogado.UsuarioId,
-                DataEnvio = DateTime.UtcNow,
-                Anexos = anexos
-            };
+            CondominioId = _usuarioLogado.CondominioId,
+            EnviadoPorId = _usuarioLogado.UsuarioId,
+            Mensagem = mensagem,
+            DataEnvio = DateTime.UtcNow,
+            Anexos = anexos
+        };
 
-            _context.Comunicados.Add(comunicado);
-            await _context.SaveChangesAsync();
+        _context.Comunicados.Add(comunicado);
+        await _context.SaveChangesAsync();
 
-            comunicadoId = comunicado.Id;
-        }
+        var comunicadoId = (int?)comunicado.Id;
 
         var enviadosIds = new List<int>();
 
@@ -143,6 +143,10 @@ public class ComunicadoService
 
         resposta.Enviados = resposta.Resultados.Count(r => r.Sucesso);
         resposta.Falhas = resposta.Total - resposta.Enviados;
+
+        comunicado.TotalEnviados = resposta.Enviados;
+        comunicado.TotalFalhas = resposta.Falhas;
+        await _context.SaveChangesAsync();
 
         return resposta;
     }
@@ -191,6 +195,89 @@ public class ComunicadoService
 
         item.Sucesso = true;
         return item;
+    }
+
+    // Histórico: um item por envio, do mais recente para o mais antigo.
+    public async Task<List<ComunicadoHistoricoItem>> ListarAsync()
+    {
+        var origem = _context.Comunicados.AsNoTracking().AsQueryable();
+
+        if (!EhSuperAdmin)
+        {
+            origem = origem.Where(
+                x => x.CondominioId == _usuarioLogado.CondominioId);
+        }
+
+        var envios = await origem
+            .OrderByDescending(x => x.DataEnvio)
+            .Take(200)
+            .Select(x => new
+            {
+                x.Id,
+                x.DataEnvio,
+                EnviadoPor = x.EnviadoPor.Nome,
+                x.Mensagem,
+                x.TotalEnviados,
+                x.TotalFalhas
+            })
+            .ToListAsync();
+
+        var ids = envios.Select(x => x.Id).ToList();
+
+        var anexos = ids.Count == 0
+            ? new List<(int ComunicadoId, ComunicadoAnexoInfo Info)>()
+            : (await _context.ComunicadoAnexos
+                    .AsNoTracking()
+                    .Where(a => ids.Contains(a.ComunicadoId))
+                    .OrderBy(a => a.Ordem)
+                    .Select(a => new { a.Id, a.ComunicadoId, a.Nome, a.Tipo })
+                    .ToListAsync())
+                .Select(a => (
+                    ComunicadoId: a.ComunicadoId,
+                    Info: new ComunicadoAnexoInfo
+                    {
+                        Id = a.Id,
+                        Nome = a.Nome,
+                        Tipo = a.Tipo
+                    }))
+                .ToList();
+
+        return envios.Select(x => new ComunicadoHistoricoItem
+        {
+            Id = x.Id,
+            DataEnvio = x.DataEnvio,
+            EnviadoPor = x.EnviadoPor,
+            Mensagem = x.Mensagem,
+            Enviados = x.TotalEnviados,
+            Falhas = x.TotalFalhas,
+            Anexos = anexos
+                .Where(a => a.ComunicadoId == x.Id)
+                .Select(a => a.Info)
+                .ToList()
+        }).ToList();
+    }
+
+    // Conteúdo de um anexo, para a equipe rever o que foi enviado.
+    public async Task<AnexoArquivoResponse?> ObterAnexoAsync(int anexoId)
+    {
+        var anexo = await _context.ComunicadoAnexos
+            .AsNoTracking()
+            .Include(a => a.Comunicado)
+            .FirstOrDefaultAsync(a => a.Id == anexoId);
+
+        if (anexo == null ||
+            (!EhSuperAdmin &&
+             anexo.Comunicado.CondominioId != _usuarioLogado.CondominioId))
+        {
+            return null;
+        }
+
+        return new AnexoArquivoResponse
+        {
+            Nome = anexo.Nome,
+            Tipo = anexo.Tipo,
+            Base64 = Convert.ToBase64String(anexo.Conteudo)
+        };
     }
 
     // Aceita fotos JPG/PNG e PDF; confere pelo conteúdo, não pelo nome.

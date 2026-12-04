@@ -628,6 +628,18 @@ export async function excluirPagamentoAssinatura(pagamentoId) {
   });
 }
 
+export async function buscarComunicados() {
+  return requisicao("/Comunicados", {
+    mensagemErro: "Não foi possível carregar o histórico.",
+  });
+}
+
+export async function buscarAnexoComunicado(id) {
+  return requisicao(`/Comunicados/anexos/${id}`, {
+    mensagemErro: "Não foi possível abrir o anexo.",
+  });
+}
+
 export async function enviarComunicado({ moradorIds, mensagem, anexos = [] }) {
   return requisicao("/Comunicados", {
     method: "POST",

@@ -9,8 +9,11 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  IconButton,
   MenuItem,
   Paper,
+  Tab,
+  Tabs,
   TextField,
   ToggleButton,
   ToggleButtonGroup,
@@ -18,6 +21,7 @@ import {
   Typography,
 } from "@mui/material";
 
+import VisibilityRoundedIcon from "@mui/icons-material/VisibilityRounded";
 import SendRoundedIcon from "@mui/icons-material/SendRounded";
 import AttachFileRoundedIcon from "@mui/icons-material/AttachFileRounded";
 import PhotoCameraRoundedIcon from "@mui/icons-material/PhotoCameraRounded";
@@ -27,8 +31,13 @@ import PageTable from "../../components/PageTable";
 import AppSnackbar from "../../components/AppSnackbar";
 
 import { useAuth } from "../../context/AuthContext";
-import { buscarUsuarios, enviarComunicado } from "../../services/api";
-import { formatarApartamento } from "../../utils/perfis";
+import {
+  buscarAnexoComunicado,
+  buscarComunicados,
+  buscarUsuarios,
+  enviarComunicado,
+} from "../../services/api";
+import { formatarApartamento, formatarDataHora } from "../../utils/perfis";
 import { adicionarRodape, useConfiguracao } from "../../utils/configuracao";
 
 const LIMITE_MENSAGEM = 1000;
@@ -155,6 +164,13 @@ export default function Comunicados() {
   const [mensagem, setMensagem] = useState("");
   const [anexos, setAnexos] = useState([]);
   const [fotoAberta, setFotoAberta] = useState(null);
+
+  // Histórico: um item por envio.
+  const [aba, setAba] = useState("novo");
+  const [historico, setHistorico] = useState([]);
+  const [carregandoHistorico, setCarregandoHistorico] = useState(false);
+  const [detalhe, setDetalhe] = useState(null);
+  const [abrindoAnexo, setAbrindoAnexo] = useState(null);
   const [blocoFiltro, setBlocoFiltro] = useState("todos");
   const [busca, setBusca] = useState("");
 
@@ -198,6 +214,49 @@ export default function Comunicados() {
 
     carregar();
   }, []);
+
+  async function carregarHistorico() {
+    try {
+      setCarregandoHistorico(true);
+
+      const lista = await buscarComunicados();
+
+      setHistorico(Array.isArray(lista) ? lista : []);
+    } catch (error) {
+      mostrarMensagem(
+        error?.message || "Erro ao carregar o histórico.",
+        "error"
+      );
+    } finally {
+      setCarregandoHistorico(false);
+    }
+  }
+
+  useEffect(() => {
+    carregarHistorico();
+  }, []);
+
+  // Anexo de um envio antigo: baixa só quando clicado.
+  async function abrirAnexoDoHistorico(info) {
+    try {
+      setAbrindoAnexo(info.id);
+
+      const dados = await buscarAnexoComunicado(info.id);
+
+      if (dados.tipo === "application/pdf") {
+        abrirPdf(dados);
+      } else {
+        setFotoAberta({
+          nome: dados.nome,
+          url: `data:${dados.tipo};base64,${dados.base64}`,
+        });
+      }
+    } catch (error) {
+      mostrarMensagem(error?.message || "Erro ao abrir o anexo.", "error");
+    } finally {
+      setAbrindoAnexo(null);
+    }
+  }
 
   const textoPronto = mensagem.trim().length >= 5;
 
@@ -305,6 +364,8 @@ export default function Comunicados() {
         return novo;
       });
 
+      carregarHistorico();
+
       mostrarMensagem(
         resposta.falhas > 0
           ? `${resposta.enviados} enviado(s) e ${resposta.falhas} com falha.`
@@ -356,6 +417,59 @@ export default function Comunicados() {
     setSelecionados(new Set());
     setResultados({});
   }
+
+  const colunasHistorico = [
+    {
+      field: "dataEnvio",
+      label: "Data",
+      render: (row) => formatarDataHora(row.dataEnvio),
+    },
+    { field: "enviadoPor", label: "Enviado por" },
+    {
+      field: "mensagem",
+      label: "Mensagem",
+      render: (row) => {
+        const texto = row.mensagem.replace(/\{nome\}/gi, "(nome)");
+
+        return texto.length > 90 ? `${texto.slice(0, 90)}…` : texto;
+      },
+    },
+    {
+      field: "anexos",
+      label: "Anexos",
+      render: (row) => (row.anexos.length ? `${row.anexos.length}` : "—"),
+    },
+    {
+      field: "enviados",
+      label: "Receberam",
+      render: (row) => (
+        <Chip
+          size="small"
+          label={
+            row.falhas > 0
+              ? `${row.enviados} (${row.falhas} falha(s))`
+              : row.enviados
+          }
+          sx={{
+            fontWeight: 600,
+            backgroundColor: row.falhas > 0 ? "#FEF3C7" : "#DCFCE7",
+            color: row.falhas > 0 ? "#92400E" : "#166534",
+          }}
+        />
+      ),
+    },
+    {
+      field: "acoes",
+      label: "",
+      render: (row) => (
+        <Tooltip title="Ver comunicado">
+          <IconButton size="small" onClick={() => setDetalhe(row)}>
+            <VisibilityRoundedIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+      ),
+    },
+  ];
 
   const columns = [
     {
@@ -445,6 +559,33 @@ export default function Comunicados() {
         </Typography>
       </Box>
 
+      <Tabs
+        value={aba}
+        onChange={(_, v) => setAba(v)}
+        sx={{ mb: 3, borderBottom: "1px solid var(--c-border)" }}
+      >
+        <Tab value="novo" label="Novo comunicado" sx={{ textTransform: "none" }} />
+        <Tab
+          value="historico"
+          label={`Histórico${historico.length ? ` (${historico.length})` : ""}`}
+          sx={{ textTransform: "none" }}
+        />
+      </Tabs>
+
+      {aba === "historico" && (
+        <PageTable
+          titulo="Comunicados enviados"
+          descricao="Cada linha é um envio. Clique no olho para ver o texto completo e os anexos."
+          columns={colunasHistorico}
+          rows={historico}
+          loading={carregandoHistorico}
+          emptyMessage="Nenhum comunicado enviado ainda."
+          rowsPerPage={10}
+        />
+      )}
+
+      {aba === "novo" && (
+        <>
       <Paper
         elevation={0}
         sx={{
@@ -722,6 +863,64 @@ export default function Comunicados() {
         emptyMessage="Nenhum morador encontrado."
         rowsPerPage={25}
       />
+
+        </>
+      )}
+
+      <Dialog
+        open={Boolean(detalhe)}
+        onClose={() => setDetalhe(null)}
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle>Comunicado enviado</DialogTitle>
+
+        <DialogContent>
+          {detalhe && (
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+              <Typography sx={{ color: "var(--c-muted)", fontSize: 13 }}>
+                {formatarDataHora(detalhe.dataEnvio)} · enviado por{" "}
+                {detalhe.enviadoPor} · {detalhe.enviados} morador(es)
+                {detalhe.falhas > 0 ? ` (${detalhe.falhas} falha(s))` : ""}
+              </Typography>
+
+              <Paper
+                elevation={0}
+                sx={{
+                  p: 2,
+                  backgroundColor: "var(--c-subtle)",
+                  border: "1px solid var(--c-border)",
+                  borderRadius: 2,
+                  whiteSpace: "pre-wrap",
+                }}
+              >
+                <Typography sx={{ fontSize: 14 }}>
+                  {detalhe.mensagem.replace(/\{nome\}/gi, "(nome do morador)")}
+                </Typography>
+              </Paper>
+
+              {detalhe.anexos.length > 0 && (
+                <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
+                  {detalhe.anexos.map((a) => (
+                    <Chip
+                      key={a.id}
+                      icon={<AttachFileRoundedIcon />}
+                      label={abrindoAnexo === a.id ? "Abrindo..." : a.nome}
+                      onClick={() => abrirAnexoDoHistorico(a)}
+                    />
+                  ))}
+                </Box>
+              )}
+            </Box>
+          )}
+        </DialogContent>
+
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button onClick={() => setDetalhe(null)} sx={{ textTransform: "none" }}>
+            Fechar
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       <Dialog
         open={confirmando}

@@ -40,3 +40,32 @@ public class EnviarComunicadoResponse
 
     public List<ComunicadoResultadoItem> Resultados { get; set; } = new();
 }
+
+// Uma linha do histórico: um envio de comunicado.
+public class ComunicadoHistoricoItem
+{
+    public int Id { get; set; }
+
+    public DateTime DataEnvio { get; set; }
+
+    public string EnviadoPor { get; set; } = string.Empty;
+
+    // Com {nome} no lugar do nome de cada morador.
+    public string Mensagem { get; set; } = string.Empty;
+
+    public int Enviados { get; set; }
+
+    public int Falhas { get; set; }
+
+    public List<ComunicadoAnexoInfo> Anexos { get; set; } = new();
+}
+
+public class ComunicadoAnexoInfo
+{
+    public int Id { get; set; }
+
+    public string Nome { get; set; } = string.Empty;
+
+    // image/jpeg, image/png ou application/pdf
+    public string Tipo { get; set; } = string.Empty;
+}
