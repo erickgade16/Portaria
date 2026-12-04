@@ -169,3 +169,33 @@ export const votarEnquete = (id, opcaoId) =>
     method: "POST",
     body: JSON.stringify({ opcaoId }),
   });
+
+// ----- Anexos de comunicados -----
+
+export const buscarAnexoAviso = (id) =>
+  requisicao(`/Morador/avisos/anexos/${id}`);
+
+// ----- Classificados -----
+
+export const buscarAnuncios = () => requisicao("/Morador/classificados");
+export const buscarMeusAnuncios = () => requisicao("/Morador/classificados/meus");
+export const buscarFotoAnuncio = (fotoId) =>
+  requisicao(`/Morador/classificados/fotos/${fotoId}`);
+
+export const criarAnuncio = (dados) =>
+  requisicao("/Morador/classificados", {
+    method: "POST",
+    body: JSON.stringify(dados),
+  });
+
+export const editarAnuncio = (id, dados) =>
+  requisicao(`/Morador/classificados/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(dados),
+  });
+
+export const marcarAnuncioVendido = (id) =>
+  requisicao(`/Morador/classificados/${id}/vendido`, { method: "POST" });
+
+export const removerAnuncio = (id) =>
+  requisicao(`/Morador/classificados/${id}/remover`, { method: "POST" });

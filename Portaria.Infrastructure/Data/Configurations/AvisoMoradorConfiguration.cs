@@ -44,6 +44,11 @@ public class AvisoMoradorConfiguration : IEntityTypeConfiguration<AvisoMorador>
             .HasForeignKey(x => x.EnviadoPorId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        builder.HasOne(x => x.Comunicado)
+            .WithMany()
+            .HasForeignKey(x => x.ComunicadoId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.HasIndex(x => new
         {
             x.CondominioId,

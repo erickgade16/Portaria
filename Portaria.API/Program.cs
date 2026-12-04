@@ -109,6 +109,7 @@ builder.Services.AddScoped<AutorizacaoEntradaService>();
 builder.Services.AddScoped<ReservaEspacoService>();
 builder.Services.AddScoped<OcorrenciaService>();
 builder.Services.AddScoped<EnqueteService>();
+builder.Services.AddScoped<AnuncioService>();
 
 // Avisa o morador quando a encomenda passa 24 h parada na portaria.
 builder.Services.AddHostedService<EncomendaParadaWorker>();

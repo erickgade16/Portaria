@@ -96,6 +96,28 @@ public class MoradorAvisoResponse
     public string? NomeEnviadoPor { get; set; }
 
     public DateTime DataEnvio { get; set; }
+
+    // Fotos e PDFs do comunicado. O conteúdo só vem ao abrir o anexo.
+    public List<AnexoAvisoResponse> Anexos { get; set; } = new();
+}
+
+public class AnexoAvisoResponse
+{
+    public int Id { get; set; }
+
+    public string Nome { get; set; } = string.Empty;
+
+    // image/jpeg, image/png ou application/pdf
+    public string Tipo { get; set; } = string.Empty;
+}
+
+public class AnexoArquivoResponse
+{
+    public string Nome { get; set; } = string.Empty;
+
+    public string Tipo { get; set; } = string.Empty;
+
+    public string Base64 { get; set; } = string.Empty;
 }
 
 public class RegistrarPushRequest

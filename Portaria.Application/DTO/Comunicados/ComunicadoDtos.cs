@@ -6,6 +6,17 @@ public class EnviarComunicadoRequest
     public string Mensagem { get; set; } = string.Empty;
 
     public List<int> MoradorIds { get; set; } = new();
+
+    // Fotos (JPG/PNG) e PDFs anexados; no máximo 5.
+    public List<AnexoComunicadoRequest>? Anexos { get; set; }
+}
+
+public class AnexoComunicadoRequest
+{
+    public string Nome { get; set; } = string.Empty;
+
+    // Conteúdo em base64, sem o prefixo "data:...".
+    public string Base64 { get; set; } = string.Empty;
 }
 
 public class ComunicadoResultadoItem

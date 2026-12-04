@@ -54,6 +54,14 @@ public class PortariaDbContext : DbContext
 
     public DbSet<EnqueteVoto> EnqueteVotos => Set<EnqueteVoto>();
 
+    public DbSet<Anuncio> Anuncios => Set<Anuncio>();
+
+    public DbSet<AnuncioFoto> AnuncioFotos => Set<AnuncioFoto>();
+
+    public DbSet<Comunicado> Comunicados => Set<Comunicado>();
+
+    public DbSet<ComunicadoAnexo> ComunicadoAnexos => Set<ComunicadoAnexo>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

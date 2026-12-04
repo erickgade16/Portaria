@@ -25,7 +25,8 @@ public static class ModulosCondominio
         new("site.relatorios", "Relatórios", GrupoSite),
         new("site.reservas", "Reservas de áreas comuns", GrupoSite),
         new("site.ocorrencias", "Ocorrências", GrupoSite),
-        new("site.enquetes", "Enquetes e votações", GrupoSite),
+        new("site.enquetes", "Enquetes e votações", GrupoSite),
+        new("site.classificados", "Classificados", GrupoSite),
 
         new("app.inicio", "Início", GrupoApp),
         new("app.encomendas", "Encomendas", GrupoApp),
@@ -33,7 +34,8 @@ public static class ModulosCondominio
         new("app.avisos", "Avisos", GrupoApp),
         new("app.reservas", "Reservas", GrupoApp),
         new("app.ocorrencias", "Ocorrências", GrupoApp),
-        new("app.enquetes", "Enquetes", GrupoApp),
+        new("app.enquetes", "Enquetes", GrupoApp),
+        new("app.classificados", "Classificados", GrupoApp),
     };
 
     public static bool Existe(string chave) =>

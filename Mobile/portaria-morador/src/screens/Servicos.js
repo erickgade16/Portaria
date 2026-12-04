@@ -69,7 +69,8 @@ export default function Servicos({ itens, abrir }) {
                   estilos.card,
                   {
                     marginBottom: 0,
-                    minHeight: 140,
+                    height: 176,
+                    overflow: "hidden",
                     alignItems: "flex-start",
                     opacity: pressed ? 0.8 : 1,
                   },

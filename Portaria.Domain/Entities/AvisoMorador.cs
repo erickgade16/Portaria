@@ -22,6 +22,9 @@ public class AvisoMorador
     // Texto completo do comunicado (a Descricao guarda só o resumo).
     public string? Mensagem { get; set; }
 
+    // Envio de comunicado a que este aviso pertence (guarda os anexos).
+    public int? ComunicadoId { get; set; }
+
     public DateTime DataEnvio { get; set; } = DateTime.UtcNow;
 
     public Condominio Condominio { get; set; } = null!;
@@ -31,4 +34,6 @@ public class AvisoMorador
     public Usuario Morador { get; set; } = null!;
 
     public Usuario EnviadoPor { get; set; } = null!;
+
+    public Comunicado? Comunicado { get; set; }
 }

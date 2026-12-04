@@ -19,6 +19,8 @@ import {
 } from "@mui/material";
 
 import SendRoundedIcon from "@mui/icons-material/SendRounded";
+import AttachFileRoundedIcon from "@mui/icons-material/AttachFileRounded";
+import PhotoCameraRoundedIcon from "@mui/icons-material/PhotoCameraRounded";
 import RestartAltRoundedIcon from "@mui/icons-material/RestartAltRounded";
 
 import PageTable from "../../components/PageTable";
@@ -30,6 +32,66 @@ import { formatarApartamento } from "../../utils/perfis";
 import { adicionarRodape, useConfiguracao } from "../../utils/configuracao";
 
 const LIMITE_MENSAGEM = 1000;
+const MAXIMO_ANEXOS = 5;
+const MAXIMO_PDF = 5 * 1024 * 1024;
+
+function lerComoDataUrl(arquivo) {
+  return new Promise((resolve, reject) => {
+    const leitor = new FileReader();
+
+    leitor.onerror = () => reject(new Error("Não foi possível ler o arquivo."));
+    leitor.onload = () => resolve(leitor.result);
+    leitor.readAsDataURL(arquivo);
+  });
+}
+
+// Foto: reduz (máx. 1600 px, JPEG) para o envio ficar leve.
+// PDF: vai como está (até 5 MB).
+async function lerAnexo(arquivo) {
+  if (arquivo.type === "application/pdf" || /\.pdf$/i.test(arquivo.name)) {
+    if (arquivo.size > MAXIMO_PDF) {
+      throw new Error(`"${arquivo.name}" passa de 5 MB.`);
+    }
+
+    const url = await lerComoDataUrl(arquivo);
+
+    return { nome: arquivo.name, tipo: "pdf", base64: url.split(",")[1], url };
+  }
+
+  if (!arquivo.type.startsWith("image/")) {
+    throw new Error(`"${arquivo.name}": envie apenas fotos ou PDF.`);
+  }
+
+  const origem = await lerComoDataUrl(arquivo);
+
+  const img = await new Promise((resolve, reject) => {
+    const i = new Image();
+
+    i.onerror = () => reject(new Error(`"${arquivo.name}" não é uma imagem válida.`));
+    i.onload = () => resolve(i);
+    i.src = origem;
+  });
+
+  const escala = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const canvas = document.createElement("canvas");
+
+  canvas.width = Math.round(img.width * escala);
+  canvas.height = Math.round(img.height * escala);
+  canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+
+  const url = canvas.toDataURL("image/jpeg", 0.8);
+  const nome = arquivo.name.replace(/\.[^.]+$/, "") + ".jpg";
+
+  return { nome, tipo: "imagem", base64: url.split(",")[1], url };
+}
+
+// Abre o anexo: foto numa janela, PDF em outra aba.
+function abrirPdf(anexo) {
+  const bytes = Uint8Array.from(atob(anexo.base64), (c) => c.charCodeAt(0));
+  const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+
+  window.open(url, "_blank");
+}
 
 const MODELOS = [
   {
@@ -91,6 +153,8 @@ export default function Comunicados() {
   const [loading, setLoading] = useState(false);
 
   const [mensagem, setMensagem] = useState("");
+  const [anexos, setAnexos] = useState([]);
+  const [fotoAberta, setFotoAberta] = useState(null);
   const [blocoFiltro, setBlocoFiltro] = useState("todos");
   const [busca, setBusca] = useState("");
 
@@ -217,6 +281,7 @@ export default function Comunicados() {
         moradorIds: ids,
         // O rodapé do condomínio vai junto; {nome} é trocado no servidor.
         mensagem: adicionarRodape(mensagem.trim(), config.mensagemRodape),
+        anexos,
       });
 
       setResultados((atual) => {
@@ -258,8 +323,36 @@ export default function Comunicados() {
     }
   }
 
+  async function escolherAnexos(evento) {
+    const arquivos = Array.from(evento.target.files ?? []);
+
+    evento.target.value = "";
+
+    if (arquivos.length === 0) return;
+
+    const vagas = MAXIMO_ANEXOS - anexos.length;
+
+    if (arquivos.length > vagas) {
+      mostrarMensagem(`Anexe no máximo ${MAXIMO_ANEXOS} arquivos.`, "warning");
+    }
+
+    try {
+      const novos = await Promise.all(arquivos.slice(0, vagas).map(lerAnexo));
+
+      setAnexos((atual) => [...atual, ...novos].slice(0, MAXIMO_ANEXOS));
+    } catch (error) {
+      mostrarMensagem(error.message, "error");
+    }
+  }
+
+  function abrirAnexo(anexo) {
+    if (anexo.tipo === "pdf") abrirPdf(anexo);
+    else setFotoAberta(anexo);
+  }
+
   function novoComunicado() {
     setMensagem("");
+    setAnexos([]);
     setSelecionados(new Set());
     setResultados({});
   }
@@ -387,6 +480,64 @@ export default function Comunicados() {
           slotProps={{ htmlInput: { maxLength: LIMITE_MENSAGEM } }}
           helperText={`Use {nome} para colocar o primeiro nome de cada morador. O rodapé das configurações do condomínio é adicionado no final. ${mensagem.length}/${LIMITE_MENSAGEM}`}
         />
+
+        <Box sx={{ mt: 2 }}>
+          <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
+            <Button
+              component="label"
+              variant="outlined"
+              startIcon={<AttachFileRoundedIcon />}
+              disabled={anexos.length >= MAXIMO_ANEXOS}
+              sx={{ textTransform: "none", borderRadius: 2 }}
+            >
+              Anexar foto ou PDF
+              <input
+                type="file"
+                accept="image/*,application/pdf"
+                multiple
+                hidden
+                onChange={escolherAnexos}
+              />
+            </Button>
+
+            <Button
+              component="label"
+              variant="outlined"
+              startIcon={<PhotoCameraRoundedIcon />}
+              disabled={anexos.length >= MAXIMO_ANEXOS}
+              sx={{ textTransform: "none", borderRadius: 2 }}
+            >
+              Tirar foto
+              <input
+                type="file"
+                accept="image/*"
+                capture="environment"
+                hidden
+                onChange={escolherAnexos}
+              />
+            </Button>
+          </Box>
+
+          {anexos.length > 0 && (
+            <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", mt: 1.5 }}>
+              {anexos.map((a, i) => (
+                <Chip
+                  key={`${a.nome}-${i}`}
+                  label={a.nome}
+                  onClick={() => abrirAnexo(a)}
+                  onDelete={() =>
+                    setAnexos((atual) => atual.filter((_, j) => j !== i))
+                  }
+                />
+              ))}
+            </Box>
+          )}
+
+          <Typography sx={{ color: "var(--c-muted)", fontSize: 12, mt: 0.5 }}>
+            Até {MAXIMO_ANEXOS} arquivos: fotos (JPG/PNG) e PDF de até 5 MB.
+            Clique em um anexo para ver.
+          </Typography>
+        </Box>
 
         <Box
           sx={{
@@ -583,6 +734,8 @@ export default function Comunicados() {
         <DialogContent>
           <Typography sx={{ mb: 1.5 }}>
             Enviar para {idsSelecionados.length} morador(es)?
+            {anexos.length > 0 &&
+              ` Com ${anexos.length} anexo(s): ${anexos.map((a) => a.nome).join(", ")}.`}
           </Typography>
 
           <Paper
@@ -627,6 +780,26 @@ export default function Comunicados() {
             {enviando ? "Enviando..." : "Enviar agora"}
           </Button>
         </DialogActions>
+      </Dialog>
+
+      <Dialog
+        open={Boolean(fotoAberta)}
+        onClose={() => setFotoAberta(null)}
+        maxWidth="md"
+        fullWidth
+      >
+        <DialogTitle>{fotoAberta?.nome}</DialogTitle>
+
+        <DialogContent>
+          {fotoAberta && (
+            <Box
+              component="img"
+              src={fotoAberta.url}
+              alt={fotoAberta.nome}
+              sx={{ width: "100%", maxHeight: "75vh", objectFit: "contain" }}
+            />
+          )}
+        </DialogContent>
       </Dialog>
 
       <AppSnackbar

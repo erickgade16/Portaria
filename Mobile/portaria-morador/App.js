@@ -31,6 +31,7 @@ import Avisos from "./src/screens/Avisos";
 import Reservas from "./src/screens/Reservas";
 import Ocorrencias from "./src/screens/Ocorrencias";
 import Enquetes from "./src/screens/Enquetes";
+import Classificados from "./src/screens/Classificados";
 import Servicos from "./src/screens/Servicos";
 
 const ABAS = [
@@ -38,6 +39,7 @@ const ABAS = [
   { id: "encomendas", titulo: "Encomendas", icone: "cube", pagina: "Encomendas", descricao: "Acompanhe o que chegou para o seu apartamento." },
   { id: "autorizacoes", servico: true, titulo: "Visitas", icone: "people", pagina: "Autorização de entrada", descricao: "Avise a portaria de quem vai chegar." },
   { id: "reservas", servico: true, titulo: "Reservas", icone: "calendar", pagina: "Reservas", descricao: "Reserve churrasqueira, salão de festas e outras áreas." },
+  { id: "classificados", servico: true, titulo: "Classificados", icone: "storefront", pagina: "Classificados", descricao: "Compre e venda itens entre vizinhos." },
   { id: "enquetes", servico: true, titulo: "Enquetes", icone: "bar-chart", pagina: "Enquetes e votações", descricao: "Vote nas decisões do condomínio." },
   { id: "ocorrencias", servico: true, titulo: "Chamados", icone: "construct", pagina: "Ocorrências", descricao: "Registre problemas no condomínio e acompanhe a solução." },
   { id: "avisos", titulo: "Avisos", icone: "notifications", pagina: "Avisos", descricao: "Recados da portaria e comunicados do condomínio." },
@@ -315,6 +317,7 @@ export default function App() {
         {abaAtiva === "autorizacoes" && <Autorizacoes sessao={sessao} />}
         {abaAtiva === "reservas" && <Reservas />}
         {abaAtiva === "ocorrencias" && <Ocorrencias />}
+        {abaAtiva === "classificados" && <Classificados />}
         {abaAtiva === "enquetes" && <Enquetes />}
         {abaAtiva === "avisos" && <Avisos />}
         {abaAtiva === "servicos" && (

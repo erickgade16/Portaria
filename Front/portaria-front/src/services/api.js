@@ -628,12 +628,13 @@ export async function excluirPagamentoAssinatura(pagamentoId) {
   });
 }
 
-export async function enviarComunicado({ moradorIds, mensagem }) {
+export async function enviarComunicado({ moradorIds, mensagem, anexos = [] }) {
   return requisicao("/Comunicados", {
     method: "POST",
     body: {
       moradorIds: moradorIds.map(Number),
       mensagem,
+      anexos: anexos.map((a) => ({ nome: a.nome, base64: a.base64 })),
     },
     mensagemErro: "Não foi possível enviar o comunicado.",
   });
@@ -824,5 +825,44 @@ export async function encerrarEnquete(id) {
   return requisicao(`/Enquetes/${id}/encerrar`, {
     method: "POST",
     mensagemErro: "Não foi possível encerrar a enquete.",
+  });
+}
+
+// ---------------------------------------------------------------
+// Classificados (moderação)
+// ---------------------------------------------------------------
+
+export async function buscarAnuncios() {
+  return requisicao("/Classificados", {
+    mensagemErro: "Não foi possível buscar os anúncios.",
+  });
+}
+
+export async function buscarFotoAnuncio(fotoId) {
+  return requisicao(`/Classificados/fotos/${fotoId}`, {
+    mensagemErro: "Não foi possível carregar a foto.",
+  });
+}
+
+export async function removerAnuncio(id, motivo) {
+  return requisicao(`/Classificados/${id}/remover`, {
+    method: "POST",
+    body: { motivo: textoOuNull(motivo) },
+    mensagemErro: "Não foi possível cancelar o anúncio.",
+  });
+}
+
+export async function criarAnuncioPelaEquipe(dados) {
+  return requisicao("/Classificados", {
+    method: "POST",
+    body: {
+      moradorId: Number(dados.moradorId),
+      titulo: String(dados.titulo ?? "").trim(),
+      descricao: textoOuNull(dados.descricao),
+      preco: dados.preco === "" || dados.preco == null ? null : Number(dados.preco),
+      contato: textoOuNull(dados.contato),
+      fotosBase64: dados.fotosBase64 ?? [],
+    },
+    mensagemErro: "Não foi possível cadastrar o anúncio.",
   });
 }

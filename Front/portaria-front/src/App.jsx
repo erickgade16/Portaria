@@ -30,6 +30,7 @@ import Auditoria from "./pages/Auditoria/Auditoria";
 import Reservas from "./pages/Reservas/Reservas";
 import Ocorrencias from "./pages/Ocorrencias/Ocorrencias";
 import Enquetes from "./pages/Enquetes/Enquetes";
+import Classificados from "./pages/Classificados/Classificados";
 
 import { useAuth } from "./context/AuthContext";
 import { useModoCor } from "./theme/ModoCor";
@@ -54,6 +55,7 @@ const COMPONENTES = {
   reservas: Reservas,
   ocorrencias: Ocorrencias,
   enquetes: Enquetes,
+  classificados: Classificados,
   solicitacoes: Solicitacoes,
   configuracoes: Configuracoes,
   relatorios: Relatorios,

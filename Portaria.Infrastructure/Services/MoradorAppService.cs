@@ -362,10 +362,36 @@ public class MoradorAppService
                 x.Tipo,
                 x.Descricao,
                 x.Mensagem,
+                x.ComunicadoId,
                 NomeEnviadoPor = x.EnviadoPor.Nome,
                 x.DataEnvio
             })
             .ToListAsync();
+
+        // Só nome e tipo dos anexos; o conteúdo é baixado quando o morador abre.
+        var comunicadoIds = itens
+            .Where(x => x.ComunicadoId != null)
+            .Select(x => x.ComunicadoId!.Value)
+            .Distinct()
+            .ToList();
+
+        var anexosPorComunicado = comunicadoIds.Count == 0
+            ? new Dictionary<int, List<AnexoAvisoResponse>>()
+            : (await _context.ComunicadoAnexos
+                    .AsNoTracking()
+                    .Where(a => comunicadoIds.Contains(a.ComunicadoId))
+                    .OrderBy(a => a.Ordem)
+                    .Select(a => new { a.Id, a.ComunicadoId, a.Nome, a.Tipo })
+                    .ToListAsync())
+                .GroupBy(a => a.ComunicadoId)
+                .ToDictionary(
+                    g => g.Key,
+                    g => g.Select(a => new AnexoAvisoResponse
+                    {
+                        Id = a.Id,
+                        Nome = a.Nome,
+                        Tipo = a.Tipo
+                    }).ToList());
 
         var avisos = itens
             .Select(x => new MoradorAvisoResponse
@@ -375,7 +401,12 @@ public class MoradorAppService
                 Descricao = LimparSaudacao(x.Descricao),
                 Mensagem = LimparSaudacao(x.Mensagem ?? x.Descricao),
                 NomeEnviadoPor = x.NomeEnviadoPor,
-                DataEnvio = x.DataEnvio
+                DataEnvio = x.DataEnvio,
+                Anexos = x.ComunicadoId != null &&
+                         anexosPorComunicado.TryGetValue(
+                             x.ComunicadoId.Value, out var lista)
+                    ? lista
+                    : new List<AnexoAvisoResponse>()
             })
             .ToList();
 
@@ -423,6 +454,39 @@ public class MoradorAppService
             .OrderByDescending(x => x.DataEnvio)
             .Take(50)
             .ToList();
+    }
+
+    // Conteúdo de um anexo, só para o morador que recebeu o comunicado.
+    public async Task<AnexoArquivoResponse?> ObterAnexoAsync(int anexoId)
+    {
+        var morador = await ObterMoradorAsync();
+
+        var anexo = await _context.ComunicadoAnexos
+            .AsNoTracking()
+            .FirstOrDefaultAsync(a => a.Id == anexoId);
+
+        if (anexo == null)
+        {
+            return null;
+        }
+
+        var recebeu = await _context.AvisosMoradores
+            .AsNoTracking()
+            .AnyAsync(x =>
+                x.MoradorId == morador.Id &&
+                x.ComunicadoId == anexo.ComunicadoId);
+
+        if (!recebeu)
+        {
+            return null;
+        }
+
+        return new AnexoArquivoResponse
+        {
+            Nome = anexo.Nome,
+            Tipo = anexo.Tipo,
+            Base64 = Convert.ToBase64String(anexo.Conteudo)
+        };
     }
 
     // Comunicados antigos foram guardados como "Olá, ! Aviso...".

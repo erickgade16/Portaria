@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Portaria.Application.DTO.Autorizacoes;
 using Portaria.Application.DTO.MoradorApp;
+using Portaria.Application.DTO.Classificados;
 using Portaria.Application.DTO.Enquetes;
 using Portaria.Application.DTO.Ocorrencias;
 using Portaria.Application.DTO.Reservas;
@@ -21,19 +22,22 @@ public class MoradorController : ControllerBase
     private readonly ReservaEspacoService _reservas;
     private readonly OcorrenciaService _ocorrencias;
     private readonly EnqueteService _enquetes;
+    private readonly AnuncioService _anuncios;
 
     public MoradorController(
         MoradorAppService app,
         AutorizacaoEntradaService autorizacoes,
         ReservaEspacoService reservas,
         OcorrenciaService ocorrencias,
-        EnqueteService enquetes)
+        EnqueteService enquetes,
+        AnuncioService anuncios)
     {
         _app = app;
         _autorizacoes = autorizacoes;
         _reservas = reservas;
         _ocorrencias = ocorrencias;
         _enquetes = enquetes;
+        _anuncios = anuncios;
     }
 
     [HttpGet("perfil")]
@@ -102,6 +106,19 @@ public class MoradorController : ControllerBase
     {
         return await Executar(async () =>
             Ok(await _app.ListarEncomendasAsync()));
+    }
+
+    [HttpGet("avisos/anexos/{id:int}")]
+    public async Task<IActionResult> AnexoDoAviso(int id)
+    {
+        return await Executar(async () =>
+        {
+            var anexo = await _app.ObterAnexoAsync(id);
+
+            return anexo is null
+                ? NotFound(new { message = "Anexo não encontrado." })
+                : Ok(anexo);
+        });
     }
 
     [HttpGet("avisos")]
@@ -243,6 +260,86 @@ public class MoradorController : ControllerBase
             return enquete is null
                 ? NotFound(new { message = "Enquete não encontrada." })
                 : Ok(enquete);
+        });
+    }
+
+    [HttpGet("classificados")]
+    public async Task<IActionResult> Classificados()
+    {
+        return await Executar(async () =>
+            Ok(await _anuncios.ListarDoMoradorAsync()));
+    }
+
+    [HttpGet("classificados/meus")]
+    public async Task<IActionResult> MeusAnuncios()
+    {
+        return await Executar(async () =>
+            Ok(await _anuncios.ListarMeusAsync()));
+    }
+
+    [HttpGet("classificados/fotos/{fotoId:int}")]
+    public async Task<IActionResult> FotoAnuncio(int fotoId)
+    {
+        return await Executar(async () =>
+        {
+            var foto = await _anuncios.ObterFotoDoMoradorAsync(fotoId);
+
+            return foto is null
+                ? NotFound(new { message = "Foto não encontrada." })
+                : Ok(foto);
+        });
+    }
+
+    [HttpPost("classificados")]
+    public async Task<IActionResult> CriarAnuncio(
+        [FromBody] CriarAnuncioRequest request)
+    {
+        return await Executar(async () =>
+        {
+            var criado = await _anuncios.CriarComoMoradorAsync(request);
+
+            return StatusCode(StatusCodes.Status201Created, criado);
+        });
+    }
+
+    [HttpPut("classificados/{id:int}")]
+    public async Task<IActionResult> EditarAnuncio(
+        int id,
+        [FromBody] EditarAnuncioRequest request)
+    {
+        return await Executar(async () =>
+        {
+            var a = await _anuncios.EditarComoMoradorAsync(id, request);
+
+            return a is null
+                ? NotFound(new { message = "Anúncio não encontrado." })
+                : Ok(a);
+        });
+    }
+
+    [HttpPost("classificados/{id:int}/vendido")]
+    public async Task<IActionResult> AnuncioVendido(int id)
+    {
+        return await Executar(async () =>
+        {
+            var a = await _anuncios.MarcarVendidoAsync(id);
+
+            return a is null
+                ? NotFound(new { message = "Anúncio não encontrado." })
+                : Ok(a);
+        });
+    }
+
+    [HttpPost("classificados/{id:int}/remover")]
+    public async Task<IActionResult> RemoverAnuncio(int id)
+    {
+        return await Executar(async () =>
+        {
+            var a = await _anuncios.RemoverComoMoradorAsync(id);
+
+            return a is null
+                ? NotFound(new { message = "Anúncio não encontrado." })
+                : Ok(a);
         });
     }
 
