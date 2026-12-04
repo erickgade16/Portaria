@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Portaria.Application.DTO.Autorizacoes;
 using Portaria.Application.DTO.MoradorApp;
+using Portaria.Application.DTO.Ocorrencias;
 using Portaria.Application.DTO.Reservas;
 using Portaria.Infrastructure.Services;
 
@@ -17,15 +18,18 @@ public class MoradorController : ControllerBase
     private readonly MoradorAppService _app;
     private readonly AutorizacaoEntradaService _autorizacoes;
     private readonly ReservaEspacoService _reservas;
+    private readonly OcorrenciaService _ocorrencias;
 
     public MoradorController(
         MoradorAppService app,
         AutorizacaoEntradaService autorizacoes,
-        ReservaEspacoService reservas)
+        ReservaEspacoService reservas,
+        OcorrenciaService ocorrencias)
     {
         _app = app;
         _autorizacoes = autorizacoes;
         _reservas = reservas;
+        _ocorrencias = ocorrencias;
     }
 
     [HttpGet("perfil")]
@@ -183,6 +187,38 @@ public class MoradorController : ControllerBase
             return cancelada is null
                 ? NotFound(new { message = "Reserva não encontrada." })
                 : Ok(cancelada);
+        });
+    }
+
+    [HttpGet("ocorrencias")]
+    public async Task<IActionResult> Ocorrencias()
+    {
+        return await Executar(async () =>
+            Ok(await _ocorrencias.ListarDoMoradorAsync()));
+    }
+
+    [HttpGet("ocorrencias/{id:int}/foto")]
+    public async Task<IActionResult> FotoOcorrencia(int id)
+    {
+        return await Executar(async () =>
+        {
+            var foto = await _ocorrencias.ObterFotoDoMoradorAsync(id);
+
+            return foto is null
+                ? NotFound(new { message = "Foto não encontrada." })
+                : Ok(foto);
+        });
+    }
+
+    [HttpPost("ocorrencias")]
+    public async Task<IActionResult> CriarOcorrencia(
+        [FromBody] CriarOcorrenciaRequest request)
+    {
+        return await Executar(async () =>
+        {
+            var criada = await _ocorrencias.CriarComoMoradorAsync(request);
+
+            return StatusCode(StatusCodes.Status201Created, criada);
         });
     }
 

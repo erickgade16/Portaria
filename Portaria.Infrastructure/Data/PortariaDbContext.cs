@@ -46,6 +46,8 @@ public class PortariaDbContext : DbContext
 
     public DbSet<ReservaEspaco> Reservas => Set<ReservaEspaco>();
 
+    public DbSet<Ocorrencia> Ocorrencias => Set<Ocorrencia>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

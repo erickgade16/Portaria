@@ -765,3 +765,30 @@ export async function cancelarReservaPelaEquipe(id, motivo) {
     mensagemErro: "Não foi possível cancelar a reserva.",
   });
 }
+
+// ---------------------------------------------------------------
+// Ocorrências dos moradores
+// ---------------------------------------------------------------
+
+export async function buscarOcorrencias() {
+  return requisicao("/Ocorrencias", {
+    mensagemErro: "Não foi possível buscar as ocorrências.",
+  });
+}
+
+export async function buscarFotoOcorrencia(id) {
+  return requisicao(`/Ocorrencias/${id}/foto`, {
+    mensagemErro: "Não foi possível carregar a foto.",
+  });
+}
+
+export async function atualizarOcorrencia(id, dados) {
+  return requisicao(`/Ocorrencias/${id}`, {
+    method: "PUT",
+    body: {
+      status: Number(dados.status),
+      resposta: textoOuNull(dados.resposta),
+    },
+    mensagemErro: "Não foi possível atualizar a ocorrência.",
+  });
+}

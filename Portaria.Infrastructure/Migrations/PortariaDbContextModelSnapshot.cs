@@ -581,6 +581,70 @@ namespace Portaria.Infrastructure.Migrations
                     b.ToTable("Notificacoes", (string)null);
                 });
 
+            modelBuilder.Entity("Portaria.Domain.Entities.Ocorrencia", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ApartamentoId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("AtualizadaPorId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CondominioId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("DataAtualizacao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DataRegistro")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DataResolucao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Descricao")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<byte[]>("Foto")
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("FotoTipo")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("MoradorId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Resposta")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApartamentoId");
+
+                    b.HasIndex("MoradorId");
+
+                    b.HasIndex("CondominioId", "Status");
+
+                    b.ToTable("Ocorrencias", (string)null);
+                });
+
             modelBuilder.Entity("Portaria.Domain.Entities.PagamentoAssinatura", b =>
                 {
                     b.Property<int>("Id")
@@ -998,6 +1062,33 @@ namespace Portaria.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Encomenda");
+
+                    b.Navigation("Morador");
+                });
+
+            modelBuilder.Entity("Portaria.Domain.Entities.Ocorrencia", b =>
+                {
+                    b.HasOne("Portaria.Domain.Entities.Apartamento", "Apartamento")
+                        .WithMany()
+                        .HasForeignKey("ApartamentoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Portaria.Domain.Entities.Condominio", "Condominio")
+                        .WithMany()
+                        .HasForeignKey("CondominioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Usuario", "Morador")
+                        .WithMany()
+                        .HasForeignKey("MoradorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Apartamento");
+
+                    b.Navigation("Condominio");
 
                     b.Navigation("Morador");
                 });

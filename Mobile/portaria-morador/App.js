@@ -29,12 +29,14 @@ import Encomendas from "./src/screens/Encomendas";
 import Autorizacoes from "./src/screens/Autorizacoes";
 import Avisos from "./src/screens/Avisos";
 import Reservas from "./src/screens/Reservas";
+import Ocorrencias from "./src/screens/Ocorrencias";
 
 const ABAS = [
   { id: "inicio", titulo: "Início", icone: "home", pagina: "Início", descricao: "O resumo do seu dia." },
   { id: "encomendas", titulo: "Encomendas", icone: "cube", pagina: "Encomendas", descricao: "Acompanhe o que chegou para o seu apartamento." },
   { id: "autorizacoes", titulo: "Visitas", icone: "people", pagina: "Autorização de entrada", descricao: "Avise a portaria de quem vai chegar." },
   { id: "reservas", titulo: "Reservas", icone: "calendar", pagina: "Reservas", descricao: "Reserve churrasqueira, salão de festas e outras áreas." },
+  { id: "ocorrencias", titulo: "Chamados", icone: "construct", pagina: "Ocorrências", descricao: "Registre problemas no condomínio e acompanhe a solução." },
   { id: "avisos", titulo: "Avisos", icone: "notifications", pagina: "Avisos", descricao: "Recados da portaria e comunicados do condomínio." },
   { id: "perfil", titulo: "Perfil", icone: "person", pagina: "Meu perfil", descricao: "Seus dados e o horário da portaria." },
 ];
@@ -284,6 +286,7 @@ export default function App() {
         {abaAtiva === "encomendas" && <Encomendas />}
         {abaAtiva === "autorizacoes" && <Autorizacoes sessao={sessao} />}
         {abaAtiva === "reservas" && <Reservas />}
+        {abaAtiva === "ocorrencias" && <Ocorrencias />}
         {abaAtiva === "avisos" && <Avisos />}
         {abaAtiva === "perfil" && <Perfil
             sessao={sessao}
@@ -326,6 +329,8 @@ export default function App() {
                   />
                 </View>
                 <Text
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
                   style={{
                     fontSize: 11,
                     marginTop: 2,

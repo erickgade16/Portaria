@@ -147,3 +147,15 @@ export const criarReserva = (dados) =>
 
 export const cancelarReserva = (id) =>
   requisicao(`/Morador/reservas/${id}/cancelar`, { method: "POST" });
+
+// ----- Ocorrências -----
+
+export const buscarOcorrencias = () => requisicao("/Morador/ocorrencias");
+export const buscarFotoOcorrencia = (id) =>
+  requisicao(`/Morador/ocorrencias/${id}/foto`);
+
+export const criarOcorrencia = (dados) =>
+  requisicao("/Morador/ocorrencias", {
+    method: "POST",
+    body: JSON.stringify(dados),
+  });

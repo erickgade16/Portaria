@@ -15,6 +15,7 @@ import HowToRegRoundedIcon from "@mui/icons-material/HowToRegRounded";
 import PersonAddRoundedIcon from "@mui/icons-material/PersonAddRounded";
 import AdminPanelSettingsRoundedIcon from "@mui/icons-material/AdminPanelSettingsRounded";
 import EventAvailableRoundedIcon from "@mui/icons-material/EventAvailableRounded";
+import ReportProblemRoundedIcon from "@mui/icons-material/ReportProblemRounded";
 import ManageSearchRoundedIcon from "@mui/icons-material/ManageSearchRounded";
 
 import { PERFIL_TEXTO } from "../utils/perfis";
@@ -60,6 +61,13 @@ export const PAGINAS = [
     nome: "Reservas",
     grupo: "Operação",
     icone: <EventAvailableRoundedIcon />,
+    perfis: [ADMINISTRADOR, PORTEIRO, SUPER_ADMIN],
+  },
+  {
+    chave: "ocorrencias",
+    nome: "Ocorrências",
+    grupo: "Operação",
+    icone: <ReportProblemRoundedIcon />,
     perfis: [ADMINISTRADOR, PORTEIRO, SUPER_ADMIN],
   },
   {
