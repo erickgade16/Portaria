@@ -52,6 +52,7 @@ public class CondominioRepository : ICondominioRepository
         existente.Cidade = condominio.Cidade;
         existente.Estado = condominio.Estado;
         existente.Ativo = condominio.Ativo;
+        existente.ModulosDesativados = condominio.ModulosDesativados;
 
         return true;
     }

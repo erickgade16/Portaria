@@ -140,6 +140,7 @@ export default function Login() {
         perfil: dados.perfil,
         condominioId: dados.condominioId ?? null,
         nomeCondominio: dados.nomeCondominio ?? null,
+        modulosDesativados: dados.modulosDesativados ?? [],
       });
     } catch (error) {
       console.error(error);

@@ -24,6 +24,9 @@ public class MoradorLoginResponse
 
     // Senha definida pela portaria: o app pede para criar a própria senha.
     public bool DeveTrocarSenha { get; set; }
+
+    // Abas do app desligadas para o condomínio (chaves "app.xxx").
+    public List<string> ModulosDesativados { get; set; } = new();
 }
 
 public class MoradorPerfilResponse
@@ -47,6 +50,8 @@ public class MoradorPerfilResponse
     public string? HorarioAbertura { get; set; }
 
     public string? HorarioFechamento { get; set; }
+
+    public List<string> ModulosDesativados { get; set; } = new();
 }
 
 public class MoradorEncomendaResponse

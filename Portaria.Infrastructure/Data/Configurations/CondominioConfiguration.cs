@@ -35,6 +35,9 @@ public class CondominioConfiguration : IEntityTypeConfiguration<Condominio>
             .IsRequired()
             .HasDefaultValue(TipoCondominio.Residencial);
 
+        builder.Property(x => x.ModulosDesativados)
+            .HasMaxLength(500);
+
         builder.Property(x => x.Ativo)
             .IsRequired();
 

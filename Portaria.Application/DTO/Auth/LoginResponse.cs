@@ -13,4 +13,7 @@ public class LoginResponse
     public int? CondominioId { get; set; }
 
     public string? NomeCondominio { get; set; }
+
+    // Abas desligadas para o condomínio (chaves "site.xxx").
+    public List<string> ModulosDesativados { get; set; } = new();
 }

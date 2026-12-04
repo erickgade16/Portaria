@@ -16,4 +16,10 @@ public interface ICondominioService
         AtualizarCondominioRequest request);
 
     Task<bool> AlterarStatusAsync(int id);
+
+    Task<List<ModuloResponse>?> ListarModulosAsync(int id);
+
+    Task<bool> SalvarModulosAsync(
+        int id,
+        SalvarModulosRequest request);
 }

@@ -93,6 +93,49 @@ public class CondominioService : ICondominioService
         return true;
     }
 
+    public async Task<List<ModuloResponse>?> ListarModulosAsync(int id)
+    {
+        var condominio = await _repository.ObterPorIdAsync(id);
+
+        if (condominio is null)
+            return null;
+
+        var desativados = condominio.ListarModulosDesativados();
+
+        return ModulosCondominio.Todos
+            .Select(m => new ModuloResponse
+            {
+                Chave = m.Chave,
+                Nome = m.Nome,
+                Grupo = m.Grupo,
+                Ativo = !desativados.Contains(m.Chave)
+            })
+            .ToList();
+    }
+
+    public async Task<bool> SalvarModulosAsync(
+        int id,
+        SalvarModulosRequest request)
+    {
+        var condominio = await _repository.ObterPorIdAsync(id);
+
+        if (condominio is null)
+            return false;
+
+        var validos = (request.Desativados ?? new List<string>())
+            .Where(ModulosCondominio.Existe)
+            .Distinct()
+            .ToList();
+
+        condominio.ModulosDesativados =
+            validos.Count == 0 ? null : string.Join(",", validos);
+
+        await _repository.AtualizarAsync(condominio);
+        await _repository.SalvarAsync();
+
+        return true;
+    }
+
     private static TipoCondominio TipoValido(TipoCondominio tipo)
     {
         return Enum.IsDefined(tipo) ? tipo : TipoCondominio.Residencial;

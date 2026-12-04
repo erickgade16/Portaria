@@ -31,6 +31,7 @@ import Auditoria from "./pages/Auditoria/Auditoria";
 import { useAuth } from "./context/AuthContext";
 import { useModoCor } from "./theme/ModoCor";
 import { obterPaginasDoPerfil } from "./config/paginas";
+import { buscarMeuPerfil } from "./services/api";
 
 const giro = keyframes`
   from { transform: rotate(0deg); }
@@ -59,7 +60,7 @@ const COMPONENTES = {
 };
 
 function App() {
-  const { autenticado, perfil, logout } = useAuth();
+  const { autenticado, perfil, usuario, atualizarUsuario, logout } = useAuth();
 
   const [paginaAtual, setPaginaAtual] = useState(null);
 
@@ -98,6 +99,27 @@ function App() {
     });
   }
 
+  // Pega do servidor as abas ligadas para o condomínio: a mudança feita pelo
+  // SuperAdmin aparece ao abrir o site ou ao recarregar a tela.
+  useEffect(() => {
+    if (!autenticado) return;
+
+    let cancelado = false;
+
+    buscarMeuPerfil()
+      .then((dados) => {
+        if (!cancelado && Array.isArray(dados?.modulosDesativados)) {
+          atualizarUsuario({ modulosDesativados: dados.modulosDesativados });
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelado = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autenticado, recarga]);
+
   // Ao sair, esquece a aba aberta: quem entrar depois (talvez com outro
   // perfil) começa pela página inicial dele.
   useEffect(() => {
@@ -108,7 +130,7 @@ function App() {
     return <Login />;
   }
 
-  const paginas = obterPaginasDoPerfil(perfil);
+  const paginas = obterPaginasDoPerfil(perfil, usuario?.modulosDesativados ?? []);
 
   // Sem aba escolhida: abre a primeira permitida. Aba escolhida que não é
   // do perfil: acesso negado (403). Aba que não existe: não encontrada (404).

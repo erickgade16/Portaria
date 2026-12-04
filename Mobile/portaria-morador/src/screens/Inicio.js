@@ -41,7 +41,10 @@ function Indicador({ icone, cor, fundo, valor, titulo, onPress }) {
   );
 }
 
-export default function Inicio({ sessao, irPara }) {
+export default function Inicio({ sessao, irPara, modulos }) {
+  // Abas ligadas no condomínio; sem a lista, mostra tudo.
+  const tem = (id) => !modulos || modulos.includes(id);
+
   const [dados, setDados] = useState(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
@@ -97,6 +100,7 @@ export default function Inicio({ sessao, irPara }) {
       {dados && (
         <>
           <View style={{ flexDirection: "row", gap: 12, flexWrap: "wrap" }}>
+            {tem("encomendas") && (
             <Indicador
               icone="cube"
               cor={cores.aviso}
@@ -109,6 +113,8 @@ export default function Inicio({ sessao, irPara }) {
               }
               onPress={() => irPara("encomendas")}
             />
+            )}
+            {tem("autorizacoes") && (
             <Indicador
               icone="people"
               cor={cores.primaria}
@@ -121,8 +127,11 @@ export default function Inicio({ sessao, irPara }) {
               }
               onPress={() => irPara("autorizacoes")}
             />
+            )}
           </View>
 
+          {tem("avisos") && (
+          <>
           <Text style={[estilos.suave, { marginTop: 8, marginBottom: 8 }]}>
             Último aviso
           </Text>
@@ -160,7 +169,10 @@ export default function Inicio({ sessao, irPara }) {
               <Text style={{ color: cores.suave }}>Nenhum aviso recebido.</Text>
             )}
           </Pressable>
+          </>
+          )}
 
+          {tem("autorizacoes") && (
           <View style={{ marginTop: 8 }}>
             <Botao
               titulo="Autorizar entrada"
@@ -168,6 +180,7 @@ export default function Inicio({ sessao, irPara }) {
               onPress={() => irPara("autorizacoes")}
             />
           </View>
+          )}
         </>
       )}
     </ScrollView>

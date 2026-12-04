@@ -147,6 +147,12 @@ export const PAGINAS = [
   },
 ];
 
-export function obterPaginasDoPerfil(perfil) {
-  return PAGINAS.filter((pagina) => pagina.perfis.includes(perfil));
+// modulosDesativados: abas que o SuperAdmin desligou para o condomínio
+// (chaves "site.xxx"). Perfil e abas só do SuperAdmin não entram nisso.
+export function obterPaginasDoPerfil(perfil, modulosDesativados = []) {
+  return PAGINAS.filter(
+    (pagina) =>
+      pagina.perfis.includes(perfil) &&
+      !modulosDesativados.includes(`site.${pagina.chave}`)
+  );
 }

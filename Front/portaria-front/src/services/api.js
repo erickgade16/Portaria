@@ -327,6 +327,23 @@ export async function editarCondominio(id, condominio) {
   });
 }
 
+// Módulos (abas do painel e do app) ligados no condomínio (somente SuperAdmin).
+export async function buscarModulosCondominio(id) {
+  return requisicao(`/Condominios/${id}/modulos`, {
+    mensagemErro: "Não foi possível carregar os módulos.",
+  });
+}
+
+export async function salvarModulosCondominio(id, desativados) {
+  await requisicao(`/Condominios/${id}/modulos`, {
+    method: "PUT",
+    body: { desativados },
+    mensagemErro: "Não foi possível salvar os módulos.",
+  });
+
+  return true;
+}
+
 export async function alterarStatusCondominio(id) {
   await requisicao(`/Condominios/${id}/status`, {
     method: "PATCH",

@@ -72,6 +72,41 @@ public class CondominiosController : ControllerBase
         return NoContent();
     }
 
+    // Módulos (abas do painel e do aplicativo) ligados em cada condomínio.
+    [HttpGet("{id:int}/modulos")]
+    public async Task<IActionResult> ListarModulos(int id)
+    {
+        var modulos = await _service.ListarModulosAsync(id);
+
+        if (modulos is null)
+        {
+            return NotFound(new
+            {
+                message = "Condomínio não encontrado."
+            });
+        }
+
+        return Ok(modulos);
+    }
+
+    [HttpPut("{id:int}/modulos")]
+    public async Task<IActionResult> SalvarModulos(
+        int id,
+        [FromBody] SalvarModulosRequest request)
+    {
+        var salvo = await _service.SalvarModulosAsync(id, request);
+
+        if (!salvo)
+        {
+            return NotFound(new
+            {
+                message = "Condomínio não encontrado."
+            });
+        }
+
+        return NoContent();
+    }
+
     [HttpPatch("{id:int}/status")]
     public async Task<IActionResult> AlterarStatus(int id)
     {

@@ -12,6 +12,7 @@ import {
   Dialog,
   DialogActions,
   Divider,
+  Switch,
   Typography,
   DialogTitle,
   DialogContent,
@@ -20,6 +21,7 @@ import {
 import VisibilityRoundedIcon from "@mui/icons-material/VisibilityRounded";
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import HourglassBottomRoundedIcon from "@mui/icons-material/HourglassBottomRounded";
+import TuneRoundedIcon from "@mui/icons-material/TuneRounded";
 import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
 
 import {
@@ -40,6 +42,8 @@ import {
   criarCondominio,
   editarCondominio,
   alterarStatusCondominio,
+  buscarModulosCondominio,
+  salvarModulosCondominio,
 } from "../../services/api";
 
 const TITULO_SECAO = {
@@ -120,6 +124,11 @@ export default function Condominios() {
     useState(false);
 
   // Conta de avaliação de 48 horas
+  // Módulos (abas) ligados em cada condomínio
+  const [modulosCondominio, setModulosCondominio] = useState(null);
+  const [modulos, setModulos] = useState([]);
+  const [carregandoModulos, setCarregandoModulos] = useState(false);
+
   const [avaliacaoAberta, setAvaliacaoAberta] = useState(false);
   const [formAvaliacao, setFormAvaliacao] = useState({ nome: "", email: "" });
   const [resultadoAvaliacao, setResultadoAvaliacao] = useState(null);
@@ -161,6 +170,47 @@ export default function Condominios() {
       message,
       severity,
     });
+  }
+
+  async function abrirModulos(condominio) {
+    setModulosCondominio(condominio);
+    setModulos([]);
+    setCarregandoModulos(true);
+
+    try {
+      setModulos(await buscarModulosCondominio(condominio.id));
+    } catch (error) {
+      console.error(error);
+      mostrarMensagem(error.message, "error");
+      setModulosCondominio(null);
+    } finally {
+      setCarregandoModulos(false);
+    }
+  }
+
+  function alternarModulo(chave) {
+    setModulos((atual) =>
+      atual.map((m) => (m.chave === chave ? { ...m, ativo: !m.ativo } : m))
+    );
+  }
+
+  async function salvarModulos() {
+    try {
+      setSalvando(true);
+
+      await salvarModulosCondominio(
+        modulosCondominio.id,
+        modulos.filter((m) => !m.ativo).map((m) => m.chave)
+      );
+
+      mostrarMensagem("Módulos salvos. Valem no próximo acesso ou ao recarregar.");
+      setModulosCondominio(null);
+    } catch (error) {
+      console.error(error);
+      mostrarMensagem(error.message, "error");
+    } finally {
+      setSalvando(false);
+    }
   }
 
   function abrirAvaliacao() {
@@ -540,6 +590,23 @@ export default function Condominios() {
             </IconButton>
           </Tooltip>
 
+          <Tooltip title="Módulos">
+            <IconButton
+              size="small"
+              onClick={() => abrirModulos(row)}
+              sx={{
+                color: "var(--c-muted)",
+
+                "&:hover": {
+                  backgroundColor: "var(--c-soft)",
+                  color: "#2563EB",
+                },
+              }}
+            >
+              <TuneRoundedIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+
           <Tooltip title="Editar">
             <IconButton
               size="small"
@@ -799,6 +866,62 @@ export default function Condominios() {
             </Box>
           </Box>
         </Box>
+      </FormDialog>
+
+      <FormDialog
+        open={Boolean(modulosCondominio)}
+        title={`Módulos — ${modulosCondominio?.nome ?? ""}`}
+        onClose={() => !salvando && setModulosCondominio(null)}
+        onSubmit={salvarModulos}
+        loading={salvando}
+        submitText="Salvar"
+      >
+        <Typography sx={{ color: "var(--c-muted)", fontSize: 14, mb: 2 }}>
+          Desligue o que este condomínio não deve ver. A aba some do painel e
+          do aplicativo dele; os dados continuam guardados.
+        </Typography>
+
+        {carregandoModulos && (
+          <Typography sx={{ color: "var(--c-muted)" }}>Carregando...</Typography>
+        )}
+
+        {[...new Set(modulos.map((m) => m.grupo))].map((grupo) => (
+          <Box key={grupo} sx={{ mb: 2 }}>
+            <Typography
+              sx={{
+                fontSize: 12,
+                fontWeight: 700,
+                letterSpacing: 0.8,
+                textTransform: "uppercase",
+                color: "var(--c-muted)",
+                mb: 0.5,
+              }}
+            >
+              {grupo}
+            </Typography>
+
+            {modulos
+              .filter((m) => m.grupo === grupo)
+              .map((m) => (
+                <Box
+                  key={m.chave}
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    py: 0.25,
+                  }}
+                >
+                  <Typography>{m.nome}</Typography>
+
+                  <Switch
+                    checked={m.ativo}
+                    onChange={() => alternarModulo(m.chave)}
+                  />
+                </Box>
+              ))}
+          </Box>
+        ))}
       </FormDialog>
 
       <FormDialog

@@ -64,7 +64,9 @@ public class MoradorAppService
             HorarioAbertura = configuracao?.HorarioAbertura
                 ?? ConfiguracaoCondominio.HorarioAberturaPadrao,
             HorarioFechamento = configuracao?.HorarioFechamento
-                ?? ConfiguracaoCondominio.HorarioFechamentoPadrao
+                ?? ConfiguracaoCondominio.HorarioFechamentoPadrao,
+            ModulosDesativados =
+                morador.Condominio?.ListarModulosDesativados() ?? new List<string>()
         };
     }
 

@@ -109,7 +109,9 @@ public class AuthController : ControllerBase
             Nome = usuario.Nome,
             Perfil = usuario.Perfil.ToString(),
             CondominioId = usuario.CondominioId,
-            NomeCondominio = usuario.Condominio?.Nome
+            NomeCondominio = usuario.Condominio?.Nome,
+            ModulosDesativados =
+                usuario.Condominio?.ListarModulosDesativados() ?? new List<string>()
         });
     }
 
@@ -234,7 +236,9 @@ public class AuthController : ControllerBase
             Bloco = usuario.Apartamento?.Bloco,
             NumeroApartamento = usuario.Apartamento?.Numero,
             TipoUnidade = usuario.Apartamento?.Tipo,
-            DeveTrocarSenha = usuario.DeveTrocarSenha
+            DeveTrocarSenha = usuario.DeveTrocarSenha,
+            ModulosDesativados =
+                usuario.Condominio?.ListarModulosDesativados() ?? new List<string>()
         });
     }
 
@@ -275,6 +279,8 @@ public class AuthController : ControllerBase
             dataCadastro = usuario.DataCadastro,
             condominioId = usuario.CondominioId,
             nomeCondominio = condominio?.Nome,
+            modulosDesativados =
+                condominio?.ListarModulosDesativados() ?? new List<string>(),
             condominio = condominio is null
                 ? null
                 : new

@@ -24,6 +24,17 @@ public class Condominio
     // Nulo = condomínio normal (sem prazo).
     public DateTime? AvaliacaoExpiraEm { get; set; }
 
+    // Chaves dos módulos desligados para este condomínio, separadas por vírgula
+    // (ver ModulosCondominio). Nulo = tudo ligado.
+    public string? ModulosDesativados { get; set; }
+
+    public List<string> ListarModulosDesativados() =>
+        string.IsNullOrWhiteSpace(ModulosDesativados)
+            ? new List<string>()
+            : ModulosDesativados
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .ToList();
+
     public DateTime DataCadastro { get; set; } = DateTime.UtcNow;
 
     public ICollection<Usuario> Usuarios { get; set; } = new List<Usuario>();

@@ -10,7 +10,7 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { definirAoExpirar, definirToken } from "./src/api";
+import { buscarPerfil, definirAoExpirar, definirToken } from "./src/api";
 import { ativarPush, desativarPush, ouvirToque } from "./src/push";
 import {
   lerSessao,
@@ -95,6 +95,34 @@ export default function App() {
     return ouvirToque(setAba);
   }, [sessao?.token]);
 
+  // Pega do servidor as abas ligadas para o condomínio (o SuperAdmin pode
+  // mudar depois do login do morador).
+  useEffect(() => {
+    if (!sessao?.token) return undefined;
+
+    let cancelado = false;
+
+    buscarPerfil()
+      .then(async (perfil) => {
+        if (cancelado || !Array.isArray(perfil?.modulosDesativados)) return;
+
+        const atual = (sessao.modulosDesativados ?? []).join(",");
+
+        if (atual === perfil.modulosDesativados.join(",")) return;
+
+        const nova = { ...sessao, modulosDesativados: perfil.modulosDesativados };
+
+        await salvarSessao(nova);
+        setSessao(nova);
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelado = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessao?.token]);
+
   // A tela de abertura fica pelo menos um instante, mesmo que a sessão carregue rápido.
   useEffect(() => {
     const t = setTimeout(() => setSplashVisto(true), 1600);
@@ -162,6 +190,15 @@ export default function App() {
     .filter(Boolean)
     .join(" · ");
 
+  // Abas desligadas pelo SuperAdmin para este condomínio. O Perfil fica sempre.
+  const desativados = sessao.modulosDesativados ?? [];
+  const abasVisiveis = ABAS.filter(
+    (a) => a.id === "perfil" || !desativados.includes(`app.${a.id}`)
+  );
+  const abaAtiva = abasVisiveis.some((a) => a.id === aba)
+    ? aba
+    : abasVisiveis[0].id;
+
   return (
     <View style={{ flex: 1, backgroundColor: cores.fundo }}>
       <StatusBar barStyle="light-content" />
@@ -227,19 +264,25 @@ export default function App() {
         }}
       >
         <Text style={{ fontSize: 24, fontWeight: "700", color: cores.texto }}>
-          {ABAS.find((a) => a.id === aba).pagina}
+          {ABAS.find((a) => a.id === abaAtiva).pagina}
         </Text>
         <Text style={{ color: cores.suave, marginTop: 2 }}>
-          {ABAS.find((a) => a.id === aba).descricao}
+          {ABAS.find((a) => a.id === abaAtiva).descricao}
         </Text>
       </View>
 
       <View style={{ flex: 1, width: "100%", maxWidth: 720, alignSelf: "center" }}>
-        {aba === "inicio" && <Inicio sessao={sessao} irPara={setAba} />}
-        {aba === "encomendas" && <Encomendas />}
-        {aba === "autorizacoes" && <Autorizacoes sessao={sessao} />}
-        {aba === "avisos" && <Avisos />}
-        {aba === "perfil" && <Perfil
+        {abaAtiva === "inicio" && (
+          <Inicio
+            sessao={sessao}
+            irPara={setAba}
+            modulos={abasVisiveis.map((a) => a.id)}
+          />
+        )}
+        {abaAtiva === "encomendas" && <Encomendas />}
+        {abaAtiva === "autorizacoes" && <Autorizacoes sessao={sessao} />}
+        {abaAtiva === "avisos" && <Avisos />}
+        {abaAtiva === "perfil" && <Perfil
             sessao={sessao}
             sair={sairManual}
             tema={tema}
@@ -256,8 +299,8 @@ export default function App() {
             borderTopColor: cores.borda,
           }}
         >
-          {ABAS.map((a) => {
-            const ativa = aba === a.id;
+          {abasVisiveis.map((a) => {
+            const ativa = abaAtiva === a.id;
 
             return (
               <Pressable
