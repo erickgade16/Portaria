@@ -30,16 +30,22 @@ import Autorizacoes from "./src/screens/Autorizacoes";
 import Avisos from "./src/screens/Avisos";
 import Reservas from "./src/screens/Reservas";
 import Ocorrencias from "./src/screens/Ocorrencias";
+import Servicos from "./src/screens/Servicos";
 
 const ABAS = [
   { id: "inicio", titulo: "Início", icone: "home", pagina: "Início", descricao: "O resumo do seu dia." },
   { id: "encomendas", titulo: "Encomendas", icone: "cube", pagina: "Encomendas", descricao: "Acompanhe o que chegou para o seu apartamento." },
-  { id: "autorizacoes", titulo: "Visitas", icone: "people", pagina: "Autorização de entrada", descricao: "Avise a portaria de quem vai chegar." },
-  { id: "reservas", titulo: "Reservas", icone: "calendar", pagina: "Reservas", descricao: "Reserve churrasqueira, salão de festas e outras áreas." },
-  { id: "ocorrencias", titulo: "Chamados", icone: "construct", pagina: "Ocorrências", descricao: "Registre problemas no condomínio e acompanhe a solução." },
+  { id: "autorizacoes", servico: true, titulo: "Visitas", icone: "people", pagina: "Autorização de entrada", descricao: "Avise a portaria de quem vai chegar." },
+  { id: "reservas", servico: true, titulo: "Reservas", icone: "calendar", pagina: "Reservas", descricao: "Reserve churrasqueira, salão de festas e outras áreas." },
+  { id: "ocorrencias", servico: true, titulo: "Chamados", icone: "construct", pagina: "Ocorrências", descricao: "Registre problemas no condomínio e acompanhe a solução." },
   { id: "avisos", titulo: "Avisos", icone: "notifications", pagina: "Avisos", descricao: "Recados da portaria e comunicados do condomínio." },
+  { id: "servicos", titulo: "Serviços", icone: "grid", pagina: "Serviços", descricao: "Tudo o que você pode fazer pelo aplicativo." },
   { id: "perfil", titulo: "Perfil", icone: "person", pagina: "Meu perfil", descricao: "Seus dados e o horário da portaria." },
 ];
+
+// Abas que aparecem na barra de baixo, na ordem. As demais (servico: true)
+// ficam dentro de "Serviços".
+const NA_BARRA = ["inicio", "encomendas", "avisos", "servicos", "perfil"];
 
 function iniciais(nome) {
   return (nome || "?")
@@ -196,12 +202,22 @@ export default function App() {
 
   // Abas desligadas pelo SuperAdmin para este condomínio. O Perfil fica sempre.
   const desativados = sessao.modulosDesativados ?? [];
-  const abasVisiveis = ABAS.filter(
-    (a) => a.id === "perfil" || !desativados.includes(`app.${a.id}`)
-  );
+  const ligada = (a) => !desativados.includes(`app.${a.id}`);
+  const servicosVisiveis = ABAS.filter((a) => a.servico && ligada(a));
+  const abasVisiveis = ABAS.filter((a) => {
+    if (a.id === "perfil") return true;
+    if (a.id === "servicos") return servicosVisiveis.length > 0;
+
+    return ligada(a);
+  });
   const abaAtiva = abasVisiveis.some((a) => a.id === aba)
     ? aba
     : abasVisiveis[0].id;
+  const emServico = Boolean(ABAS.find((a) => a.id === abaAtiva)?.servico);
+  const abaDaBarra = emServico ? "servicos" : abaAtiva;
+  const barra = NA_BARRA.map((id) =>
+    abasVisiveis.find((a) => a.id === id)
+  ).filter(Boolean);
 
   return (
     <View style={{ flex: 1, backgroundColor: cores.fundo }}>
@@ -267,6 +283,16 @@ export default function App() {
           paddingTop: 20,
         }}
       >
+        {emServico && (
+          <Pressable
+            onPress={() => setAba("servicos")}
+            hitSlop={10}
+            style={{ flexDirection: "row", alignItems: "center", marginBottom: 6 }}
+          >
+            <Ionicons name="chevron-back" size={18} color={cores.primaria} />
+            <Text style={{ color: cores.primaria, fontWeight: "600" }}>Serviços</Text>
+          </Pressable>
+        )}
         <Text style={{ fontSize: 24, fontWeight: "700", color: cores.texto }}>
           {ABAS.find((a) => a.id === abaAtiva).pagina}
         </Text>
@@ -288,6 +314,9 @@ export default function App() {
         {abaAtiva === "reservas" && <Reservas />}
         {abaAtiva === "ocorrencias" && <Ocorrencias />}
         {abaAtiva === "avisos" && <Avisos />}
+        {abaAtiva === "servicos" && (
+          <Servicos itens={servicosVisiveis} abrir={setAba} />
+        )}
         {abaAtiva === "perfil" && <Perfil
             sessao={sessao}
             sair={sairManual}
@@ -305,8 +334,8 @@ export default function App() {
             borderTopColor: cores.borda,
           }}
         >
-          {abasVisiveis.map((a) => {
-            const ativa = abaAtiva === a.id;
+          {barra.map((a) => {
+            const ativa = abaDaBarra === a.id;
 
             return (
               <Pressable
