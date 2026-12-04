@@ -29,6 +29,7 @@ import Perfil from "./pages/Perfil/Perfil";
 import Auditoria from "./pages/Auditoria/Auditoria";
 import Reservas from "./pages/Reservas/Reservas";
 import Ocorrencias from "./pages/Ocorrencias/Ocorrencias";
+import Enquetes from "./pages/Enquetes/Enquetes";
 
 import { useAuth } from "./context/AuthContext";
 import { useModoCor } from "./theme/ModoCor";
@@ -52,6 +53,7 @@ const COMPONENTES = {
   autorizacoes: Autorizacoes,
   reservas: Reservas,
   ocorrencias: Ocorrencias,
+  enquetes: Enquetes,
   solicitacoes: Solicitacoes,
   configuracoes: Configuracoes,
   relatorios: Relatorios,

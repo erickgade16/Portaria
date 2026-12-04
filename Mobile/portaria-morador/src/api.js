@@ -159,3 +159,13 @@ export const criarOcorrencia = (dados) =>
     method: "POST",
     body: JSON.stringify(dados),
   });
+
+// ----- Enquetes -----
+
+export const buscarEnquetes = () => requisicao("/Morador/enquetes");
+
+export const votarEnquete = (id, opcaoId) =>
+  requisicao(`/Morador/enquetes/${id}/votar`, {
+    method: "POST",
+    body: JSON.stringify({ opcaoId }),
+  });

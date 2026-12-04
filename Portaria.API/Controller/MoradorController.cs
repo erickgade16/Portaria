@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Portaria.Application.DTO.Autorizacoes;
 using Portaria.Application.DTO.MoradorApp;
+using Portaria.Application.DTO.Enquetes;
 using Portaria.Application.DTO.Ocorrencias;
 using Portaria.Application.DTO.Reservas;
 using Portaria.Infrastructure.Services;
@@ -19,17 +20,20 @@ public class MoradorController : ControllerBase
     private readonly AutorizacaoEntradaService _autorizacoes;
     private readonly ReservaEspacoService _reservas;
     private readonly OcorrenciaService _ocorrencias;
+    private readonly EnqueteService _enquetes;
 
     public MoradorController(
         MoradorAppService app,
         AutorizacaoEntradaService autorizacoes,
         ReservaEspacoService reservas,
-        OcorrenciaService ocorrencias)
+        OcorrenciaService ocorrencias,
+        EnqueteService enquetes)
     {
         _app = app;
         _autorizacoes = autorizacoes;
         _reservas = reservas;
         _ocorrencias = ocorrencias;
+        _enquetes = enquetes;
     }
 
     [HttpGet("perfil")]
@@ -219,6 +223,26 @@ public class MoradorController : ControllerBase
             var criada = await _ocorrencias.CriarComoMoradorAsync(request);
 
             return StatusCode(StatusCodes.Status201Created, criada);
+        });
+    }
+
+    [HttpGet("enquetes")]
+    public async Task<IActionResult> Enquetes()
+    {
+        return await Executar(async () =>
+            Ok(await _enquetes.ListarDoMoradorAsync()));
+    }
+
+    [HttpPost("enquetes/{id:int}/votar")]
+    public async Task<IActionResult> Votar(int id, [FromBody] VotarRequest request)
+    {
+        return await Executar(async () =>
+        {
+            var enquete = await _enquetes.VotarAsync(id, request.OpcaoId);
+
+            return enquete is null
+                ? NotFound(new { message = "Enquete não encontrada." })
+                : Ok(enquete);
         });
     }
 

@@ -16,6 +16,7 @@ import PersonAddRoundedIcon from "@mui/icons-material/PersonAddRounded";
 import AdminPanelSettingsRoundedIcon from "@mui/icons-material/AdminPanelSettingsRounded";
 import EventAvailableRoundedIcon from "@mui/icons-material/EventAvailableRounded";
 import ReportProblemRoundedIcon from "@mui/icons-material/ReportProblemRounded";
+import PollRoundedIcon from "@mui/icons-material/PollRounded";
 import ManageSearchRoundedIcon from "@mui/icons-material/ManageSearchRounded";
 
 import { PERFIL_TEXTO } from "../utils/perfis";
@@ -68,6 +69,13 @@ export const PAGINAS = [
     nome: "Ocorrências",
     grupo: "Operação",
     icone: <ReportProblemRoundedIcon />,
+    perfis: [ADMINISTRADOR, PORTEIRO, SUPER_ADMIN],
+  },
+  {
+    chave: "enquetes",
+    nome: "Enquetes",
+    grupo: "Comunicação",
+    icone: <PollRoundedIcon />,
     perfis: [ADMINISTRADOR, PORTEIRO, SUPER_ADMIN],
   },
   {

@@ -48,6 +48,12 @@ public class PortariaDbContext : DbContext
 
     public DbSet<Ocorrencia> Ocorrencias => Set<Ocorrencia>();
 
+    public DbSet<Enquete> Enquetes => Set<Enquete>();
+
+    public DbSet<EnqueteOpcao> EnqueteOpcoes => Set<EnqueteOpcao>();
+
+    public DbSet<EnqueteVoto> EnqueteVotos => Set<EnqueteVoto>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

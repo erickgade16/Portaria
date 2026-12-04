@@ -792,3 +792,37 @@ export async function atualizarOcorrencia(id, dados) {
     mensagemErro: "Não foi possível atualizar a ocorrência.",
   });
 }
+
+// ---------------------------------------------------------------
+// Enquetes e votações
+// ---------------------------------------------------------------
+
+export async function buscarEnquetes() {
+  return requisicao("/Enquetes", {
+    mensagemErro: "Não foi possível buscar as enquetes.",
+  });
+}
+
+export async function criarEnquete(dados) {
+  return requisicao("/Enquetes", {
+    method: "POST",
+    body: {
+      condominioId: numeroOuNull(dados.condominioId),
+      titulo: String(dados.titulo ?? "").trim(),
+      descricao: textoOuNull(dados.descricao),
+      prazo: dados.prazo,
+      resultadoVisivelMoradores: Boolean(dados.resultadoVisivelMoradores),
+      opcoes: (dados.opcoes ?? [])
+        .map((o) => String(o ?? "").trim())
+        .filter(Boolean),
+    },
+    mensagemErro: "Não foi possível criar a enquete.",
+  });
+}
+
+export async function encerrarEnquete(id) {
+  return requisicao(`/Enquetes/${id}/encerrar`, {
+    method: "POST",
+    mensagemErro: "Não foi possível encerrar a enquete.",
+  });
+}
